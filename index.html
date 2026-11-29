@@ -665,8 +665,14 @@ html.ios-standalone body{padding-top:max(env(safe-area-inset-top),44px)}
 
   /* ===== PC 端排版优化（仅 ≥861px 生效，手机端样式不受影响） ===== */
   @media(min-width:861px){
-    /* 超宽屏：内容限宽居中，卡片不再无限拉长 */
+    /* 超宽屏：内容限宽居中，卡片不再无限拉长。
+       顶栏背景必须铺满全宽，否则米色横条在限宽边界被截断，
+       两侧露出皮肤底色（2026-11-29 用户指出）。padding 用 max() 让
+       顶栏里的标题/按钮仍和下方限宽内容左右对齐。 */
     .topbar,.view{max-width:1360px;margin-left:auto;margin-right:auto}
+    .topbar{max-width:none;margin-left:0;margin-right:0;
+      padding-left:max(42px,(100vw - var(--sidebar) - 1360px)/2);
+      padding-right:max(42px,(100vw - var(--sidebar) - 1360px)/2)}
     /* 同一行的卡片等高，避免矮卡下面留空洞 */
     .dashboard-grid{align-items:stretch}
     /* 首屏「今日灵感」：整卡深底，句子放大 */
@@ -947,7 +953,7 @@ html.ios-standalone body{padding-top:max(env(safe-area-inset-top),44px)}
    部署脚本 _sync_deploy.js 会在发布时把 BUILD 改成时间戳并同步写 version.json，两边自动一致。
    注意：首次仍需手动刷新一次（旧页面里还没有这段代码），之后就能自己发现更新。 */
 (function(){
-  var BUILD='20261129_1641';
+  var BUILD='20261129_1731';
   window.__RJ_BUILD=BUILD;
   var bar=function(){return document.getElementById('verBar');};
   /* 版本号写进设置页（2026-11-06）：原来关于页写死「V1.3 2026-09-23 构建」，
