@@ -947,7 +947,7 @@ html.ios-standalone body{padding-top:max(env(safe-area-inset-top),44px)}
    部署脚本 _sync_deploy.js 会在发布时把 BUILD 改成时间戳并同步写 version.json，两边自动一致。
    注意：首次仍需手动刷新一次（旧页面里还没有这段代码），之后就能自己发现更新。 */
 (function(){
-  var BUILD='20261129_1337';
+  var BUILD='20261129_1434';
   window.__RJ_BUILD=BUILD;
   var bar=function(){return document.getElementById('verBar');};
   /* 版本号写进设置页（2026-11-06）：原来关于页写死「V1.3 2026-09-23 构建」，
@@ -1458,6 +1458,7 @@ html.ios-standalone body{padding-top:max(env(safe-area-inset-top),44px)}
           <header class="fit-hero">
             <div class="fit-hero-top">
               <p class="fit-eyebrow">今日建议</p>
+              <button class="fit-hero-link" type="button" id="fitHeroAct" hidden>排今天<svg aria-hidden="true"><use href="#i-back"/></svg></button>
               <button class="fit-hero-link" type="button" data-nav="habits">体重与热量<svg aria-hidden="true"><use href="#i-back"/></svg></button>
             </div>
             <p class="fit-hero-hint" id="fitHeroHint">今天没有安排训练，休息也是训练的一部分。</p>
@@ -2967,7 +2968,9 @@ body:has(.dashboard-grid.editing) .ai-fab{opacity:0;pointer-events:none;transfor
 .fit-btn.solid{border:0;background:var(--plum);color:var(--white)}
 .fit-btn.ghost{border:1px solid var(--line);background:#fbf8f3;color:var(--ink)}
 .fit-muscle{display:flex;flex-direction:column;gap:10px}
-.fm-row{display:grid;grid-template-columns:46px minmax(0,1fr) 62px;align-items:center;gap:10px;font-size:13px}
+.fm-row{display:grid;grid-template-columns:46px minmax(0,1fr) 62px;align-items:center;gap:10px;font-size:13px;width:100%;border:0;background:none;font-family:inherit;text-align:left;padding:5px 0;cursor:pointer;-webkit-appearance:none;appearance:none;color:inherit}
+.fm-row:active{opacity:.6}
+.fm-row .fm-val{text-align:right}
 .fm-row.warn .fm-name{color:#96662a}
 .fm-row.warn .fm-bar i{background:#c08a3e}
 .fm-row.bad .fm-name{color:#a8543c}
@@ -5816,9 +5819,9 @@ html[data-skin="ink"] i{background:#eef0ee;background-image:radial-gradient(56px
     var a=escapeHtml(alt||'动作演示'),s=escapeHtml(path),ex=extra||'';
     if(/\.gif$/i.test(path)){
       return '<picture><source srcset="'+escapeHtml(String(path).replace(/\.gif$/i,'.webp'))+'" type="image/webp">'+
-        '<img loading="lazy" alt="'+a+'"'+ex+' src="'+s+'"></picture>';
+        '<img loading="lazy" decoding="async" alt="'+a+'"'+ex+' src="'+s+'"></picture>';
     }
-    return '<img loading="lazy" alt="'+a+'"'+ex+' src="'+s+'">';
+    return '<img loading="lazy" decoding="async" alt="'+a+'"'+ex+' src="'+s+'">';
   }
   function ftActById(aid){const l=ftLib();for(let i=0;i<l.length;i++)if(l[i].id===aid)return l[i];return{id:aid,name:aid,unit:'次',muscle:'',equipment:''};}
   function ftDoneMap(){const f=state.fitTrain;if(f&&f.today&&f.today.date===isoDate()&&f.today.done&&typeof f.today.done==='object')return f.today.done;return{};}
@@ -6511,6 +6514,7 @@ html[data-skin="ink"] i{background:#eef0ee;background-image:radial-gradient(56px
     const lastM={};
     ftLogAll().forEach(r=>{if(!r.date)return;const d=new Date(r.date+'T00:00:00');if(isNaN(d.getTime())||d<from90)return;(r.parts||[]).forEach(p=>{let sets=0;(p.actions||[]).forEach(a=>{sets+=(a.doneSets||[]).length;});if(sets>0){const k=p.muscle||'未分组';const old=lastM[k];if(!old||d>old)lastM[k]=d;}});});
     const keys=Object.keys(lastM);
+    const night=ftBandNight(),sleepTx=(night&&night.score!=null)?(' · 昨晚 '+bandHMText(night.h)+' '+night.score+' 分'):'';
     const kc=document.getElementById('fcKcal'),mc=document.getElementById('fcMin'),ac=document.getElementById('fcActCnt');
     const st=ftTodayState(),sched=st&&st.sched;
     let acts=0,sets=0;(sched&&sched.parts||[]).forEach(p=>(p.actions||[]).forEach(a=>{acts++;sets+=Number(a.sets||0);}));
@@ -6518,11 +6522,11 @@ html[data-skin="ink"] i{background:#eef0ee;background-image:radial-gradient(56px
     if(kc)kc.textContent=acts?Math.round(sets*4.5):'—';
     if(mc)mc.textContent=acts?Math.max(15,Math.round(sets*2.2)):'—';
     const pt=document.getElementById('fcPlanTitle');if(pt)pt.textContent='今日训练计划';
-    if(!keys.length){box.innerHTML='<div class="fc-rec-row"><i></i><span>还没有训练记录</span><b>0</b></div>';const n0=document.getElementById('fcRecNote');if(n0)n0.textContent='近 30 天';return;}
+    if(!keys.length){box.innerHTML='<div class="fc-rec-row"><i></i><span>还没有训练记录</span><b>0</b></div>';return;}
     let ok=0,mid=0,low=0;
     keys.forEach(k=>{const days=Math.floor((today-lastM[k])/86400000);if(days<3)ok++;else if(days<7)mid++;else low++;});
     box.innerHTML='<div class="fc-rec-row"><i class="ok"></i><span>较充分</span><b>'+ok+'</b></div><div class="fc-rec-row"><i class="mid"></i><span>恢复中</span><b>'+mid+'</b></div><div class="fc-rec-row"><i class="low"></i><span>需恢复</span><b>'+low+'</b></div>';
-    const nt=document.getElementById('fcRecNote');if(nt)nt.textContent=keys.length+' 处肌群有估算';
+    const nt=document.getElementById('fcRecNote');if(nt)nt.textContent=keys.length+' 处肌群有估算'+sleepTx;
   }
   function ftQuickLib(){let lib=null;try{const raw=localStorage.getItem('wb_workoutLib');if(raw)lib=JSON.parse(raw);}catch(e){}if(Array.isArray(lib)&&lib.length)return lib;const f=state.fitTrain;if(f&&Array.isArray(f.lib)&&f.lib.length)return f.lib;return FT_LIB_DEFAULT;}
   function ftQuickStore(){const t=isoDate(),cur=state.fitTrain&&state.fitTrain.today;if(!state.fitTrain||typeof state.fitTrain!=='object')state.fitTrain={};const base=(cur&&typeof cur==='object'&&cur.date===t)?cur:{date:t,startedAt:0,done:{},adj:{},quickLogs:[]};if(!Array.isArray(base.quickLogs))base.quickLogs=[];state.fitTrain.today=base;return base;}
@@ -6728,6 +6732,64 @@ html[data-skin="ink"] i{background:#eef0ee;background-image:radial-gradient(56px
   let ftCalY=0,ftCalM=0,ftCalSel='';
   function ftCalEnsure(){if(!ftCalY){const n=new Date();ftCalY=n.getFullYear();ftCalM=n.getMonth();}}
   function ftLogAll(){return (state.fitTrain&&Array.isArray(state.fitTrain.log))?state.fitTrain.log:[];}
+  /* 手环最近一晚，给恢复度和今日建议一起用。没数据就返回 null，不硬编。 */
+  function ftBandNight(){
+    try{
+      if(typeof bandLast==='undefined'||!bandLast)return null;
+      var nights=bandLast.nights||{},ks=[];
+      for(var k in nights)if(k&&nights[k])ks.push(k);
+      if(!ks.length)return null;
+      ks.sort();
+      var key=ks[ks.length-1],b=nights[key]||{};
+      if(!Number(b.h)&&!Number(b.hd))return null;
+      var sc=null;
+      try{sc=bandScore(b);}catch(e){sc=null;}
+      return {date:key,h:Number(b.h)||0,score:sc?sc.total:null,weak:sc?sc.weak.k:'',advice:sc?sc.advice:''};
+    }catch(e){return null;}
+  }
+  /* 今天该练哪儿：先看睡眠，再看哪个部位最久没练。返回 null 表示没有依据 */
+  function ftSuggest(){
+    var night=ftBandNight(),poorSleep=!!(night&&night.score!=null&&night.score<60);
+    var lastM={},today=new Date();
+    ftLogAll().forEach(function(r){
+      if(!r.date)return;
+      var d=new Date(String(r.date)+'T00:00:00');if(isNaN(d.getTime()))return;
+      (r.parts||[]).forEach(function(p){(p.actions||[]).forEach(function(a){
+        if(!(a.doneSets||[]).length)return;
+        var m=ftActById(a.aid).muscle;if(!m)return;
+        if(!lastM[m]||d>lastM[m])lastM[m]=d;
+      });});
+    });
+    var pool=['胸','背','腿','肩','手臂','核心'],worst='',wd=-1;
+    pool.forEach(function(m){
+      var dd=lastM[m]?Math.floor((today-lastM[m])/86400000):99;
+      if(dd>wd){wd=dd;worst=m;}
+    });
+    if(!worst)return null;
+    var canDo=ftLib().some(function(x){return (x.muscle||'')===worst&&ftCanDo(x);});
+    if(!canDo)return null;
+    /* 睡不够也留一个出口：真要练就轻量，别直接把入口关掉 */
+    if(poorSleep)return {kind:'rest',light:true,muscle:worst,
+      text:'昨晚睡眠分 '+night.score+'（'+bandHMText(night.h)+'），今天优先恢复，真要练就轻量练'+worst+'。'};
+    if(wd>=99)return {kind:'pick',text:worst+'还没练过，从'+worst+'开始最划算。',muscle:worst};
+    if(wd>=5)return {kind:'pick',text:worst+'已经 '+wd+' 天没练，今天补它。',muscle:worst};
+    return {kind:'pick',text:'各部位都在节奏里，上次'+worst+'隔了 '+wd+' 天，今天可以再练一次。',muscle:worst};
+  }
+  /* 按建议一键排今天：只从「你能做的」里挑，不会排出没器械的动作 */
+  function ftApplySuggest(muscle,light){
+    if(!muscle){toast('今天先休息，不用排');return;}
+    var cands=ftLib().filter(function(x){return (x.muscle||'')===muscle&&ftCanDo(x);});
+    cands.sort(function(a,b){return (b.gif?1:0)-(a.gif?1:0);});
+    if(!cands.length){toast('这个部位现在没有你能做的动作，先补器械清单');return;}
+    var n=light?2:4,sets=light?2:3;
+    var acts=cands.slice(0,n).map(function(x){return {aid:x.id,sets:sets,reps:(x.unit==='秒'?30:12),weight:0,rest:60};});
+    if(!confirm('今天按建议排「'+muscle+'」'+acts.length+' 个动作'+(light?'（轻量）':'')+'，会覆盖今天原有的安排，确定吗？'))return;
+    if(!state.fitTrain||typeof state.fitTrain!=='object')state.fitTrain={};
+    if(!state.fitTrain.schedule||typeof state.fitTrain.schedule!=='object')state.fitTrain.schedule={};
+    state.fitTrain.schedule[String(new Date().getDay())]={parts:[{muscle:muscle,actions:acts}]};
+    saveState(true);renderFitTrain();
+    toast('已排好今天的'+muscle+'训练');
+  }
   function renderFitHero(){
     const el=document.getElementById('fitStreakNum');if(!el)return;
     const log=ftLogAll(),ws=ftWeekStats(),cur=ws[ws.length-1]||{vol:0,sets:0};
@@ -6739,13 +6801,29 @@ html[data-skin="ink"] i{background:#eef0ee;background-image:radial-gradient(56px
     if(mEl)mEl.textContent=log.filter(r=>(r.date||'').slice(0,7)===mk).length;
     if(sEl)sEl.textContent=Math.round(cur.sets);
     const st=ftTodayState(),hint=document.getElementById('fitHeroHint');if(!hint)return;
-    let txt='今天没有安排训练，休息也是训练的一部分。';
+    const night=ftBandNight(),act=document.getElementById('fitHeroAct');
+    const poorSleep=!!(night&&night.score!=null&&night.score<60);
+    let txt='今天没有安排训练，休息也是训练的一部分。',sugg=null;
     if(st.sched){
       const done=st.today.done||{};let tot=0,did=0;
       (st.sched.parts||[]).forEach(p=>(p.actions||[]).forEach(a=>{tot+=Number(a.sets)||0;did+=(done[a.aid]||[]).length;}));
       txt=st.today.startedAt
         ?('已练 '+did+'/'+tot+' 组 · 用时 '+ftElapsedText(st.today.startedAt)+'，练完记得结束训练。')
         :('今天练 '+(st.sched.parts||[]).length+' 个部位 · 共 '+tot+' 组，准备好了就开始。');
+      /* 昨晚睡得少就直接写在建议里，别让人硬顶 */
+      if(poorSleep)txt+=' 昨晚只睡 '+bandHMText(night.h)+'（'+night.score+' 分），重量别往上加。';
+    }else{
+      sugg=ftSuggest();
+      if(sugg)txt=sugg.text;
+    }
+    if(act){
+      if(!st.sched&&sugg&&sugg.muscle){
+        act.hidden=false;
+        act.setAttribute('data-muscle',sugg.muscle);
+        act.setAttribute('data-light',sugg.light?'1':'');
+        act.setAttribute('data-act','ftHeroPlan');
+        act.firstChild.nodeValue=sugg.light?'轻量排今天':'排今天';
+      }else act.hidden=true;
     }
     hint.textContent=txt;
   }
@@ -6779,7 +6857,7 @@ html[data-skin="ink"] i{background:#eef0ee;background-image:radial-gradient(56px
       if(!rows.length){box.innerHTML='<p class="fit-tip" style="margin:0">近 90 天还没有训练记录，练完一次就会长出来。</p>';return;}
       box.innerHTML=rows.map(function(x){
         const warn=x.days>=10,bad=x.days>=20;
-        return '<div class="fm-row'+(bad?' bad':warn?' warn':'')+'"><span class="fm-name">'+escapeHtml(x.k)+'</span><span class="fm-bar"><i style="width:'+Math.min(100,Math.round(x.days/30*100))+'%"></i></span><span class="fm-val">'+(x.days>=30?'1 个月+':x.days+' 天前')+'</span></div>';
+        return '<button type="button" class="fm-row'+(bad?' bad':warn?' warn':'')+'" data-fmmus="'+escapeHtml(x.k)+'"><span class="fm-name">'+escapeHtml(x.k)+'</span><span class="fm-bar"><i style="width:'+Math.min(100,Math.round(x.days/30*100))+'%"></i></span><span class="fm-val">'+(x.days>=30?'1 个月+':x.days+' 天前')+'</span></button>';
       }).join('');
       return;
     }
@@ -6792,8 +6870,20 @@ html[data-skin="ink"] i{background:#eef0ee;background-image:radial-gradient(56px
     box.innerHTML=rows.map(x=>{
       const w=mode==='pct'?Math.max(4,Math.round(x.v/total*100)):Math.max(6,Math.round(x.v/max*100));
       const val=mode==='pct'?Math.round(x.v/total*100)+'%':(x.v+' 组');
-      return '<div class="fm-row"><span class="fm-name">'+escapeHtml(x.k)+'</span><span class="fm-bar"><i style="width:'+w+'%"></i></span><span class="fm-val">'+val+'</span></div>';
+      return '<button type="button" class="fm-row" data-fmmus="'+escapeHtml(x.k)+'"><span class="fm-name">'+escapeHtml(x.k)+'</span><span class="fm-bar"><i style="width:'+w+'%"></i></span><span class="fm-val">'+val+'</span></button>';
     }).join('');
+  }
+  /* 肌群分布点一下就去动作库，筛出这个部位的动作；库里没有同名肌群就退成搜索 */
+  function ftJumpMuscle(m){
+    if(!m)return;
+    const lib=ftLib(),has=lib.some(x=>(x.muscle||'')===m);
+    const ms=document.getElementById('ftExMuscle'),ins=document.getElementById('ftExSearch'),eq=document.getElementById('ftExEquip');
+    if(ms)ms.value=has?m:'';
+    if(ins)ins.value=has?'':m;
+    if(eq)eq.value='';
+    switchView('exlib');
+    exRenderChips();renderFtExGrid();
+    toast(has?('动作库已筛出「'+m+'」'):('库里没有「'+m+'」这个分组，已按名字搜'));
   }
   function ftPlateCalc(){
     const out=document.getElementById('ftPlateOut');if(!out)return;
@@ -10017,6 +10107,10 @@ html[data-skin="ink"] i{background:#eef0ee;background-image:radial-gradient(56px
     }
     if(event.target.closest('[data-act="ftPlanEdit"]')){openPlanSheet();return;}
     if(event.target.closest('[data-act="ftGapFix"]')){ftPlanGapFixUI();return;}
+    const fmBtn=event.target.closest('[data-fmmus]');
+    if(fmBtn){ftJumpMuscle(fmBtn.getAttribute('data-fmmus'));return;}
+    const heroAct=event.target.closest('#fitHeroAct');
+    if(heroAct){ftApplySuggest(heroAct.getAttribute('data-muscle')||'',!!heroAct.getAttribute('data-light'));return;}
     if(event.target.closest('[data-action="close-plan-sheet"]')){document.getElementById('planSheet').hidden=true;return;}
     if(event.target.closest('[data-act="planSave"]')){savePlanDraft();return;}
     const pdowBtn=event.target.closest('[data-pdow]');
@@ -10375,6 +10469,8 @@ html[data-skin="ink"] i{background:#eef0ee;background-image:radial-gradient(56px
     if(trFocusIdx<0)trFocusIdx=0;
     const it=flat[trFocusIdx],a=it.a,meta=ftActById(a.aid),arr=done[a.aid]||[],sets=Math.max(1,Number(a.sets||1));
     const adj=trAdjOf(a.aid,a),full=arr.length>=sets;
+    /* 训练中也要知道这件器械你没有，别等做了一半才发现 */
+    const lack=ftLackList(meta),lackTx=lack.map(ftGearName).join(' + ');
     let pips='';for(let i=0;i<sets;i++)pips+='<i class="'+(i<arr.length?'on':'')+'"></i>';
     const wTxt=adj.w>0?trKg(adj.w)+'<em>kg</em>':'<span class="trf-bw">自重</span>';
     const mainTxt=full?'这个动作已练满':('完成第 '+(arr.length+1)+' 组');
@@ -10382,8 +10478,8 @@ html[data-skin="ink"] i{background:#eef0ee;background-image:radial-gradient(56px
     const last=ftLastOf(a.aid);
     const lastTxt=last?('上次 '+last.sets.map(function(s){return (Number(s.weight)>0?trKg(s.weight)+'kg × ':'')+Number(s.reps);}).join(' / ')+' · '+ftDaysAgoTxt(last.date)):'还没有练过这个动作';
     listEl.innerHTML='<div class="trf">'+
-      '<div class="trf-meta"><span class="trf-idx">动作 '+(trFocusIdx+1)+' / '+flat.length+'</span><span class="trf-mus">'+escapeHtml(it.muscle||'训练')+'</span></div>'+
-      '<article class="trf-card'+(full?' full':'')+'">'+
+      '<div class="trf-meta"><span class="trf-idx">动作 '+(trFocusIdx+1)+' / '+flat.length+'</span><span class="trf-mus">'+escapeHtml(it.muscle||'训练')+'</span>'+(lack.length?'<em class="trf-lack">缺 '+escapeHtml(lackTx)+'</em>':'')+'</div>'+
+      '<article class="trf-card'+(full?' full':'')+(lack.length?' is-lack':'')+'">'+
         (meta&&meta.gif?'<div class="trf-gif">'+ftImgHTML(meta.gif,'',' onerror="this.parentNode.style.display=\'none\'"')+'</div>':'')+
         '<button class="trf-name" type="button" data-ft-info="'+escapeHtml(a.aid)+'">'+escapeHtml((meta&&meta.name)||a.aid)+'</button>'+
         '<p class="trf-tip">'+escapeHtml((meta&&meta.tip)?meta.tip:subTxt)+'</p>'+
@@ -10398,7 +10494,7 @@ html[data-skin="ink"] i{background:#eef0ee;background-image:radial-gradient(56px
       '</article>'+
       '<div class="trf-nav">'+
         '<button type="button" class="trf-nb" data-trf="prev"'+(trFocusIdx?'':' disabled')+'>上一个</button>'+
-        '<button type="button" class="trf-nb" data-act="ftSwap" data-aid="'+escapeHtml(a.aid)+'">换动作</button>'+
+        '<button type="button" class="trf-nb'+(lack.length?' is-warn':'')+'" data-act="ftSwap" data-aid="'+escapeHtml(a.aid)+'">'+(lack.length?'换个能做':'换动作')+'</button>'+
         '<button type="button" class="trf-nb" data-trf="skip">跳过</button>'+
         '<button type="button" class="trf-nb" data-trf="next"'+(trFocusIdx<flat.length-1?'':' disabled')+'>下一个</button>'+
       '</div></div>';
@@ -10429,8 +10525,9 @@ html[data-skin="ink"] i{background:#eef0ee;background-image:radial-gradient(56px
           const btn=full?'撤销最后一组':('完成第 '+(arr.length+1)+' 组 · '+(adj.w>0?trKg(adj.w)+' kg × '+adj.r:adj.r+' 次'));
           const wCell=adj.w>0?trKg(adj.w)+'<em>kg</em>':'<span class="tr-bw">自重</span>';
           const aid=escapeHtml(a.aid);
-          return '<article class="tr-card'+(full?' full':'')+'">'+
-            '<div class="tr-chd"><button type="button" class="tr-cname" data-ft-info="'+aid+'">'+escapeHtml((meta&&meta.name)||a.aid)+'</button><span class="tr-pips">'+pips+'</span></div>'+
+          const lack=ftLackList(meta),lackTx=lack.map(ftGearName).join(' + ');
+          return '<article class="tr-card'+(full?' full':'')+(lack.length?' is-lack':'')+'">'+
+            '<div class="tr-chd"><button type="button" class="tr-cname" data-ft-info="'+aid+'">'+escapeHtml((meta&&meta.name)||a.aid)+'</button>'+(lack.length?'<em class="tr-lack">缺 '+escapeHtml(lackTx)+'</em>':'')+'<span class="tr-pips">'+pips+'</span></div>'+
             '<p class="tr-ctip">'+escapeHtml((meta&&meta.tip)?meta.tip:planTxt)+'</p>'+
             '<div class="tr-adjrow">'+
               '<div class="tr-adj"><label>重量</label><div class="tr-stepper">'+
@@ -12245,6 +12342,11 @@ html[data-skin="ink"] i{background:#eef0ee;background-image:radial-gradient(56px
 .fpg-btn:active{transform:scale(.96)}
 .fttpl-gap{font-style:normal;color:#A2543A;font-weight:800}
 .ftswap.is-lack{opacity:.66}
+.trf-lack{display:inline-block;padding:1px 7px;border-radius:6px;background:#FBEEE2;color:#A2543A;font-style:normal;font-size:10.5px;font-weight:800;line-height:1.6;white-space:nowrap}
+.trf-card.is-lack{border-color:#EFDCC8;background:#FDF8F1}
+.trf-nb.is-warn{background:#A2543A;border-color:#A2543A;color:#fff;font-weight:800}
+.tr-lack{display:inline-block;margin-left:6px;padding:1px 6px;border-radius:6px;background:#FBEEE2;color:#A2543A;font-style:normal;font-size:10px;font-weight:800;line-height:1.6;white-space:nowrap}
+.tr-card.is-lack{border-color:#EFDCC8}
 picture{display:contents}
 .fp-thumb picture,.ex-thumb picture,.ftswap-th picture,.trf-gif picture,.ftgif-box picture{display:contents}
 .fp-bar{display:block;height:2.5px;border-radius:2px;background:#efe6d8;margin-top:4px;overflow:hidden}
