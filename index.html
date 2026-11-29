@@ -947,7 +947,7 @@ html.ios-standalone body{padding-top:max(env(safe-area-inset-top),44px)}
    部署脚本 _sync_deploy.js 会在发布时把 BUILD 改成时间戳并同步写 version.json，两边自动一致。
    注意：首次仍需手动刷新一次（旧页面里还没有这段代码），之后就能自己发现更新。 */
 (function(){
-  var BUILD='20261129_1440';
+  var BUILD='20261129_1550';
   window.__RJ_BUILD=BUILD;
   var bar=function(){return document.getElementById('verBar');};
   /* 版本号写进设置页（2026-11-06）：原来关于页写死「V1.3 2026-09-23 构建」，
@@ -1524,6 +1524,7 @@ html.ios-standalone body{padding-top:max(env(safe-area-inset-top),44px)}
             <article class="fit-card">
               <div class="fit-card-head fp-head"><div><p class="fit-eyebrow">全周总览</p><h2>周计划</h2><span class="fit-note" id="ftPlanNote"></span></div><div class="fp-hbtns"><button class="fp-hbtn" data-act="ftTpl" type="button">套模板</button><button class="fp-hbtn" data-act="ftPlanEdit" type="button">编辑</button><button class="fp-hbtn" data-nav="exlib" type="button">动作库</button></div></div>
               <div class="wbranch" id="ftPlanGap" hidden></div>
+              <div class="wbranch" id="ftFavWeek" hidden></div>
               <div class="wbranch" id="ftPlanList"></div>
             </article>
             <article class="fit-card">
@@ -4205,7 +4206,7 @@ html[data-skin="ink"] i{background:#eef0ee;background-image:radial-gradient(56px
   function switchView(view){const target=document.getElementById(`view-${view}`);if(!target)return;
   const curEl=document.querySelector('.view.active');
   const curKey=curEl?(curEl.id||'').replace('view-',''):'';
-  if(curKey&&curKey!==view)lastViewKey=curKey;if(view==='money'&&state.settings.moneyFilter!=='all'){state.settings.moneyFilter='all';if(typeof renderMoney==='function')renderMoney();}if(view==='more'&&typeof renderMorePage==='function')renderMorePage();if(view==='memo'&&typeof renderMemos==='function')renderMemos();if(view==='band'&&typeof renderBand==='function')renderBand();if(view==='mymedia'&&typeof renderMyMedia==='function')renderMyMedia();if(view==='exlib'&&typeof renderFtExGrid==='function'){exdFillFilters(document.getElementById('ftExMuscle'),document.getElementById('ftExEquip'));renderFtExGrid();}document.querySelectorAll('.view').forEach(el=>el.classList.toggle('active',el===target));document.querySelectorAll('[data-nav]').forEach(el=>{if(el.closest('.mobile-nav')){el.classList.toggle('active',el.dataset.nav===(['dashboard','work','fitness','money','more'].indexOf(view)>=0?view:'more'));}else{el.classList.toggle('active',el.dataset.nav===view);}});document.getElementById('viewTitle').textContent=target.dataset.title||'有迹';if(location.hash!==`#${view}`)history.replaceState(null,'',`#${view}`);scrollTo({top:0,behavior:'smooth'});if(typeof segSyncAll==='function')setTimeout(segSyncAll,60);}
+  if(curKey&&curKey!==view)lastViewKey=curKey;if(view==='money'&&state.settings.moneyFilter!=='all'){state.settings.moneyFilter='all';if(typeof renderMoney==='function')renderMoney();}if(view==='more'&&typeof renderMorePage==='function')renderMorePage();if(view==='memo'&&typeof renderMemos==='function')renderMemos();if(view==='band'&&typeof renderBand==='function')renderBand();if(view==='mymedia'&&typeof renderMyMedia==='function')renderMyMedia();if(view==='fitness'&&typeof renderFtFavWeek==='function')renderFtFavWeek();if(view==='exlib'&&typeof renderFtExGrid==='function'){exdFillFilters(document.getElementById('ftExMuscle'),document.getElementById('ftExEquip'));renderFtExGrid();}document.querySelectorAll('.view').forEach(el=>el.classList.toggle('active',el===target));document.querySelectorAll('[data-nav]').forEach(el=>{if(el.closest('.mobile-nav')){el.classList.toggle('active',el.dataset.nav===(['dashboard','work','fitness','money','more'].indexOf(view)>=0?view:'more'));}else{el.classList.toggle('active',el.dataset.nav===view);}});document.getElementById('viewTitle').textContent=target.dataset.title||'有迹';if(location.hash!==`#${view}`)history.replaceState(null,'',`#${view}`);scrollTo({top:0,behavior:'smooth'});if(typeof segSyncAll==='function')setTimeout(segSyncAll,60);}
   function formatDateHeading(value){if(value===isoDate())return t('今天');if(value===shiftDate(-1))return t('昨天');const date=new Date(`${value}T00:00:00`);return LANG==='en'?new Intl.DateTimeFormat('en-US',{month:'short',day:'numeric'}).format(date):`${date.getMonth()+1} 月 ${date.getDate()} 日`;}
   function titleFor(record){const d=record.data||{},local=value=>record.sample?translateText(value):value;if(record.type==='money')return d.note?local(d.note):t(d.category||'一笔收支');if(record.type==='planner')return d.title?local(d.title):t('一项日程');if(record.type==='fitness')return d.note?local(d.note):t('身体记录');if(record.type==='home')return d.name?local(d.name):t('待买物品');if(record.type==='vision')return d.text?String(d.text).slice(0,18):(d.kind==='text'?'图片文字':'图片识别');return t('生活记录');}
   function detailFor(record){const d=record.data||{};if(record.type==='money')return`${t(d.category||'其他')} · ${t(d.flow==='income'?'收入':d.flow==='debt'?'负债':'支出')}${d.accountName?' · '+d.accountName:''}`;if(record.type==='planner')return`${t(d.list||'生活')} · ${d.time||t('全天')} · ${t(d.done?'已完成':'待完成')}`;if(record.type==='fitness')return`${d.bodyFat?`${LANG==='en'?'Body fat':'体脂'} ${d.bodyFat}% · `:''}${d.duration||0} ${LANG==='en'?'min exercise':'分钟运动'}`;if(record.type==='home')return`${record.sample?translateText(d.quantity||'数量未填'):(d.quantity||t('数量未填'))} · ${t(d.category||'未分类')} · ${t(d.bought?'已买':'待买')}`;if(record.type==='vision')return d.kind==='text'?'拍照提取的文字 · 点击查看全文':'AI 看图描述';return'';}
@@ -6189,6 +6190,126 @@ html[data-skin="ink"] i{background:#eef0ee;background-image:radial-gradient(56px
     el.innerHTML='<div class="fpg-tx"><b>'+gap.n+' 个动作缺器械</b><span>'+escapeHtml(tx.join(' · '))+'</span></div>'+
       '<button class="fpg-btn" type="button" data-act="ftGapFix">换成能做的</button>';
   }
+  /* ---- 收藏 → 一周计划 （2026-11-29）
+     收藏夹以前只能手动一个个挑，这里把它变成「一周配菜」：
+     按肌群分组 → 按收藏数轮流摊到训练日 → 每个部位挑几个动作。 */
+  const FT_FAV_WEEK_DOW={1:['1'],2:['1','4'],3:['1','3','5'],4:['1','2','4','6'],5:['1','2','3','5','6'],6:['1','2','3','4','5','6']};
+  let ftFavWeekDays=3;      /* 用户选的一周练几天 */
+  let ftFavWeekPrev=null;   /* 预览结果，确认前不写进 state */
+  function ftFavActs(){
+    const lib=ftLib(),byId={},out=[];
+    lib.forEach(function(x){byId[x.id]=x;});
+    ftFavs().forEach(function(id){if(byId[id])out.push(byId[id]);});
+    return out;
+  }
+  /* 生成草案：不落盘，只返回结构让用户看 */
+  function ftFavWeekBuild(days){
+    const acts=ftFavActs();
+    if(!acts.length)return null;
+    const order={};ftFavs().forEach(function(id,i){order[id]=i;});
+    const groups={};
+    acts.forEach(function(a){const m=(a.muscle||'未分组');(groups[m]=groups[m]||[]).push(a);});
+    const muscles=Object.keys(groups).sort(function(a,b){return groups[b].length-groups[a].length;});
+    const n=Math.max(1,Math.min(Number(days)||3,muscles.length,6));
+    const dows=FT_FAV_WEEK_DOW[n]||['1','3','5'];
+    /* 每个部位内部排序：能做的在前，有图在前，再按收藏先后 */
+    Object.keys(groups).forEach(function(m){
+      groups[m].sort(function(a,b){
+        const ca=ftCanDo(a)?0:1,cb=ftCanDo(b)?0:1;
+        if(ca!==cb)return ca-cb;
+        const ga=a.gif?0:1,gb=b.gif?0:1;
+        if(ga!==gb)return ga-gb;
+        return (order[a.id]||0)-(order[b.id]||0);
+      });
+    });
+    /* 部位按收藏数降序轮流摊：多的部位分散到不同的天 */
+    const buckets=[];for(let i=0;i<n;i++)buckets.push([]);
+    muscles.forEach(function(m,i){buckets[i%n].push(m);});
+    const budget=Math.max(2,Math.min(5,Math.ceil(acts.length/n)));
+    const plan={},view=[];
+    let lackN=0;
+    dows.forEach(function(dw,i){
+      const ms=buckets[i]||[];
+      if(!ms.length)return;
+      /* 配额向上取整：收藏本来就不多，别只排一半；每天总数仍封顶 5 个 */
+      let used=0;
+      const parts=ms.map(function(m){
+        const q=Math.min(groups[m].length,Math.max(1,Math.ceil(budget/ms.length)));
+        const room=Math.max(0,5-used);
+        const picked=groups[m].slice(0,Math.min(q,room));
+        used+=picked.length;
+        const actions=picked.map(function(x){
+          if(!ftCanDo(x))lackN++;
+          return {aid:x.id,sets:3,reps:(String(x.unit||'次')==='秒'?30:12),weight:0,rest:60};
+        });
+        return {muscle:m,actions:actions};
+      }).filter(function(p){return p.actions.length;});
+      if(!parts.length)return;
+      plan[dw]={parts:parts};
+      view.push({dow:dw,parts:parts});
+    });
+    const keys=Object.keys(plan);
+    if(!keys.length)return null;
+    return {days:n,want:Math.max(1,Math.min(Number(days)||3,6)),plan:plan,view:view,lackN:lackN,total:keys.reduce(function(n2,d){
+      return n2+plan[d].parts.reduce(function(n3,p){return n3+p.actions.length;},0);},0),dropped:Math.max(0,acts.length-keys.reduce(function(n2,d){
+      return n2+plan[d].parts.reduce(function(n3,p){return n3+p.actions.length;},0);},0))};
+  }
+  function renderFtFavWeek(){
+    const el=document.getElementById('ftFavWeek');if(!el)return;
+    const acts=ftFavActs();
+    if(!acts.length){
+      el.hidden=false;
+      el.innerHTML='<div class="fvw-hd"><b>收藏排一周</b><span>还没有收藏动作，去动作库点 ★ 收几个</span></div>'+
+        '<button class="fvw-go" type="button" data-nav="exlib">去动作库收藏</button>';
+      return;
+    }
+    el.hidden=false;
+    const cnt={};acts.forEach(function(a){const m=a.muscle||'未分组';cnt[m]=(cnt[m]||0)+1;});
+    const ms=Object.keys(cnt).sort(function(a,b){return cnt[b]-cnt[a];});
+    if(ftFavWeekPrev)return ftFavWeekPaint(el);
+    el.innerHTML='<div class="fvw-hd"><b>收藏 '+acts.length+' 个动作</b><span>'+escapeHtml(ms.slice(0,4).join(' / '))+(ms.length>4?(' 等 '+ms.length+' 个部位'):'')+'</span></div>'+
+      '<div class="fvw-days">'+[3,4,5].map(function(d){
+        return '<button type="button" data-favdays="'+d+'" class="'+(d===ftFavWeekDays?'on':'')+'">'+d+' 天</button>';
+      }).join('')+'</div>'+
+      '<button class="fvw-go" type="button" data-act="ftFavWeekGen">排成一周</button>';
+  }
+  /* 预览态：先给看清楚的清单，确认了才覆盖周计划 */
+  function ftFavWeekPaint(el){
+    const p=ftFavWeekPrev;
+    const rows=p.view.map(function(v){
+      const acts=[];
+      v.parts.forEach(function(pt){pt.actions.forEach(function(a){acts.push({m:pt.muscle,a:a});});});
+      return '<div class="fvw-day"><span class="fvw-dn">'+FT_DAYS[Number(v.dow)]+'</span><span class="fvw-da">'+
+        acts.map(function(it){
+          const meta=ftActById(it.a.aid),lack=ftLackList(meta);
+          return '<em class="fvw-chip'+(lack.length?' is-lack':'')+'">'+escapeHtml(meta.name||it.a.aid)+(lack.length?('<i>缺'+escapeHtml(lack.map(ftGearName).join('+'))+'</i>'):'')+'</em>';
+        }).join('')+'</span></div>';
+    }).join('');
+    el.innerHTML='<div class="fvw-hd"><b>一周 '+p.days+' 练 · 共 '+p.total+' 个动作</b><span>'+
+      (p.lackN?('<i class="fvw-warn">'+p.lackN+' 个缺器械</i>'):'器械都够')+
+      (p.dropped?(' · 还有 '+p.dropped+' 个收藏没排进去'):'')+'</span></div>'+
+      '<div class="fvw-prev">'+rows+'</div>'+
+      '<div class="fvw-acts"><button class="fvw-ok" type="button" data-act="ftFavWeekSave">就按这个排</button>'+
+      '<button class="fvw-no" type="button" data-act="ftFavWeekCancel">取消</button></div>'+
+      '<p class="fit-tip">'+(p.want&&p.days<p.want?('收藏只覆盖 '+p.days+' 个部位，所以只排了 '+p.days+' 天；想排满就再收藏几个别的部位。'):'')+'会覆盖现在的周计划；循环模式会自动关掉，回到按星期几固定。</p>';
+  }
+  function ftFavWeekGen(){
+    const p=ftFavWeekBuild(ftFavWeekDays);
+    if(!p){toast('收藏的动作在库里找不到，先重新收藏几个');return;}
+    ftFavWeekPrev=p;renderFtFavWeek();
+    const el=document.getElementById('ftFavWeek');
+    if(el&&el.scrollIntoView)el.scrollIntoView({block:'nearest'});
+  }
+  function ftFavWeekSave(){
+    const p=ftFavWeekPrev;if(!p)return;
+    if(!state.fitTrain||typeof state.fitTrain!=='object')state.fitTrain={};
+    state.fitTrain.schedule=p.plan;
+    /* 按星期几排的，循环序列跟它对不上，直接回固定模式 */
+    if(ftCycleOn()){const c=ftCycle();c.on=false;state.fitTrain.cycle=c;}
+    ftFavWeekPrev=null;
+    saveState(true);renderFitTrain();
+    toast('已排好一周：'+p.days+' 练 · '+p.total+' 个动作');
+  }
   const FT_CYC_DAYS=['1','2','3','4','5','6','0','rest'];
   function ftCycle(){
     const f=(state.fitTrain&&typeof state.fitTrain==='object')?state.fitTrain:{};
@@ -6536,7 +6657,7 @@ html[data-skin="ink"] i{background:#eef0ee;background-image:radial-gradient(56px
   function renderFtQuickList(){const el=document.getElementById('ftQList');if(!el)return;const logs=ftQuickLogs();const cnt=document.getElementById('ftQCount');if(cnt)cnt.textContent=logs.length+' 条';el.innerHTML=logs.length?logs.map((r,i)=>'<div class="fq-item"><span class="fq-ic">'+(i+1)+'</span><div class="fq-mid"><b>'+escapeHtml(String(r.name||''))+'</b><span>'+escapeHtml(String(r.sets||0))+' 组 × '+escapeHtml(String(r.weight||0))+' kg</span></div><span class="fq-time">'+escapeHtml(String(r.time||''))+'</span><button type="button" class="fq-del" data-qdel="'+i+'" aria-label="删除这条">删</button></div>').join(''):'<div class="fq-item"><span class="fq-ic">0</span><div class="fq-mid"><b>还没有记录</b><span>选好动作，记下第一组</span></div></div>';}
   function addFtQuick(){const sel=document.getElementById('ftQName'),name=((sel&&sel.value)||'').trim();if(!name){toast('请先选动作');return;}const w=Number(document.getElementById('ftQWeight').value),s=Number(document.getElementById('ftQSets').value);if(!Number.isFinite(w)||w<0){toast('重量请填数字');return;}if(!Number.isInteger(s)||s<1){toast('组数至少 1');return;}const d=new Date(),hh=String(d.getHours()).padStart(2,'0'),mm=String(d.getMinutes()).padStart(2,'0');ftQuickStore().quickLogs.unshift({date:isoDate(),time:hh+':'+mm,name:name,weight:w,sets:s});saveState();ftQuickPersist();renderFtQuickList();toast('记下了');}
   function renderFitTrain(){
-    renderFtWeekRow();renderFtRecovery();renderFtReview();renderFtCycle();renderFtGear();renderFtPref();renderFtPlanGap();
+    renderFtWeekRow();renderFtRecovery();renderFtReview();renderFtCycle();renderFtGear();renderFtPref();renderFtPlanGap();renderFtFavWeek();
     const planEl=document.getElementById('ftPlanList');if(!planEl)return;
     const tst0=ftTodayState();
     const dow=String(tst0.planKey),hasSched=state.fitTrain&&state.fitTrain.schedule&&Object.keys(state.fitTrain.schedule).length;
@@ -6907,6 +7028,8 @@ html[data-skin="ink"] i{background:#eef0ee;background-image:radial-gradient(56px
     segSync(document.getElementById('fitSeg'));
     if(fitSec==='cal')renderFitCal();
     if(fitSec==='data'){renderFtWeeks();renderFtMuscleDist();}
+    /* 在动作库里加了收藏，回到计划页要立刻看到「收藏 N 个」 */
+    if(fitSec==='plan'){renderFtPlanGap();renderFtFavWeek();}
     if(document.getElementById('view-fitness').classList.contains('active'))window.scrollTo({top:0,behavior:'smooth'});
   }
   function renderFitCal(){
@@ -10107,6 +10230,11 @@ html[data-skin="ink"] i{background:#eef0ee;background-image:radial-gradient(56px
     }
     if(event.target.closest('[data-act="ftPlanEdit"]')){openPlanSheet();return;}
     if(event.target.closest('[data-act="ftGapFix"]')){ftPlanGapFixUI();return;}
+    const favDayBtn=event.target.closest('[data-favdays]');
+    if(favDayBtn){ftFavWeekDays=Number(favDayBtn.getAttribute('data-favdays'))||3;ftFavWeekPrev=null;renderFtFavWeek();return;}
+    if(event.target.closest('[data-act="ftFavWeekGen"]')){ftFavWeekGen();return;}
+    if(event.target.closest('[data-act="ftFavWeekSave"]')){ftFavWeekSave();return;}
+    if(event.target.closest('[data-act="ftFavWeekCancel"]')){ftFavWeekPrev=null;renderFtFavWeek();return;}
     const fmBtn=event.target.closest('[data-fmmus]');
     if(fmBtn){ftJumpMuscle(fmBtn.getAttribute('data-fmmus'));return;}
     const heroAct=event.target.closest('#fitHeroAct');
@@ -12340,6 +12468,29 @@ html[data-skin="ink"] i{background:#eef0ee;background-image:radial-gradient(56px
 .fpg-tx span{font-size:11px;color:#a2947f;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .fpg-btn{flex:none;min-height:32px;padding:0 11px;border:1.5px solid #A2543A;border-radius:10px;background:#A2543A;color:#fff;font:inherit;font-size:12px;font-weight:800;cursor:pointer;-webkit-appearance:none;appearance:none}
 .fpg-btn:active{transform:scale(.96)}
+/* ---- 收藏排一周 ---- */
+#ftFavWeek{margin:0 0 10px;padding:12px 13px;border-radius:16px;background:#fff;border:1px solid #E3E9DF;display:flex;flex-direction:column;gap:9px;text-align:left}
+#ftFavWeek[hidden]{display:none!important}
+.fvw-hd{display:flex;align-items:baseline;gap:8px;min-width:0}
+.fvw-hd b{font-size:12.5px;font-weight:800;color:#161A16;white-space:nowrap}
+.fvw-hd span{font-size:11px;color:#a2988b;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fvw-warn{color:#A2543A;font-style:normal;font-weight:800}
+.fvw-days{display:flex;gap:6px}
+.fvw-days button{flex:1;min-height:32px;border:1px solid #E3E9DF;border-radius:10px;background:#F7F9F5;color:#6D776D;font:inherit;font-size:12px;font-weight:700;cursor:pointer;-webkit-appearance:none;appearance:none}
+.fvw-days button.on{background:#0C6B45;border-color:#0C6B45;color:#fff;font-weight:800}
+.fvw-go{min-height:38px;border:0;border-radius:11px;background:#161A16;color:#fff;font:inherit;font-size:13px;font-weight:800;cursor:pointer;-webkit-appearance:none;appearance:none}
+.fvw-go:active{transform:scale(.98)}
+.fvw-prev{display:flex;flex-direction:column;gap:6px}
+.fvw-day{display:flex;gap:8px;align-items:flex-start;padding:6px 0;border-top:1px dashed #EDE9E0}
+.fvw-dn{flex:none;width:34px;font-size:11.5px;font-weight:800;color:#0C6B45;line-height:1.9}
+.fvw-da{flex:1;min-width:0;display:flex;flex-wrap:wrap;gap:4px}
+.fvw-chip{display:inline-flex;align-items:center;gap:3px;max-width:100%;padding:3px 7px;border-radius:8px;background:#F4F7F2;color:#3B463C;font-style:normal;font-size:11px;font-weight:600;line-height:1.5}
+.fvw-chip.is-lack{background:#FBF3EA;color:#A2543A}
+.fvw-chip i{font-style:normal;font-size:10px;font-weight:800;opacity:.85}
+.fvw-acts{display:flex;gap:8px;max-width:460px}
+.fvw-ok{flex:2;min-height:38px;border:0;border-radius:11px;background:#0C6B45;color:#fff;font:inherit;font-size:13px;font-weight:800;cursor:pointer;-webkit-appearance:none;appearance:none}
+.fvw-no{flex:1;min-height:38px;border:1px solid #E3E9DF;border-radius:11px;background:#fff;color:#6D776D;font:inherit;font-size:13px;font-weight:700;cursor:pointer;-webkit-appearance:none;appearance:none}
+.fvw-ok:active,.fvw-no:active{transform:scale(.98)}
 .fttpl-gap{font-style:normal;color:#A2543A;font-weight:800}
 .ftswap.is-lack{opacity:.66}
 .trf-lack{display:inline-block;padding:1px 7px;border-radius:6px;background:#FBEEE2;color:#A2543A;font-style:normal;font-size:10.5px;font-weight:800;line-height:1.6;white-space:nowrap}
