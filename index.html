@@ -965,7 +965,7 @@ html.ios-standalone body{padding-top:max(env(safe-area-inset-top),44px)}
    部署脚本 _sync_deploy.js 会在发布时把 BUILD 改成时间戳并同步写 version.json，两边自动一致。
    注意：首次仍需手动刷新一次（旧页面里还没有这段代码），之后就能自己发现更新。 */
 (function(){
-  var BUILD='20261213_0052';
+  var BUILD='20261213_0103';
   window.__RJ_BUILD=BUILD;
   var bar=function(){return document.getElementById('verBar');};
   /* 版本号写进设置页（2026-11-06）：原来关于页写死「V1.3 2026-09-23 构建」，
@@ -1246,7 +1246,11 @@ html.ios-standalone body{padding-top:max(env(safe-area-inset-top),44px)}
             </form>
           </article>
 
-          <article class="money-card money-debt" id="debtCard" data-page-node-id="OYquAqydrdXCnmovnCPjky">
+          <article class="money-card money-ledger" data-page-node-id="DNieKeqnrw1F8ZLLzPiUNY"><div class="mc-head" data-page-node-id="pLjCd31kukvsW2CCJvbi8e"><div data-page-node-id="IYHtz3lgBvzqqyV6BiVUCG"><p class="eyebrow" data-page-node-id="C826PBlciXbAKFjoT9jvhk">流水</p><h2 data-page-node-id="POPGkUtLRjBFsg8o8iYe3e">最近账目</h2></div></div><div class="money-tabs" id="moneyTabs" data-page-node-id="SBLReMiDIMD3t5KIMu2ZAC"><button type="button" data-mtab="expense" data-page-node-id="c4raWyEHU9RSvu5y4m8PCE">支出</button><button type="button" data-mtab="income" data-page-node-id="gINtnPyfBhOJaSVMPyqWsN">收入</button><button type="button" data-mtab="repay" data-page-node-id="2O0IQ8nvfIKEPH30NgfnDg">还款</button></div><div class="pick-chips cat-filter" id="moneyCatFilter" data-page-node-id="RQtufcJvwsT18uRLzFGsgX"></div><div class="record-list" id="moneyList" data-page-node-id="Rl54RhdNL5dEcGOBN3JR0v"></div></article>
+
+          <div class="money-sect" id="moneySect"><button type="button" data-msect="debt">负债</button><button type="button" data-msect="acc">账户</button><button type="button" data-msect="plan">计划</button><button type="button" data-msect="chart">分析</button></div>
+
+          <article class="money-card money-debt" data-msect="debt" id="debtCard" data-page-node-id="OYquAqydrdXCnmovnCPjky">
             <div class="mc-head" data-page-node-id="lvUHlpLWWS7vu2lROVqcMT"><div data-page-node-id="mWWhxwFcBMho7NnuZevNCj"><p class="eyebrow" data-page-node-id="Ug8WPAIakwAwSZB049ZdUp">负债</p><h2 data-page-node-id="cUjA1zNi0pzWwCiMN1SbG3">欠的钱，一笔笔清</h2></div><button class="text-btn" type="button" data-act="debtAdd" data-page-node-id="fk0bUpbGsilJ98XSJ2NMgx">+ 记一笔</button></div>
             <div class="debt-top" data-page-node-id="5UC1c9qKcZRLUDMuVwomlV">
               <div data-page-node-id="WXRFESUSMmEKl5MkyqIbx5"><span data-page-node-id="UDTh8J7BekHMYoYIAprPbm">总欠款</span><b id="finDebt" data-page-node-id="Al6NEImCnRdkVEkwnL7eYN">¥0</b><small id="finDebtNote" data-page-node-id="AKYA2QJJemT1QZGG9AfATv">0 笔</small></div>
@@ -1256,7 +1260,7 @@ html.ios-standalone body{padding-top:max(env(safe-area-inset-top),44px)}
             <div class="debt-list" id="finDebtList" data-page-node-id="Gt3wNOO87Z1mY2GmYPmZz2"></div>
           </article>
 
-          <article class="money-card money-wallet" id="accCard" data-page-node-id="NyLkHJ2iFaYefuN1kW8HPG">
+          <article class="money-card money-wallet" data-msect="acc" id="accCard" data-page-node-id="NyLkHJ2iFaYefuN1kW8HPG">
             <div class="mc-head" data-page-node-id="gdcN4rIDYYmaBchTwTisbI"><div data-page-node-id="pZFjOxXCTLtEASDIF9sLaY"><p class="eyebrow" data-page-node-id="boVWDIIDZRJyVX60B5A9GD">手上现金</p><h2 id="finBal" data-page-node-id="sxPxOvfTbcqGcgDXS9gPrZ">未校准</h2></div><button class="text-btn" data-act="finBalanceBtn" data-page-node-id="ddKLw2EmSVMS1d5SXSgFmp">更新余额</button></div>
             <p class="fin-note" id="finBalNote" data-page-node-id="i64zx29Vm2VOCc2r1YI0WP">对 AI 说「手上还有 2900」即可校准</p>
             <div id="finExpected" data-page-node-id="tm7HXJ00ecJA3WOXWzH0RX"></div>
@@ -1266,14 +1270,13 @@ html.ios-standalone body{padding-top:max(env(safe-area-inset-top),44px)}
             </div>
           </article>
 
-          <article class="money-card money-plan" id="planCard" data-page-node-id="qdVBpIs4ZuHASD512hIarz">
+          <article class="money-card money-plan" data-msect="plan" id="planCard" data-page-node-id="qdVBpIs4ZuHASD512hIarz">
             <div class="mc-head" data-page-node-id="l2h4JpXT7e7UenmDpnunUn"><div data-page-node-id="9ER2fHPAIKcVJcQWSWky6S"><p class="eyebrow" data-page-node-id="6XPiVGSrQt5sCYwj7KQz0D">还款与花钱计划</p><h2 data-page-node-id="p3Q9A7YwdIhQD7wBOAcHlF">先清欠的，再谈攒钱</h2></div><button class="text-btn" data-act="finPlan" id="finPlanBtn" data-page-node-id="Dmkdr5spTE9JIqRxE4rjfg">生成计划</button></div>
             <div id="finPlanBox" hidden data-page-node-id="goCrIfUJVPZGT4v29Ub5En"><div id="finPlanText" data-page-node-id="3p1gc5IraoasMaT4tlkwaD"></div></div>
           </article>
 
           <div class="money-row" data-page-node-id="GYCfPUejbYN0RfyqvG9H4N">
-            <article class="money-card money-chart" data-page-node-id="jbLHJDC3TMBfHIyR3KawZE"><div class="mc-head" data-page-node-id="Cw7G7bVxDghUCBqCkF7YU6"><div data-page-node-id="ru7L8wwo0rJLCY8u9lbYwT"><p class="eyebrow" data-page-node-id="IjfOeEF7Vd4kNxcDnJHgZj">消费结构</p><h2 data-page-node-id="sc3VWFaYSeqe4pNtHateaK">钱花在了哪里</h2></div><span class="mc-note" id="moneyPieNote" data-page-node-id="we81tKvXnrUzdFWgAv7qhb"></span></div><div class="pie-wrap" data-page-node-id="v6wCc4fabLdcz2xp4DueOg"><svg aria-label="消费结构饼图" id="moneyPie" viewBox="0 0 200 200" data-page-node-id="gSddaCN4FUefFeuaiYqqlA"></svg><div class="chart-legend" id="moneyLegend" data-page-node-id="D9ZWuQtMpNPym41IhclPhi"></div></div></article>
-            <article class="money-card money-ledger" data-page-node-id="DNieKeqnrw1F8ZLLzPiUNY"><div class="mc-head" data-page-node-id="pLjCd31kukvsW2CCJvbi8e"><div data-page-node-id="IYHtz3lgBvzqqyV6BiVUCG"><p class="eyebrow" data-page-node-id="C826PBlciXbAKFjoT9jvhk">流水</p><h2 data-page-node-id="POPGkUtLRjBFsg8o8iYe3e">最近账目</h2></div></div><div class="money-tabs" id="moneyTabs" data-page-node-id="SBLReMiDIMD3t5KIMu2ZAC"><button type="button" data-mtab="expense" data-page-node-id="c4raWyEHU9RSvu5y4m8PCE">支出</button><button type="button" data-mtab="income" data-page-node-id="gINtnPyfBhOJaSVMPyqWsN">收入</button><button type="button" data-mtab="repay" data-page-node-id="2O0IQ8nvfIKEPH30NgfnDg">还款</button></div><div class="pick-chips cat-filter" id="moneyCatFilter" data-page-node-id="RQtufcJvwsT18uRLzFGsgX"></div><div class="record-list" id="moneyList" data-page-node-id="Rl54RhdNL5dEcGOBN3JR0v"></div></article>
+            <article class="money-card money-chart" data-msect="chart" data-page-node-id="jbLHJDC3TMBfHIyR3KawZE"><div class="mc-head" data-page-node-id="Cw7G7bVxDghUCBqCkF7YU6"><div data-page-node-id="ru7L8wwo0rJLCY8u9lbYwT"><p class="eyebrow" data-page-node-id="IjfOeEF7Vd4kNxcDnJHgZj">消费结构</p><h2 data-page-node-id="sc3VWFaYSeqe4pNtHateaK">钱花在了哪里</h2></div><span class="mc-note" id="moneyPieNote" data-page-node-id="we81tKvXnrUzdFWgAv7qhb"></span></div><div class="pie-wrap" data-page-node-id="v6wCc4fabLdcz2xp4DueOg"><svg aria-label="消费结构饼图" id="moneyPie" viewBox="0 0 200 200" data-page-node-id="gSddaCN4FUefFeuaiYqqlA"></svg><div class="chart-legend" id="moneyLegend" data-page-node-id="D9ZWuQtMpNPym41IhclPhi"></div></div></article>
           </div>
         </div>
 
@@ -3426,6 +3429,17 @@ html.sheet-lock .dash-sheet .box{overscroll-behavior:contain}
 .money-tabs button.on{background:#fffdfa;color:var(--plum);box-shadow:0 2px 8px rgba(65,50,39,.07)}
 @media(hover:hover){.money-tabs button:hover{color:var(--plum)}}
 @media(min-width:861px){.money-tabs{max-width:360px}}
+/* 下半页分组（2026-12-13）：手机端负债/账户/计划/分析 四选一，桌面全展开 */
+.money-sect{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;padding:3px;border-radius:12px;background:#efe8de}
+.money-sect button{height:34px;min-width:0;padding:0 4px;border:0;border-radius:9px;background:transparent;color:#7e756b;font:inherit;font-size:12.5px;font-weight:700;cursor:pointer}
+.money-sect button.on{background:#fffdfa;color:var(--plum);box-shadow:0 2px 8px rgba(65,50,39,.07)}
+@media(max-width:959px){
+  .money-wrap:not([data-msect="debt"]) .money-debt,
+  .money-wrap:not([data-msect="acc"]) .money-wallet,
+  .money-wrap:not([data-msect="plan"]) .money-plan,
+  .money-wrap:not([data-msect="chart"]) .money-row{display:none}
+}
+@media(min-width:960px){.money-sect{display:none}}
 .money-ledger .cat-filter::-webkit-scrollbar{display:none}
 .money-ledger .cat-filter button{flex:0 0 auto;height:30px;font-size:11.5px;padding:0 11px}
 .money-wrap .record-list{overscroll-behavior:contain;overflow-x:hidden;overflow-y:auto;touch-action:pan-y;-webkit-overflow-scrolling:touch;max-height:560px;margin-top:6px}
@@ -4504,6 +4518,10 @@ html[data-skin="ink"] i{background:#eef0ee;background-image:radial-gradient(56px
     updateMoneyCategories();renderMoneyCatChips();renderMoneyAccChips();renderMoneyFilterChips();moneyRepaySync();
     const mtab=state.settings.moneyTab||'expense';
     document.querySelectorAll('#moneyTabs button').forEach(b=>b.classList.toggle('on',b.dataset.mtab===mtab));
+    const msect=state.settings.moneySect||'debt';
+    const mwrap=document.querySelector('.money-wrap');
+    if(mwrap)mwrap.setAttribute('data-msect',msect);
+    document.querySelectorAll('#moneySect button').forEach(b=>b.classList.toggle('on',b.dataset.msect===msect));
     const filtered=records.filter(r=>(r.data.flow||'expense')===mtab&&(state.settings.moneyFilter==='all'||r.data.category===state.settings.moneyFilter));
     document.getElementById('moneyList').innerHTML=filtered.length?moneyListHtml(filtered.slice(0,60)):empty(mtab==='income'?'还没有收入流水':(mtab==='repay'?'还没有还款流水':'还没有支出流水'));
     renderMoneyPie(expenses);
@@ -11725,6 +11743,8 @@ html[data-skin="ink"] i{background:#eef0ee;background-image:radial-gradient(56px
     if(filterBox)filterBox.addEventListener('click',e=>{const b=e.target.closest('[data-mfilter]');if(b)pickFilter(b.dataset.mfilter);});
     const mTabs=document.getElementById('moneyTabs');
     if(mTabs)mTabs.addEventListener('click',e=>{const b=e.target.closest('[data-mtab]');if(!b)return;state.settings.moneyTab=b.dataset.mtab;state.settings.moneyFilter='all';saveState();renderMoney();const l=document.getElementById('moneyList');if(l)l.scrollTop=0;});
+    const mSect=document.getElementById('moneySect');
+    if(mSect)mSect.addEventListener('click',e=>{const b=e.target.closest('[data-msect]');if(!b)return;state.settings.moneySect=b.dataset.msect;saveState();renderMoney();const el=document.getElementById('moneySect');if(el)el.scrollIntoView({block:'start',behavior:'smooth'});});
     const legend=document.getElementById('moneyLegend');
     if(legend)legend.addEventListener('click',e=>{const b=e.target.closest('[data-mfilter]');if(b)pickFilter(b.dataset.mfilter);});
     const md=document.getElementById('moneyDate');if(md)md.addEventListener('change',schSyncUI);
