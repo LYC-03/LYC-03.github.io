@@ -1,0 +1,64 @@
+name: band-data-sync
+
+on:
+  schedule:
+    - cron: "25 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: band-data-sync
+  cancel-in-progress: true
+
+jobs:
+  pull:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 从私有库拉手环 JSON
+        env:
+          BAND_PAT: ${{ secrets.BAND_PAT }}
+        run: |
+          set -euo pipefail
+          mkdir -p data
+          curl -fsSL \
+            -H "Authorization: Bearer $BAND_PAT" \
+            -H "Accept: application/vnd.github.raw" \
+            "https://api.github.com/repos/LYC-03/richangji/contents/data/band-466d8dc5ea4412240954eb35.json" \
+            -o data/band-466d8dc5ea4412240954eb35.json
+          echo "bytes: $(wc -c < data/band-466d8dc5ea4412240954eb35.json)"
+
+      - name: 生成 band-data.js
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import json, io
+          src = "data/band-466d8dc5ea4412240954eb35.json"
+          d = json.load(open(src, encoding="utf-8"))
+          if not (d.get("h") or 0) > 0:
+              print("数据空，跳过")
+              raise SystemExit(0)
+          payload = json.dumps(d, ensure_ascii=False, separators=(",", ":"))
+          out = io.StringIO()
+          out.write("/* 自动生成，不要手改。源头：私有库 richangji/data，由 LYC-03 workflow 每小时拉取 */\n")
+          out.write("window.__BAND=" + payload + ";\n")
+          out.write("window.__BAND_AT=" + json.dumps(d.get("d") or "", ensure_ascii=False) + ";\n")
+          open("band-data.js", "w", encoding="utf-8").write(out.getvalue())
+          print("date:", d.get("d"), "sleep:", d.get("h"))
+          PY
+
+      - name: 有变化才提交
+        run: |
+          set -euo pipefail
+          git config user.name "band-pull-bot"
+          git config user.email "band-pull-bot@users.noreply.github.com"
+          git add band-data.js data/band-466d8dc5ea4412240954eb35.json
+          if git diff --cached --quiet; then
+            echo "no changes"
+          else
+            git commit -m "band-data $(date -u +%FT%TZ)"
+            git push
+          fi
