@@ -965,7 +965,7 @@ html.ios-standalone body{padding-top:max(env(safe-area-inset-top),44px)}
    部署脚本 _sync_deploy.js 会在发布时把 BUILD 改成时间戳并同步写 version.json，两边自动一致。
    注意：首次仍需手动刷新一次（旧页面里还没有这段代码），之后就能自己发现更新。 */
 (function(){
-  var BUILD='20261102_0050';
+  var BUILD='20261213_0023';
   window.__RJ_BUILD=BUILD;
   var bar=function(){return document.getElementById('verBar');};
   /* 版本号写进设置页（2026-11-06）：原来关于页写死「V1.3 2026-09-23 构建」，
@@ -1000,7 +1000,14 @@ html.ios-standalone body{padding-top:max(env(safe-area-inset-top),44px)}
         if(manual){stateTx('线上是 '+j.build+'，点底部提示条刷新');var e0=bar();if(e0)e0.hidden=false;return;}
         var seen='';try{seen=sessionStorage.getItem('richangji-ver-seen')||'';}catch(e){}
         if(seen===j.build)return;
-        var el=bar();if(el)el.hidden=false;
+        var el=bar();
+        if(el){
+          /* 刚才点过刷新还没生效，就别再重复那句「点刷新即可更新」（2026-12-13） */
+          var pushed=0;try{pushed=Number(sessionStorage.getItem('richangji-ver-push')||0);}catch(e){}
+          var sm=el.querySelector('.vb-tx small');
+          if(sm)sm.textContent=(pushed&&Date.now()-pushed<180000)?'刚刷过一次还没生效，再点一次刷新（缓存没过期）':'点刷新即可更新，数据不受影响';
+          el.hidden=false;
+        }
       }).catch(function(){if(manual)stateTx('没查到线上版本，离线打开时正常');});
     }catch(e){if(manual)stateTx('检查失败');}
   }
@@ -1021,7 +1028,14 @@ html.ios-standalone body{padding-top:max(env(safe-area-inset-top),44px)}
       try{sessionStorage.setItem('richangji-ver-seen',window.__RJ_REMOTE||'1');}catch(e){}
       var el=bar();if(el)el.hidden=true;
     }else if(b.dataset.act==='verReload'){
-      try{location.replace(location.pathname+'?v='+Date.now()+location.hash);}catch(e){location.reload();}
+      /* 刷新（2026-12-13 重做）：之前只做 location.replace(?v=)，iOS 微信和桌面图标
+         偶尔吃掉这次跳转，刷新完还是旧页，用户以为按钮没用。现在先 replace，
+         800ms 还没走就换一个带随机数的地址强跳一次，两条路必有一条生效。 */
+      var url=location.pathname+'?v='+Date.now()+location.hash;
+      var el=bar();if(el)el.hidden=true;
+      try{sessionStorage.setItem('richangji-ver-push',String(Date.now()));}catch(e){}
+      try{location.replace(url);}catch(e1){location.href=url;}
+      setTimeout(function(){location.href=location.pathname+'?v='+Date.now()+'&r='+Math.random().toString(36).slice(2);},800);
     }
   });
   if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded',function(){setTimeout(function(){check(false);},1800);});}
