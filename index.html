@@ -1066,7 +1066,7 @@ html.ios-standalone body{padding-top:max(env(safe-area-inset-top),44px)}
    部署脚本 _sync_deploy.js 会在发布时把 BUILD 改成时间戳并同步写 version.json，两边自动一致。
    注意：首次仍需手动刷新一次（旧页面里还没有这段代码），之后就能自己发现更新。 */
 (function(){
-  var BUILD='20261213_1820';
+  var BUILD='20261213_1822';
   window.__RJ_BUILD=BUILD;
   var bar=function(){return document.getElementById('verBar');};
   /* 版本号写进设置页（2026-11-06）：原来关于页写死「V1.3 2026-09-23 构建」，
@@ -2798,6 +2798,11 @@ html.ios-standalone body{padding-top:max(env(safe-area-inset-top),44px)}
 @media(prefers-reduced-motion:reduce){.ftsw i,.ftsw i::after,.trrst-fg{transition:none}}
   .train-done{position:absolute;inset:0;z-index:5;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(31,26,22,.38);backdrop-filter:blur(6px)}
   .train-done[hidden]{display:none}
+  .trd-ai{margin:0 0 14px;padding:12px 14px;border:1px solid #e6dccd;border-radius:14px;background:#fdfaf5;text-align:left}
+  .trd-ai>b{display:block;font-size:12px;letter-spacing:.06em;color:#a3947f;font-weight:700;margin-bottom:6px}
+  .trd-ai p{margin:0 0 5px;font-size:13px;line-height:1.6;color:#4a423a}
+  .trd-ai p:last-child{margin-bottom:0}
+  .trd-ai .trd-next{margin-top:8px;padding-top:8px;border-top:1px dashed #e6dccd;color:#4d3045;font-weight:600}
   .train-done-card{width:min(360px,100%);padding:26px;border-radius:24px;background:var(--card);text-align:center}
   .train-done-card h2{margin:4px 0 12px}
   .train-done-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 16px;text-align:left}
@@ -3951,6 +3956,13 @@ html[data-skin="ink"] i{background:#eef0ee;background-image:radial-gradient(56px
   <div class="settings-backdrop" hidden id="planSheet" role="dialog" aria-modal="true" aria-labelledby="planSheetTitle" data-page-node-id="B4pMwXrGp09NbUB0erOFyB">
     <section class="settings-sheet" data-page-node-id="l4EKsPI3OoB5M8Aiwf6CX7">
       <div class="settings-head" data-page-node-id="ICqdTY6elHOTAnZW6Sg3YP"><div data-page-node-id="RIYGkO8iFux0aFbtoDu5Ob"><p class="eyebrow" data-page-node-id="4rwrRbiosADNdC2PMOjpnQ">训练计划</p><h2 id="planSheetTitle" data-page-node-id="WmO7kLJrMLNf5A9ngOVT4B">编辑周计划</h2></div><button class="sheet-close" data-action="close-plan-sheet" aria-label="关闭" data-page-node-id="b8DPfhjMReKNwEJyDr9ccF">×</button></div>
+      <div class="plan-bar" id="planBar"></div>
+      <div class="plan-tpl" id="planTpl">
+        <button type="button" data-plankit="p3">三分化 推/拉/腿</button>
+        <button type="button" data-plankit="p4">四分化 胸/背/腿/肩臂</button>
+        <button type="button" data-plankit="home">居家全身</button>
+        <button type="button" data-plankit="blank">空白</button>
+      </div>
       <div class="plan-dow" id="planDow" data-page-node-id="PBGiljlw6MOVvPS33782I5"></div>
       <div id="planDayBody" data-page-node-id="wfGZIDmbIRftQ12VEeN7xd"></div>
       <div class="sheet-actions" data-page-node-id="xQyYfSmbml8Zc0vHZM69fB"><button class="btn ghost" data-action="close-plan-sheet" type="button" data-page-node-id="8DaQfoLbG2IoOSxrKdykmK">取消</button><button class="btn primary" data-act="planSave" type="button" data-page-node-id="xyBz1vtOxSL0GBRoExTYhl">保存计划</button></div>
@@ -7082,6 +7094,7 @@ html[data-skin="ink"] i{background:#eef0ee;background-image:radial-gradient(56px
   function renderFtQuickList(){const el=document.getElementById('ftQList');if(!el)return;const logs=ftQuickLogs();const cnt=document.getElementById('ftQCount');if(cnt)cnt.textContent=logs.length+' 条';el.innerHTML=logs.length?logs.map((r,i)=>'<div class="fq-item"><span class="fq-ic">'+(i+1)+'</span><div class="fq-mid"><b>'+escapeHtml(String(r.name||''))+'</b><span>'+escapeHtml(String(r.sets||0))+' 组 × '+escapeHtml(String(r.weight||0))+' kg</span></div><span class="fq-time">'+escapeHtml(String(r.time||''))+'</span><button type="button" class="fq-del" data-qdel="'+i+'" aria-label="删除这条">删</button></div>').join(''):'<div class="fq-item"><span class="fq-ic">0</span><div class="fq-mid"><b>还没有记录</b><span>选好动作，记下第一组</span></div></div>';}
   function addFtQuick(){const sel=document.getElementById('ftQName'),name=((sel&&sel.value)||'').trim();if(!name){toast('请先选动作');return;}const w=Number(document.getElementById('ftQWeight').value),s=Number(document.getElementById('ftQSets').value);if(!Number.isFinite(w)||w<0){toast('重量请填数字');return;}if(!Number.isInteger(s)||s<1){toast('组数至少 1');return;}const d=new Date(),hh=String(d.getHours()).padStart(2,'0'),mm=String(d.getMinutes()).padStart(2,'0');ftQuickStore().quickLogs.unshift({date:isoDate(),time:hh+':'+mm,name:name,weight:w,sets:s});saveState();ftQuickPersist();renderFtQuickList();toast('记下了');}
   function renderFitTrain(){
+    ftPlanSync();
     renderFtWeekRow();renderFtRecovery();renderFtReview();renderFtCycle();renderFtGear();renderFtPref();renderFtPlanGap();renderFtFavWeek();
     const planEl=document.getElementById('ftPlanList');if(!planEl)return;
     const tst0=ftTodayState();
@@ -11218,6 +11231,10 @@ html[data-skin="ink"] i{background:#eef0ee;background-image:radial-gradient(56px
       return;
     }
     if(event.target.closest('[data-act="ftPlanEdit"]')){openPlanSheet();return;}
+    if(event.target.closest('[data-plantpl]')){var tpl=document.getElementById('planTpl');if(tpl)tpl.classList.toggle('on');return;}
+    if(event.target.closest('[data-plansel]')){ftPlanSwitch(event.target.closest('[data-plansel]').dataset.plansel);return;}
+    if(event.target.closest('[data-plankit]')){ftPlanAdd(event.target.closest('[data-plankit]').dataset.plankit);return;}
+    if(event.target.closest('[data-plandel]')){ftPlanDelete();return;}
     if(event.target.closest('[data-act="ftGapFix"]')){ftPlanGapFixUI();return;}
     const favDayBtn=event.target.closest('[data-favdays]');
     if(favDayBtn){ftFavWeekDays=Number(favDayBtn.getAttribute('data-favdays'))||3;ftFavWeekPrev=null;renderFtFavWeek();return;}
@@ -11685,6 +11702,51 @@ html[data-skin="ink"] i{background:#eef0ee;background-image:radial-gradient(56px
     ftWakeOff();
     if(trSecTimer){clearInterval(trSecTimer);trSecTimer=null;}
   }
+  /* 练完给一段大致判断（2026-12-13）：本地规则算，不联网，说的是这次的数据本身 */
+  function ftCoach(rec){
+    if(!rec||!rec.parts)return '';
+    var plan=Number(rec.planSets||0),did=Number(rec.totalSets||0);
+    var rate=plan?did/plan:1;
+    var lines=[];
+    if(rec.noSets)lines.push('今天没记组数，只留了时长。想看得准一点，练的时候勾一下每组的圈。');
+    else if(rate>=0.999)lines.push('计划 '+did+' 组全部走完，完成度是满的。');
+    else if(rate>=0.6)lines.push('走了 '+did+'/'+plan+' 组，剩 '+(plan-did)+' 组没动，属于正常收尾。');
+    else lines.push('只记了 '+did+'/'+plan+' 组，今天状态一般，别硬撑。');
+    /* 容量对比：找上一次练到同样部位的记录 */
+    var logs=(state.fitTrain&&Array.isArray(state.fitTrain.log))?state.fitTrain.log:[];
+    var key=(rec.parts||[]).map(function(p){return p.muscle;}).join('|');
+    var prev=null;
+    for(var i=logs.length-1;i>=0;i--){
+      var r=logs[i];
+      if(!r||r===rec||r.date===rec.date)continue;
+      var k=(r.parts||[]).map(function(p){return p.muscle;}).join('|');
+      if(k===key&&Number(r.volume||0)>0){prev=r;break;}
+    }
+    if(rec.volume>0){
+      if(prev){
+        var d=(rec.volume-prev.volume)/prev.volume;
+        var pct=Math.abs(Math.round(d*100));
+        lines.push('容量 '+Math.round(rec.volume)+' kg，比上次同部位'+(d>=0.02?'多了 '+pct+'%':(d<=-0.02?'少了 '+pct+'%':'基本持平'))+'。');
+      }else{
+        lines.push('容量 '+Math.round(rec.volume)+' kg，这个部位第一次留下对比数据，下次就能看出涨没涨。');
+      }
+    }else{
+      lines.push('这次没记重量，容量算不出来。自重或哑铃可以填一下重量，才看得出进步。');
+    }
+    var min=Number(rec.durationMin||0);
+    if(min&&min<20)lines.push('时长 '+min+' 分钟偏短，组间别歇太久。');
+    else if(min>95)lines.push('练了 '+min+' 分钟，偏长了，下次把组间休息压到 60 到 90 秒。');
+    /* 下次做什么 */
+    var thin=[];
+    (rec.parts||[]).forEach(function(p){if((p.actions||[]).length<2)thin.push(p.muscle);});
+    var next;
+    if(rate<0.999&&did>0)next='下次从没练完的部位接着练，别换新动作。';
+    else if(thin.length)next=thin[0]+'这块只有 1 个动作，下次再加一个，刺激更全。';
+    else if(rec.volume>0)next='下次同一个动作加 1 组，或者每组多重 1 到 2 公斤。';
+    else next='下次记一下每次的重量，两三次之后就能看出趋势。';
+    return '<div class="trd-ai"><b>这次看得出的</b>'+lines.map(function(t){return '<p>'+escapeHtml(t)+'</p>';}).join('')+
+      '<p class="trd-next">下次：'+escapeHtml(next)+'</p></div>';
+  }
   function showTrainDone(rec){
     const box=document.getElementById('trDone');if(!box)return;
     const sheet=document.getElementById('trainSheet');if(sheet&&sheet.hidden)sheet.hidden=false;
@@ -11702,19 +11764,144 @@ html[data-skin="ink"] i{background:#eef0ee;background-image:radial-gradient(56px
       '<article class="metric"><span>完成组数</span><strong>'+(noSets?'没记组':rec.totalSets+' 组')+'</strong></article>'+
       '<article class="metric"><span>总次数</span><strong>'+(noSets?'—':rec.totalReps+' 次')+'</strong></article>'+
       '<article class="metric"><span>容量</span><strong>'+(rec.volume>0?Math.round(rec.volume)+' kg':'—')+'</strong></article></div>'+
+      ftCoach(rec)+
       '<button class="wbtn dbtn-solid tr-bigbtn" data-act="trClose">好的</button></div>';
     box.hidden=false;
     ftWakeOff();
     if(trSecTimer){clearInterval(trSecTimer);trSecTimer=null;}
   }
   function planDay(){return(planDraft&&planDraft[planEditDow]&&Array.isArray(planDraft[planEditDow].parts))?planDraft[planEditDow].parts:null;}
+  /* ===== 多套计划（2026-12-13）= 三分化/四分化/居家全身，可建多套随时切 =====
+     存储：state.fitTrain.plans=[{id,name,days}]，planId 指当前启用；
+     days 结构与老 schedule 完全一致，下游全都不用改，只是切计划时把 days 灌进 schedule。 */
+  const FT_PLAN_TPL=[
+    {k:'p3',name:'三分化 推/拉/腿'},
+    {k:'p4',name:'四分化 胸/背/腿/肩臂'},
+    {k:'home',name:'居家全身'},
+    {k:'blank',name:'空白计划'}
+  ];
+  function ftPlansEnsure(){
+    if(!state.fitTrain||typeof state.fitTrain!=='object')state.fitTrain={};
+    if(!Array.isArray(state.fitTrain.plans)||!state.fitTrain.plans.length){
+      state.fitTrain.plans=[{id:'p1',name:'我的计划',days:JSON.parse(JSON.stringify(state.fitTrain.schedule||{}))}];
+      state.fitTrain.planId='p1';
+    }
+    var ok=false;
+    for(var i=0;i<state.fitTrain.plans.length;i++)if(state.fitTrain.plans[i].id===state.fitTrain.planId){ok=true;break;}
+    if(!ok)state.fitTrain.planId=state.fitTrain.plans[0].id;
+    return state.fitTrain.plans;
+  }
+  function ftActivePlan(){
+    var ps=ftPlansEnsure();
+    for(var i=0;i<ps.length;i++)if(ps[i].id===state.fitTrain.planId)return ps[i];
+    return ps[0];
+  }
+  /* schedule 被别处改过（收藏排一周、套模板、AI 建议）之后，回写当前这套计划 */
+  function ftPlanSync(){
+    var p=ftActivePlan();if(!p)return;
+    p.days=JSON.parse(JSON.stringify(state.fitTrain.schedule||{}));
+  }
+  /* 从动作库里挑：优先我现在能做的、带动图的、宿舍常见器械 */
+  function ftPickActs(muscle,n,prefer){
+    var pref=prefer||['哑铃','自重','杠铃','卧推凳','弹力带'];
+    var cands=ftLib().filter(function(x){return x&&x.muscle===muscle;});
+    /* 常用动作加分：1324 条里有些机翻名（咒术师、后水平）看着不知所云，先挑大家认得的 */
+    var COMMON=['平板支撑','卷腹','仰卧起坐','俄罗斯转体','俯卧撑','深蹲','弯举','划船','推举','飞鸟','弓步','臀桥','硬拉','提踵','下拉','臂屈伸','侧平举','俯身','坐姿','站姿','哑铃'];
+    function rank(x){
+      var ok=ftCanDo(x)?0:1,e=pref.indexOf(x.equipment),nm=String(x.name||'');
+      var com=0;for(var i=0;i<COMMON.length;i++)if(nm.indexOf(COMMON[i])>-1){com=1;break;}
+      var ugly=/（男）|\(男\)|-|s股|咒/.test(nm)?1:0;
+      return ok*100+(e<0?20:e)+(x.gif?0:5)+(com?0:8)+ugly*6;
+    }
+    cands.sort(function(a,b){return rank(a)-rank(b);});
+    var out=[],seen={};
+    cands.forEach(function(x){if(out.length<n&&x.gif&&!seen[x.id]){seen[x.id]=1;out.push(x.id);}});
+    cands.forEach(function(x){if(out.length<n&&!seen[x.id]){seen[x.id]=1;out.push(x.id);}});
+    return out;
+  }
+  function ftTplParts(kind){
+    function P(m,n){return {muscle:m,actions:ftPickActs(m,n).map(function(aid){return {aid:aid,sets:3,reps:10,weight:0,rest:60};})};}
+    if(kind==='p3')return {
+      '1':{parts:[P('胸',2),P('肩',2),P('手臂',1)]},
+      '3':{parts:[P('背',3),P('手臂',1)]},
+      '5':{parts:[P('腿',3),P('小腿',1),P('核心',1)]},
+      '0':{parts:[P('核心',2)]}
+    };
+    if(kind==='p4')return {
+      '1':{parts:[P('胸',3),P('手臂',1)]},
+      '2':{parts:[P('背',3),P('核心',1)]},
+      '4':{parts:[P('腿',3),P('小腿',1)]},
+      '5':{parts:[P('肩',2),P('手臂',2)]},
+      '0':{parts:[P('核心',2)]}
+    };
+    if(kind==='home')return {
+      '1':{parts:[P('腿',2),P('胸',1),P('核心',1)]},
+      '3':{parts:[P('背',2),P('肩',1),P('核心',1)]},
+      '5':{parts:[P('腿',2),P('胸',1),P('背',1)]},
+      '0':{parts:[P('核心',2)]}
+    };
+    return {};
+  }
+  function renderPlanBar(){
+    var bar=document.getElementById('planBar');if(!bar)return;
+    var ps=ftPlansEnsure(),cur=state.fitTrain.planId;
+    bar.innerHTML=ps.map(function(p){
+      return '<button type="button" class="pl-chip'+(p.id===cur?' on':'')+'" data-plansel="'+escapeHtml(p.id)+'">'+escapeHtml(p.name)+'</button>';
+    }).join('')+'<button type="button" class="pl-chip add" data-plantpl="1" aria-label="新建计划">＋ 新建</button>';
+  }
+  function ftPlanSwitch(id){
+    var ps=ftPlansEnsure(),p=null;
+    for(var i=0;i<ps.length;i++)if(ps[i].id===id)p=ps[i];
+    if(!p||id===state.fitTrain.planId)return;
+    ftPlanSync();
+    state.fitTrain.planId=id;
+    state.fitTrain.schedule=JSON.parse(JSON.stringify(p.days||{}));
+    planDraft=JSON.parse(JSON.stringify(p.days||{}));
+    saveState();
+    renderPlanBar();renderPlanDow();renderPlanDay();
+    if(typeof renderFitTrain==='function')renderFitTrain();
+    toast('已切换到「'+p.name+'」');
+  }
+  function ftPlanAdd(kind){
+    var ps=ftPlansEnsure(),meta=FT_PLAN_TPL[0];
+    for(var i=0;i<FT_PLAN_TPL.length;i++)if(FT_PLAN_TPL[i].k===kind)meta=FT_PLAN_TPL[i];
+    var name=meta.name,n=2;
+    while(ps.some(function(p){return p.name===name;})){name=meta.name+' '+n;n++;}
+    var days=(kind==='blank')?{}:ftTplParts(kind);
+    var id='pl'+Date.now().toString(36);
+    ftPlanSync();
+    ps.push({id:id,name:name,days:days});
+    state.fitTrain.planId=id;
+    state.fitTrain.schedule=JSON.parse(JSON.stringify(days));
+    planDraft=JSON.parse(JSON.stringify(days));
+    saveState(true);
+    document.getElementById('planTpl').classList.remove('on');
+    renderPlanBar();renderPlanDow();renderPlanDay();
+    if(typeof renderFitTrain==='function')renderFitTrain();
+    toast('已新建「'+name+'」');
+  }
+  function ftPlanDelete(){
+    var ps=ftPlansEnsure();
+    if(ps.length<=1){toast('只剩这一套，删了就没计划了');return;}
+    var p=ftActivePlan();
+    if(!confirm('删掉「'+p.name+'」？这套里填的动作会一起没掉。'))return;
+    state.fitTrain.plans=ps.filter(function(x){return x.id!==p.id;});
+    var next=state.fitTrain.plans[0];
+    state.fitTrain.planId=next.id;
+    state.fitTrain.schedule=JSON.parse(JSON.stringify(next.days||{}));
+    planDraft=JSON.parse(JSON.stringify(next.days||{}));
+    saveState(true);
+    renderPlanBar();renderPlanDow();renderPlanDay();
+    if(typeof renderFitTrain==='function')renderFitTrain();
+    toast('已删除，当前是「'+next.name+'」');
+  }
   function openPlanSheet(){
     if(!state.fitTrain||typeof state.fitTrain!=='object')state.fitTrain={};
     if(!state.fitTrain.schedule||typeof state.fitTrain.schedule!=='object')state.fitTrain.schedule={};
     planDraft=JSON.parse(JSON.stringify(state.fitTrain.schedule));
     planEditDow=String(new Date().getDay());
     document.getElementById('planSheet').hidden=false;
-    renderPlanDow();renderPlanDay();
+    renderPlanBar();renderPlanDow();renderPlanDay();
   }
   function renderPlanDow(){
     const box=document.getElementById('planDow');if(!box)return;
@@ -11756,7 +11943,8 @@ html[data-skin="ink"] i{background:#eef0ee;background-image:radial-gradient(56px
         '<button class="pl-addbtn" type="button" data-act="actPick" data-part="'+pi+'">＋ 添加动作</button>'+
       '</section>').join('')+
       '<button class="pl-addpart" type="button" data-padd="part">＋ 添加部位</button>'+
-      '<button class="pl-clearday" type="button" data-padd="clearday">清空周'+escapeHtml(dowName)+'的全部安排</button>';
+      '<button class="pl-clearday" type="button" data-padd="clearday">清空周'+escapeHtml(dowName)+'的全部安排</button>'+
+      (ftPlansEnsure().length>1?('<button class="pl-delplan" type="button" data-plandel="1">删除「'+escapeHtml(ftActivePlan().name)+'」这套计划</button>'):'');
   }
   function syncPlanDraft(){
     const parts=planDay();if(!parts)return;
@@ -11783,7 +11971,7 @@ html[data-skin="ink"] i{background:#eef0ee;background-image:radial-gradient(56px
       const parts=(day&&Array.isArray(day.parts))?day.parts.filter(p=>p&&((p.actions||[]).length||(p.muscle||'').trim())):[];
       if(parts.length)out[d]={parts:parts.map(p=>({muscle:(p.muscle||'').trim(),actions:(p.actions||[]).map(a=>({aid:a.aid,sets:a.sets,reps:a.reps,weight:a.weight||0,rest:a.rest||60}))}))};
     });
-    state.fitTrain.schedule=out;saveState(true);renderFitTrain();
+    state.fitTrain.schedule=out;ftPlanSync();saveState(true);renderFitTrain();
     document.getElementById('planSheet').hidden=true;
     toast('周计划已保存');
   }
@@ -13362,6 +13550,15 @@ html[data-skin="ink"] i{background:#eef0ee;background-image:radial-gradient(56px
 #planSheet .settings-head .eyebrow{margin:0 0 3px;font-size:10px;letter-spacing:.12em;color:#a3947f}
 #planSheet .settings-head h2{font-size:21px;font-weight:800;letter-spacing:-.01em;margin:0}
 #planSheet .sheet-close{width:34px;height:34px;border:0;border-radius:50%;background:rgba(31,26,22,.06);color:#6d6255;font-size:19px;line-height:1;display:grid;place-items:center}
+#planSheet .plan-bar{display:flex;gap:6px;overflow-x:auto;padding:10px 14px 6px;flex:0 0 auto;background:#fbf7f0;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+#planSheet .plan-bar::-webkit-scrollbar{display:none}
+#planSheet .plan-bar .pl-chip{flex:none;display:inline-flex;align-items:center;justify-content:center;min-height:36px;height:36px;padding:0 14px;border:1px solid #ddd3c4;border-radius:999px!important;background:#fff;color:#6d6255;font:inherit;font-size:13px;font-weight:700;line-height:1;white-space:nowrap;cursor:pointer;box-shadow:none}
+#planSheet .plan-bar .pl-chip.on{background:#4d3045!important;border-color:#4d3045!important;color:#fff!important}
+#planSheet .pl-chip.add{border-style:dashed;color:#8d8072;font-weight:600}
+#planSheet .plan-tpl{display:none;gap:6px;overflow-x:auto;padding:0 14px 10px;flex:0 0 auto;background:#fbf7f0;scrollbar-width:none}
+#planSheet .plan-tpl.on{display:flex}
+#planSheet .plan-tpl button{flex:none;min-height:34px;padding:0 12px;border-radius:10px;border:1px solid #e2d7c7;background:#fff;font:inherit;font-size:12.5px;color:#5c5145;cursor:pointer;white-space:nowrap}
+#planSheet .pl-delplan{margin:16px auto 2px;display:block;background:none;border:0;color:#b0453a;font:inherit;font-size:12.5px;text-decoration:underline;cursor:pointer}
 #planSheet .plan-dow{margin:0;padding:13px 14px 12px;flex:0 0 auto;display:grid;grid-template-columns:repeat(7,1fr);gap:4px;background:#fbf7f0;border-bottom:1px solid rgba(31,26,22,.06)}
 #planSheet .plan-dow button{min-height:38px;border:0;border-radius:10px;background:transparent;color:#9a8d7c;font:inherit;font-size:12.5px;font-weight:700;cursor:pointer;transition:background .14s,color .14s,transform .14s}
 #planSheet .plan-dow button:active{transform:scale(.94)}
