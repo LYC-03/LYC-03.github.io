@@ -1066,7 +1066,7 @@ html.ios-standalone body{padding-top:max(env(safe-area-inset-top),44px)}
    部署脚本 _sync_deploy.js 会在发布时把 BUILD 改成时间戳并同步写 version.json，两边自动一致。
    注意：首次仍需手动刷新一次（旧页面里还没有这段代码），之后就能自己发现更新。 */
 (function(){
-  var BUILD='20261213_1815';
+  var BUILD='20261213_1820';
   window.__RJ_BUILD=BUILD;
   var bar=function(){return document.getElementById('verBar');};
   /* 版本号写进设置页（2026-11-06）：原来关于页写死「V1.3 2026-09-23 构建」，
@@ -6243,8 +6243,8 @@ html[data-skin="ink"] i{background:#eef0ee;background-image:radial-gradient(56px
     if(!path)return '';
     var a=escapeHtml(alt||'动作演示'),s=escapeHtml(path),ex=extra||'';
     if(/\.gif$/i.test(path)){
-      /* 2026-12-13：动作动图改用 170ms/帧 的慢速版（原 100ms 太快看不清发力过程） */
-      return '<picture><source srcset="'+escapeHtml(String(path).replace(/\.gif$/i,'_slow.webp'))+'" type="image/webp">'+
+      /* 2026-12-13：videos/*.webp 已整批重编码为 170ms/帧（原 100ms 太快看不清发力过程），路径不变 */
+      return '<picture><source srcset="'+escapeHtml(String(path).replace(/\.gif$/i,'.webp'))+'" type="image/webp">'+
         '<img loading="lazy" decoding="async" alt="'+a+'"'+ex+' src="'+s+'"></picture>';
     }
     return '<img loading="lazy" decoding="async" alt="'+a+'"'+ex+' src="'+s+'">';
