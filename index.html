@@ -1068,7 +1068,7 @@ html.ios-standalone body{padding-top:max(env(safe-area-inset-top),44px)}
    部署脚本 _sync_deploy.js 会在发布时把 BUILD 改成时间戳并同步写 version.json，两边自动一致。
    注意：首次仍需手动刷新一次（旧页面里还没有这段代码），之后就能自己发现更新。 */
 (function(){
-  var BUILD='20261213_2334';
+  var BUILD='20261214_0003';
   window.__RJ_BUILD=BUILD;
   var bar=function(){return document.getElementById('verBar');};
   /* 版本号写进设置页（2026-11-06）：原来关于页写死「V1.3 2026-09-23 构建」，
@@ -1839,7 +1839,7 @@ html.ios-standalone body{padding-top:max(env(safe-area-inset-top),44px)}
           </div>
           <div class="fit-sec" id="fsec-plan" data-page-node-id="5B92uFJRW2xH7NdP2BJoNa">
             <article class="fit-card" id="planLibraryCard">
-              <div class="fit-card-head"><div><p class="fit-eyebrow">我的计划</p><h2>计划库</h2><span class="fit-note" id="planLibNote"></span></div><button class="fp-hbtn" type="button" data-act="planNewWiz">＋ 新建计划</button></div>
+              <div class="fit-card-head"><div><p class="fit-eyebrow">我的计划</p><h2>计划库</h2><span class="fit-note" id="planLibNote"></span></div><button class="fp-hbtn" type="button" data-act="planNewBlank">＋ 新建计划</button></div>
               <div id="planLibrary"></div>
               <p class="fit-tip">点卡片启用 · 可复制一份再改，不破坏正在用的计划。</p>
             </article>
@@ -1883,6 +1883,14 @@ html.ios-standalone body{padding-top:max(env(safe-area-inset-top),44px)}
             <button class="fit-link-row" type="button" data-nav="habits" data-page-node-id="5RDJE8nLW5JPuPzAsFySUi"><span data-page-node-id="2xj6p0jX4QQBXcgA0xBd2q"><b data-page-node-id="Ncbg9fM2LXKbseAqH9ZMNU">体重趋势与热量</b><small data-page-node-id="tg5DrFVpc7bmyCB91g48pf">每日体重、7 天平均与热量缺口</small></span><svg aria-hidden="true" data-page-node-id="9iNpAeflj12lI6afWt1ydm"><use href="#i-back" data-page-node-id="pp6v2wguRfeL9Nj6rYoT8J"/></svg></button>
           </div>
           <div class="fit-sec" id="fsec-log" data-page-node-id="mRK6juoE3W6FnzJ8Icsx9P">
+            <article class="fit-card" id="fitCalCard">
+              <div class="fit-cal-nav"><button class="fit-cal-btn" data-ftcal="prev" type="button" aria-label="上个月"><svg aria-hidden="true"><use href="#i-back"/></svg></button><b id="ftCalTitle">—</b><button class="fit-cal-btn next" data-ftcal="next" type="button" aria-label="下个月"><svg aria-hidden="true"><use href="#i-back"/></svg></button></div>
+              <p class="fit-cal-sub" id="ftCalNote"></p>
+              <div class="ftcal-head"><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span><span>日</span></div>
+              <div class="ftcal-grid" id="ftCalGrid"></div>
+              <p class="fit-tip">练过的日子会亮起来 · 点一天看当天练了什么</p>
+              <div class="wlist" id="ftCalDetail"></div>
+            </article>
             <article class="fit-card" data-page-node-id="ZcYAr7ai6ZBKgTnz2FYHIV">
               <div class="fit-card-head" data-page-node-id="TRw9HJpI1tXt1ere8JVFxn"><div data-page-node-id="LoFfGgV2CJiAJ4h0WwI248"><p class="fit-eyebrow" data-page-node-id="XlNA6YIiyjwXtLBdETWtVn">训练历史</p><h2 data-page-node-id="pAkbkH8EMxjOSAbLXu5HQc">训练日志</h2></div><span class="fit-note" id="ftLogCount" data-page-node-id="wmZDmOAjrBgsC4IOO9M5ll"></span></div>
               <div class="wlist" id="ftLogList" data-page-node-id="KcXU4k0Tcvw1YrUah4Va9b"></div>
@@ -3981,8 +3989,9 @@ html[data-skin="ink"] i{background:#eef0ee;background-image:radial-gradient(56px
     <section class="settings-sheet" data-page-node-id="l4EKsPI3OoB5M8Aiwf6CX7">
       <div class="settings-head" data-page-node-id="ICqdTY6elHOTAnZW6Sg3YP"><div data-page-node-id="RIYGkO8iFux0aFbtoDu5Ob"><p class="eyebrow" data-page-node-id="4rwrRbiosADNdC2PMOjpnQ">训练计划</p><h2 id="planSheetTitle" data-page-node-id="WmO7kLJrMLNf5A9ngOVT4B">编辑周计划</h2></div><button class="sheet-close" data-action="close-plan-sheet" aria-label="关闭" data-page-node-id="b8DPfhjMReKNwEJyDr9ccF">×</button></div>
       <div class="plan-budget" id="planBudget">
-        <label>每周天数<input type="number" id="pbDays" inputmode="numeric" min="1" max="6" step="1" value="3"></label>
-        <label>每次分钟<select id="pbMin"><option>30</option><option selected>45</option><option>60</option><option>90</option></select></label>
+        <label>计划名<input type="text" id="pbName" maxlength="24" placeholder="如 居家四分" value=""></label>
+        <label>每周天数<input type="number" id="pbDays" inputmode="numeric" min="1" max="7" step="1" value="3"></label>
+        <label>每次分钟<input type="number" id="pbMin" inputmode="numeric" min="5" max="300" step="5" value="45"></label>
         <label>场地<select id="pbPlace"><option value="home">宿舍/家</option><option value="gym">健身房</option><option value="out">户外</option></select></label>
       </div>
       <p class="plan-budget-note" id="planBudgetNote"></p>
@@ -7146,7 +7155,7 @@ html[data-skin="ink"] i{background:#eef0ee;background-image:radial-gradient(56px
   function addFtQuick(){const sel=document.getElementById('ftQName'),name=((sel&&sel.value)||'').trim();if(!name){toast('请先选动作');return;}const w=Number(document.getElementById('ftQWeight').value),s=Number(document.getElementById('ftQSets').value);if(!Number.isFinite(w)||w<0){toast('重量请填数字');return;}if(!Number.isInteger(s)||s<1){toast('组数至少 1');return;}const d=new Date(),hh=String(d.getHours()).padStart(2,'0'),mm=String(d.getMinutes()).padStart(2,'0');ftQuickStore().quickLogs.unshift({date:isoDate(),time:hh+':'+mm,name:name,weight:w,sets:s});saveState();ftQuickPersist();renderFtQuickList();toast('记下了');}
   function renderFitTrain(){
     ftPlanSync();
-    renderFtWeekRow();renderFtRecovery();renderFtReview();renderFtTotals();renderFtGear();renderFtPref();renderFtPlanGap();renderPlanLibrary();
+    renderFtWeekRow();renderFtRecovery();renderFtReview();renderFtTotals();renderFtGear();renderFtPref();renderFtPlanGap();renderPlanLibrary();renderFitCal();
     const planEl=document.getElementById('ftPlanList');if(!planEl)return;
     const tst0=ftTodayState();
     const dow=String(tst0.planKey),hasSched=state.fitTrain&&state.fitTrain.schedule&&Object.keys(state.fitTrain.schedule).length;
@@ -11358,7 +11367,12 @@ html[data-skin="ink"] i{background:#eef0ee;background-image:radial-gradient(56px
       return;
     }
     if(event.target.closest('[data-act="planNewWiz"]')){ftWizOpen();return;}
+    if(event.target.closest('[data-act="planNewBlank"]')){ftPlanNewBlank();return;}
     if(event.target.closest('[data-plandel]')){ftPlanDelete();return;}
+    const ftCalBtn=event.target.closest('[data-ftcal]');
+    if(ftCalBtn){ftCalEnsure();if(ftCalBtn.dataset.ftcal==='prev'){ftCalM--;if(ftCalM<0){ftCalM=11;ftCalY--;}}else{ftCalM++;if(ftCalM>11){ftCalM=0;ftCalY++;}}ftCalSel='';renderFitCal();return;}
+    const ftCalDay=event.target.closest('[data-ftcal-day]');
+    if(ftCalDay){ftCalSel=ftCalDay.dataset.ftcalDay;renderFitCal();return;}
     const paBtn=event.target.closest('[data-planact]');
     if(paBtn){const v=String(paBtn.dataset.planact).split(',');openExDrawer('planpick',{pi:Number(v[0]),ai:Number(v[1])});return;}
     if(event.target.closest('[data-act="ftGapFix"]')){ftPlanGapFixUI();return;}
@@ -11997,7 +12011,7 @@ html[data-skin="ink"] i{background:#eef0ee;background-image:radial-gradient(56px
     var ps=ftPlansEnsure(),cur=state.fitTrain.planId;
     bar.innerHTML=ps.map(function(p){
       return '<button type="button" class="pl-chip'+(p.id===cur?' on':'')+'" data-plansel="'+escapeHtml(p.id)+'">'+escapeHtml(p.name)+'</button>';
-    }).join('')+'<button type="button" class="pl-chip add" data-act="planNewWiz" aria-label="新建计划">＋ 新建</button>';
+    }).join('')+'<button type="button" class="pl-chip add" data-act="planNewBlank" aria-label="新建计划">＋ 新建</button>';
   }
   /* 计划库：一卡一套，启用/复制/改名/删除都在这一处 */
   function ftPlanBudget(p){
@@ -12098,20 +12112,34 @@ html[data-skin="ink"] i{background:#eef0ee;background-image:radial-gradient(56px
     if(typeof renderFitTrain==='function')renderFitTrain();
     toast('已删除，当前是「'+next.name+'」');
   }
+  /* 新建计划：直接开空白计划手动编，引导只是可选 shortcuts */
+  function ftPlanNewBlank(){
+    ftPlanSync();
+    const ps=ftPlansEnsure(),d=new Date(),base='新计划 '+(d.getMonth()+1)+'-'+String(d.getDate()).padStart(2,'0');
+    let name=base,n=2;while(ps.some(function(p){return p.name===name;})){name=base+' '+n++;}
+    const id='pl'+Date.now().toString(36),days={};
+    ps.push({id:id,name:name,days:days,budget:{days:3,minutes:45,place:'home'}});
+    state.fitTrain.planId=id;state.fitTrain.schedule={};planDraft={};
+    saveState(true);
+    renderPlanLibrary();renderPlanBar();renderPlanDow();renderPlanDay();
+    if(typeof renderFitTrain==='function')renderFitTrain();
+    openPlanSheet();
+    toast('空白计划已建，直接加部位和动作');
+  }
   function openPlanSheet(){
     if(!state.fitTrain||typeof state.fitTrain!=='object')state.fitTrain={};
     if(!state.fitTrain.schedule||typeof state.fitTrain.schedule!=='object')state.fitTrain.schedule={};
     planDraft=JSON.parse(JSON.stringify(state.fitTrain.schedule));
     planEditDow=String(new Date().getDay());
     const p=ftActivePlan(),b=ftPlanBudget(p);
-    const bd=document.getElementById('pbDays'),bm=document.getElementById('pbMin'),bp=document.getElementById('pbPlace');
-    if(bd)bd.value=b.days;if(bm)bm.value=String(b.minutes);if(bp)bp.value=b.place;
+    const bd=document.getElementById('pbDays'),bm=document.getElementById('pbMin'),bp=document.getElementById('pbPlace'),bn=document.getElementById('pbName');
+    if(bd)bd.value=b.days;if(bm)bm.value=String(b.minutes);if(bp)bp.value=b.place;if(bn)bn.value=p.name||'';
     document.getElementById('planSheet').hidden=false;
     renderPlanBar();renderPlanDow();renderPlanDay();
   }
   /* ===== 分步建计划向导（2026-12-13）：选天数 → 选部位 → 预览确认 ===== */
   const FT_WIZ_MUSCLES=['胸','背','肩','手臂','腿','小腿','核心'];
-  const FT_WIZ_DOW={2:[1,4],3:[1,3,5],4:[1,2,4,5],5:[1,2,3,4,5],6:[1,2,3,4,5,6]};
+  const FT_WIZ_DOW={1:[1],2:[1,4],3:[1,3,5],4:[1,2,4,5],5:[1,2,3,4,5],6:[1,2,3,4,5,6],7:[0,1,2,3,4,5,6]};
   const FT_WIZ_DN=['日','一','二','三','四','五','六'];
   let ftWiz={step:1,days:3,mus:[],minutes:45,place:'home'};
   function ftWizMusOk(m){return ftPickActs(m,1).length>0;}
@@ -12124,18 +12152,18 @@ html[data-skin="ink"] i{background:#eef0ee;background-image:radial-gradient(56px
     const body=document.getElementById('ftWizBody');if(!body)return;
     let h='<p class="fw-step">第 '+ftWiz.step+' 步，共 3 步</p>';
     if(ftWiz.step===1){
-      h+='<div class="fw-days">'+[2,3,4,5,6].map(function(d){return '<button type="button" data-fwday="'+d+'"'+(d===ftWiz.days?' class="on"':'')+'>'+d+'</button>';}).join('')+'</div>';
-      h+='<p class="fw-hint">一周想练几天？下面定每次时长和场地，排的动作会跟着砍。</p>';
-      h+='<div class="fw-budget"><label>每次分钟<select data-fwmin>'+[30,45,60,90].map(m=>'<option value="'+m+'"'+(m===ftWiz.minutes?' selected':'')+'>'+m+'</option>').join('')+'</select></label>'+
+      h+='<div class="fw-days">'+[1,2,3,4,5,6,7].map(function(d){return '<button type="button" data-fwday="'+d+'"'+(d===ftWiz.days?' class="on"':'')+'>'+d+'</button>';}).join('')+'</div>';
+      h+='<p class="fw-hint">想练几天就选几天。这里只定大方向，动作、组数、重量建完随便改。</p>';
+      h+='<div class="fw-budget"><label>每次分钟<input type="number" data-fwmin inputmode="numeric" min="5" max="300" step="5" value="'+ftWiz.minutes+'"></label>'+
         '<label>场地<select data-fwplace><option value="home"'+(ftWiz.place==='home'?' selected':'')+'>宿舍/家</option><option value="gym"'+(ftWiz.place==='gym'?' selected':'')+'>健身房</option><option value="out"'+(ftWiz.place==='out'?' selected':'')+'>户外</option></select></label></div>';
       h+='<div class="fw-acts"><button type="button" class="fw-next" data-act="ftWizNext">选好了，下一步</button></div>';
     }else if(ftWiz.step===2){
       h+='<div class="fw-mus">'+FT_WIZ_MUSCLES.map(function(m){
         const ok=ftWizMusOk(m),on=ftWiz.mus.indexOf(m)>-1;
-        return '<button type="button" data-fwmus="'+m+'"'+(on?' class="on"':'')+(ok?'':' disabled')+'>'+m+(ok?'':'（缺器械）')+'</button>';
+        return '<button type="button" data-fwmus="'+m+'"'+(on?' class="on"':'')+'>'+m+(ok?'':'（可自己加动作）')+'</button>';
       }).join('')+'</div>';
-      h+='<p class="fw-hint">想练哪几个部位？'+(ftWiz.mus.length<ftWiz.days?'至少选 '+ftWiz.days+' 个（不够会自动轮着排）：':'选多了也没事，会均分到每一天。')+'</p>';
-      h+='<div class="fw-acts"><button type="button" class="fw-back" data-act="ftWizBack">上一步</button><button type="button" class="fw-next" data-act="ftWizNext"'+(ftWiz.mus.length?'':' disabled')+'>生成预览</button></div>';
+      h+='<p class="fw-hint">想练哪几个部位就选哪几个，一个不选也行，建完再手动加。缺器械只提醒，不会拦你。</p>';
+      h+='<div class="fw-acts"><button type="button" class="fw-back" data-act="ftWizBack">上一步</button><button type="button" class="fw-next" data-act="ftWizNext">生成预览</button></div>';
     }else{
       const days=ftWizGenDays();
       h+='<div class="fvw-prev">'+Object.keys(days).sort().map(function(d){
@@ -12259,7 +12287,11 @@ html[data-skin="ink"] i{background:#eef0ee;background-image:radial-gradient(56px
       if(parts.length)out[d]={parts:parts.map(p=>({muscle:(p.muscle||'').trim(),actions:(p.actions||[]).map(a=>({aid:a.aid,sets:a.sets,reps:a.reps,weight:a.weight||0,rest:a.rest||60,durationSec:Number(a.durationSec)||0,note:a.note||''}))}))};
     });
     const p=ftActivePlan();
-    if(p){p.budget={days:Math.min(6,Math.max(1,Number((document.getElementById('pbDays')||{}).value)||3)),minutes:Number((document.getElementById('pbMin')||{}).value)||45,place:(document.getElementById('pbPlace')||{}).value||'home'};}
+    if(p){
+      const nm=((document.getElementById('pbName')||{}).value||'').trim().slice(0,24);
+      if(nm)p.name=nm;
+      p.budget={days:Math.min(7,Math.max(1,Number((document.getElementById('pbDays')||{}).value)||3)),minutes:Math.min(300,Math.max(5,Number((document.getElementById('pbMin')||{}).value)||45)),place:(document.getElementById('pbPlace')||{}).value||'home'};
+    }
     state.fitTrain.schedule=out;ftPlanSync();saveState(true);renderFitTrain();
     document.getElementById('planSheet').hidden=true;
     toast('周计划已保存');
@@ -14065,7 +14097,7 @@ html{scrollbar-gutter:stable}
 .fw-budget{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:8px 0}
 .fw-budget label{display:flex;flex-direction:column;gap:4px;font-size:11.5px;color:#8a7d6e}
 .fw-budget select{min-height:40px;border:1px solid #e3e9df;border-radius:10px;background:#fff;color:var(--ink);font:inherit;font-size:14px;padding:0 8px}
-#planSheet .plan-budget{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:10px 14px 4px;flex:0 0 auto;background:#fbf7f0}
+#planSheet .plan-budget{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;padding:10px 14px 4px;flex:0 0 auto;background:#fbf7f0}
 #planSheet .plan-budget label{display:flex;flex-direction:column;gap:3px;font-size:11px;color:#8a7d6e;min-width:0}
 #planSheet .plan-budget input,#planSheet .plan-budget select{width:100%;min-width:0;min-height:34px;border:1px solid #ddd3c4;border-radius:9px;background:#fff;color:var(--ink);font:inherit;font-size:13px;padding:0 6px}
 #planSheet .plan-budget-note{margin:0;padding:4px 14px 0;background:#fbf7f0;font-size:11px;line-height:1.5;color:#9a8b7c;flex:0 0 auto}
