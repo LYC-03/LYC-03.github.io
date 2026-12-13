@@ -1068,7 +1068,7 @@ html.ios-standalone body{padding-top:max(env(safe-area-inset-top),44px)}
    部署脚本 _sync_deploy.js 会在发布时把 BUILD 改成时间戳并同步写 version.json，两边自动一致。
    注意：首次仍需手动刷新一次（旧页面里还没有这段代码），之后就能自己发现更新。 */
 (function(){
-  var BUILD='20261214_0003';
+  var BUILD='20261214_0026';
   window.__RJ_BUILD=BUILD;
   var bar=function(){return document.getElementById('verBar');};
   /* 版本号写进设置页（2026-11-06）：原来关于页写死「V1.3 2026-09-23 构建」，
@@ -12246,7 +12246,7 @@ html[data-skin="ink"] i{background:#eef0ee;background-image:radial-gradient(56px
     planBudgetNote();
     const day=planDay()||[],lib=ftLib(),dowName=FT_DAYS[Number(planEditDow)];
     if(!day.length){
-      box.innerHTML='<div class="pl-empty"><b>周'+dowName+' 还是空的</b><p>先加一个部位（胸、背、腿之类），再从动作库挑动作填进去。</p></div>'+
+      box.innerHTML='<div class="pl-empty"><b>'+escapeHtml(dowName)+' · 空计划</b><p>这天还没安排。点下面加部位，再从动作库挑动作；不想练就留空。</p></div>'+
         '<button class="pl-addpart" type="button" data-padd="part">＋ 添加部位</button>';
       return;
     }
@@ -12256,7 +12256,7 @@ html[data-skin="ink"] i{background:#eef0ee;background-image:radial-gradient(56px
         '<button class="pl-addbtn" type="button" data-act="actPick" data-part="'+pi+'">＋ 添加动作</button>'+
       '</section>').join('')+
       '<button class="pl-addpart" type="button" data-padd="part">＋ 添加部位</button>'+
-      '<button class="pl-clearday" type="button" data-padd="clearday">清空周'+escapeHtml(dowName)+'的全部安排</button>'+
+      '<button class="pl-clearday" type="button" data-padd="clearday">清空'+escapeHtml(dowName)+'的全部安排</button>'+
       (ftPlansEnsure().length>1?('<button class="pl-delplan" type="button" data-plandel="1">删除「'+escapeHtml(ftActivePlan().name)+'」这套计划</button>'):'');
   }
   function syncPlanDraft(){
@@ -13888,6 +13888,11 @@ html[data-skin="ink"] i{background:#eef0ee;background-image:radial-gradient(56px
 #planSheet .pa-name em{flex:none;color:#c9a03a;font-style:normal;font-size:12px}
 #planSheet .pa-name i{flex:none;color:#b0453a;font-style:normal;font-size:11px;background:#fdeeec;border-radius:6px;padding:2px 5px}
 #planSheet .pa-name svg{flex:none;width:15px;height:15px;fill:none;stroke:#b3a696;stroke-width:1.8}
+#planDayBody .pa-thumb{display:block;width:36px;height:36px;flex:none;border-radius:9px;overflow:hidden;background:#f2ede4}
+#planDayBody .pa-thumb img{display:block;width:100%;height:100%;object-fit:cover}
+#planDayBody .pa-note{display:flex;align-items:center;gap:8px;padding:0 11px 9px;color:#9a8b7c;font-size:11.5px}
+#planDayBody .pa-note input{flex:1;min-width:0;min-height:32px;border:0;border-bottom:1px solid var(--line);background:transparent;font:inherit;font-size:12.5px;color:var(--ink)}
+#planDayBody .pa-note input::placeholder{color:#b6aa9c}
 #fsec-plan .pllib{border:1px solid var(--line);border-radius:14px;padding:11px 12px;margin-bottom:8px;background:var(--card)}
 #fsec-plan .pllib.on{border-color:#8f6e86;background:linear-gradient(0deg,rgba(77,48,69,.035),rgba(77,48,69,.035))}
 #fsec-plan .pllib-top{display:flex;align-items:center;gap:8px}
@@ -13902,6 +13907,10 @@ html[data-skin="ink"] i{background:#eef0ee;background-image:radial-gradient(56px
 #planSheet .plan-bar{display:flex;gap:6px;overflow-x:auto;padding:10px 14px 6px;flex:0 0 auto;background:#fbf7f0;-webkit-overflow-scrolling:touch;scrollbar-width:none}
 #planSheet .plan-bar::-webkit-scrollbar{display:none}
 #planSheet #planDayBody{flex:1 1 auto;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch}
+#planDayBody{scrollbar-width:none;-ms-overflow-style:none}
+#planDayBody::-webkit-scrollbar{display:none;width:0;height:0}
+#planSheet .settings-sheet{scrollbar-width:none}
+#planSheet .settings-sheet::-webkit-scrollbar{display:none}
 #planSheet .plan-bar .pl-chip{flex:none;display:inline-flex;align-items:center;justify-content:center;min-height:36px;height:36px;padding:0 14px;border:1px solid #ddd3c4;border-radius:999px!important;background:#fff;color:#6d6255;font:inherit;font-size:13px;font-weight:700;line-height:1;white-space:nowrap;cursor:pointer;box-shadow:none}
 #planSheet .plan-bar .pl-chip.on{background:#4d3045!important;border-color:#4d3045!important;color:#fff!important}
 #planSheet .pl-chip.add{border-style:dashed;color:#8d8072;font-weight:600}
@@ -13931,11 +13940,8 @@ html[data-skin="ink"] i{background:#eef0ee;background-image:radial-gradient(56px
   #planDayBody .pl-fl{font-size:10px;margin-bottom:5px}
   #planDayBody .pl-muscle{font-size:20px}
   #planDayBody .pa-top{padding:13px 13px 0}
-#planDayBody .pa-thumb{display:block;width:40px;height:40px;flex:none;border-radius:9px;overflow:hidden;background:#f2ede4}
 #planDayBody .pa-thumb picture,#planDayBody .pa-thumb img{display:block;width:100%;height:100%;object-fit:cover}
 #planDayBody .pa-note{display:flex;align-items:center;gap:8px;padding:0 13px 10px;color:#9a8b7c;font-size:11.5px}
-#planDayBody .pa-note input{flex:1;min-width:0;min-height:32px;border:0;border-bottom:1px solid var(--line);background:transparent;font:inherit;font-size:12.5px;color:var(--ink)}
-#planDayBody .pa-note input::placeholder{color:#b6aa9c}
   #planDayBody .pa-top select{font-size:15.5px;min-height:30px}
   #planDayBody .pl-empty{padding:34px 22px}
 }
@@ -14097,7 +14103,9 @@ html{scrollbar-gutter:stable}
 .fw-budget{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:8px 0}
 .fw-budget label{display:flex;flex-direction:column;gap:4px;font-size:11.5px;color:#8a7d6e}
 .fw-budget select{min-height:40px;border:1px solid #e3e9df;border-radius:10px;background:#fff;color:var(--ink);font:inherit;font-size:14px;padding:0 8px}
-#planSheet .plan-budget{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;padding:10px 14px 4px;flex:0 0 auto;background:#fbf7f0}
+#planSheet .plan-budget{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;padding:10px 14px 4px;flex:0 0 auto;background:#fbf7f0}
+#planSheet .plan-budget label:first-child{grid-column:1/-1}
+#planSheet .plan-budget label:not(:first-child){grid-column:span 2}
 #planSheet .plan-budget label{display:flex;flex-direction:column;gap:3px;font-size:11px;color:#8a7d6e;min-width:0}
 #planSheet .plan-budget input,#planSheet .plan-budget select{width:100%;min-width:0;min-height:34px;border:1px solid #ddd3c4;border-radius:9px;background:#fff;color:var(--ink);font:inherit;font-size:13px;padding:0 6px}
 #planSheet .plan-budget-note{margin:0;padding:4px 14px 0;background:#fbf7f0;font-size:11px;line-height:1.5;color:#9a8b7c;flex:0 0 auto}
