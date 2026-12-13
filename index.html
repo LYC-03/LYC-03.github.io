@@ -1068,7 +1068,7 @@ html.ios-standalone body{padding-top:max(env(safe-area-inset-top),44px)}
    部署脚本 _sync_deploy.js 会在发布时把 BUILD 改成时间戳并同步写 version.json，两边自动一致。
    注意：首次仍需手动刷新一次（旧页面里还没有这段代码），之后就能自己发现更新。 */
 (function(){
-  var BUILD='20261213_2141';
+  var BUILD='20261213_2154';
   window.__RJ_BUILD=BUILD;
   var bar=function(){return document.getElementById('verBar');};
   /* 版本号写进设置页（2026-11-06）：原来关于页写死「V1.3 2026-09-23 构建」，
@@ -1807,11 +1807,11 @@ html.ios-standalone body{padding-top:max(env(safe-area-inset-top),44px)}
               </div>
             </div>
           </header>
+          <div class="ft-weekrow" id="ftWeekRow" data-page-node-id="5U3r5PbDCa5sdlB4lI05kF"></div>
           <article class="fc-rec" data-page-node-id="3hAsAceE91AB5Y3kgD7xYC">
             <div class="fc-rec-head" data-page-node-id="seELP32bZpkCuFoui7YhDO"><b data-page-node-id="xQgRDVVVEcrZD5RBTAvziQ">肌群恢复度</b><span id="fcRecNote" data-page-node-id="p5wJyvWnSrSVCftkMvrtU3">近 30 天</span></div>
             <div id="fcRecovery" data-page-node-id="WPKEYXKc8QIowXZIASQ1Uo"></div>
           </article>
-          <div class="ft-weekrow" id="ftWeekRow" data-page-node-id="5U3r5PbDCa5sdlB4lI05kF"></div>
           <div data-page-node-id="m50d5EovmStFBFVLv7l2Q9" class="module-alert" id="fitnessAlert" hidden></div>
           <div class="fit-sec on" id="fsec-today" data-page-node-id="6ULlicqPzWrXMQHe70lxKV">
             <article class="fit-card" data-page-node-id="S6Vy7o8TAH2mguchHWoZwB">
@@ -1877,6 +1877,10 @@ html.ios-standalone body{padding-top:max(env(safe-area-inset-top),44px)}
             </article>
           </div>
           <div class="fit-sec" id="fsec-data" data-page-node-id="HK9kojmusBYwae2KGkr5j9">
+            <article class="fit-card">
+              <div class="fit-card-head"><div><p class="fit-eyebrow">全部记录</p><h2>累计训练</h2></div><span class="fit-note" id="ftTotNote"></span></div>
+              <div class="ftrev-nums"><div><b id="ftTotCnt">0</b><span>次训练</span></div><div><b id="ftTotSets">0</b><span>累计组数</span></div><div><b id="ftTotVol" class="is-dim">—</b><span>累计容量</span></div></div>
+            </article>
             <article class="fit-card" data-page-node-id="PBjF4SMS7Lm7ockeXjZBcB">
               <div class="fit-card-head" data-page-node-id="ehVf4cF6HLamwhkBvdCHMa"><div data-page-node-id="f2o7dEuc7u6zAH43TvJOiQ"><p class="fit-eyebrow" data-page-node-id="b8gxzcBBbBSYToa6EL1zlA">本周</p><h2 data-page-node-id="XapVOa8qVGFMYII4OElXWE">训练复盘</h2></div><span class="fit-note" id="ftRevNote" data-page-node-id="giMtIyNVqP1J32fCByuCZX"></span></div>
               <div class="ftrev" id="ftReview" data-page-node-id="FImFKSg4ubpY5iPBt6Dcne"></div>
@@ -7046,6 +7050,17 @@ html[data-skin="ink"] i{background:#eef0ee;background-image:radial-gradient(56px
     ftClockTimer=setInterval(()=>{const el=document.getElementById('ftElapsed');if(el)el.textContent=ftElapsedText(today.startedAt);else{clearInterval(ftClockTimer);ftClockTimer=null;}},30000);
     list.innerHTML='';list.hidden=true;
   }
+  /* 累计口径（有力版式植入）：全部记录的次数/组数/容量 */
+  function renderFtTotals(){
+    const log=ftLogAll();
+    const cnt=log.length,sets=log.reduce((s,r)=>s+(Number(r.totalSets)||0),0),vol=log.reduce((s,r)=>s+(Number(r.volume)||0),0);
+    const e1=document.getElementById('ftTotCnt'),e2=document.getElementById('ftTotSets'),e3=document.getElementById('ftTotVol'),nt=document.getElementById('ftTotNote');
+    if(e1)e1.textContent=cnt;
+    if(e2)e2.textContent=sets;
+    if(e3){e3.textContent=vol>0?(vol>=100000?(Math.round(vol/1000)/10)+' t':Math.round(vol)+' kg'):'—';e3.classList.toggle('is-dim',vol<=0);}
+    let first='';log.forEach(r=>{if(r.date&&(!first||r.date<first))first=r.date;});
+    if(nt)nt.textContent=first?('自 '+first+' 起'):'';
+  }
   function renderFtWeekRow(){
     const el=document.getElementById('ftWeekRow');if(!el)return;
     const f=(state.fitTrain&&typeof state.fitTrain==='object')?state.fitTrain:{};
@@ -7147,7 +7162,7 @@ html[data-skin="ink"] i{background:#eef0ee;background-image:radial-gradient(56px
   function addFtQuick(){const sel=document.getElementById('ftQName'),name=((sel&&sel.value)||'').trim();if(!name){toast('请先选动作');return;}const w=Number(document.getElementById('ftQWeight').value),s=Number(document.getElementById('ftQSets').value);if(!Number.isFinite(w)||w<0){toast('重量请填数字');return;}if(!Number.isInteger(s)||s<1){toast('组数至少 1');return;}const d=new Date(),hh=String(d.getHours()).padStart(2,'0'),mm=String(d.getMinutes()).padStart(2,'0');ftQuickStore().quickLogs.unshift({date:isoDate(),time:hh+':'+mm,name:name,weight:w,sets:s});saveState();ftQuickPersist();renderFtQuickList();toast('记下了');}
   function renderFitTrain(){
     ftPlanSync();
-    renderFtWeekRow();renderFtRecovery();renderFtReview();renderFtCycle();renderFtGear();renderFtPref();renderFtPlanGap();renderFtFavWeek();
+    renderFtWeekRow();renderFtRecovery();renderFtReview();renderFtTotals();renderFtCycle();renderFtGear();renderFtPref();renderFtPlanGap();renderFtFavWeek();
     const planEl=document.getElementById('ftPlanList');if(!planEl)return;
     const tst0=ftTodayState();
     const dow=String(tst0.planKey),hasSched=state.fitTrain&&state.fitTrain.schedule&&Object.keys(state.fitTrain.schedule).length;
