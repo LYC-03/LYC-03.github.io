@@ -373,7 +373,8 @@ body:has(.view.active:not(#view-dashboard)) .topbar{display:none}.topbar .top-ac
 .ai-msg.listening::after{content:"";display:inline-block;width:7px;height:12px;margin-left:4px;vertical-align:-1px;background:#3478f6;opacity:.55;animation:none}
 @keyframes aiblink{0%{opacity:.55}50%{opacity:.1}100%{opacity:.55}}
 /* AI 助理 B 案：全屏对话页（仅作用域 #aiSheet，其余面板不受影响） */
-#aiSheet{padding:0;place-items:stretch;background:var(--card);backdrop-filter:none;top:var(--ai-vt,0);height:var(--ai-vh,100dvh);bottom:auto;overscroll-behavior:contain;touch-action:none}
+#aiSheet{padding:0;place-items:stretch;background:var(--card);backdrop-filter:none;top:var(--ai-vt,0);height:var(--ai-vh,100dvh);bottom:auto;overscroll-behavior:none;touch-action:none;overflow:hidden}
+body.ai-open{overflow:hidden;overscroll-behavior:none}
 #aiSheet .ai-log{touch-action:pan-y;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
 body.ai-locked{overflow:hidden;height:100dvh;overscroll-behavior:none}
 #aiSheet .settings-sheet{width:100%;max-height:none;height:var(--ai-vh,100dvh);display:flex;flex-direction:column;padding:0;border:0;border-radius:0;box-shadow:none;overflow:hidden}
@@ -394,7 +395,11 @@ body.ai-locked{overflow:hidden;height:100dvh;overscroll-behavior:none}
 .ai-pet.fish-hop{animation:fishHop .46s cubic-bezier(.3,1.3,.5,1)}
 .ai-pet.is-hungry{opacity:.72}
 @media (prefers-reduced-motion:reduce){.ai-pet{animation:none}}
-#aiSheet .ai-inputbar input{font-size:16px}
+#aiSheet .ai-inputbar input,#aiSheet .ai-inputbar textarea{font-size:16px}
+/* 输入区改多行自适应：长句折行显示，光标移动时内容始终在可见区，不再只露半截 */
+#aiSheet .ai-inputbar textarea{flex:1;min-width:0;min-height:44px;max-height:110px;padding:11px 14px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:inherit;font:inherit;font-size:16px;line-height:1.45;resize:none;overflow-y:auto;box-sizing:border-box;touch-action:pan-y;white-space:pre-wrap;word-break:break-word}
+#aiSheet .ai-inputbar textarea:focus{outline:none;border-color:#3478f6}
+#aiSheet .ai-inputbar textarea::placeholder{color:#b9ad9e}
 @media(min-width:861px){#aiSheet{padding:20px;place-items:center;background:rgba(31,26,22,.38);backdrop-filter:blur(6px)}#aiSheet .settings-sheet{width:min(520px,100%);height:min(680px,calc(var(--ai-vh,100vh) - 40px));border:1px solid rgba(255,255,255,.5);border-radius:24px;box-shadow:0 28px 80px rgba(36,26,22,.24)}#aiSheet .settings-head{padding:16px 20px 12px;border-radius:24px 24px 0 0}#aiSheet .ai-inputbar{padding:12px 16px 16px;border-radius:0 0 24px 24px}}
 .fin-stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
 .fin-stats>div{padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:var(--paper-soft)}
@@ -1068,7 +1073,7 @@ html.ios-standalone body{padding-top:max(env(safe-area-inset-top),44px)}
    部署脚本 _sync_deploy.js 会在发布时把 BUILD 改成时间戳并同步写 version.json，两边自动一致。
    注意：首次仍需手动刷新一次（旧页面里还没有这段代码），之后就能自己发现更新。 */
 (function(){
-  var BUILD='20261214_0157';
+  var BUILD='20261214_0240';
   window.__RJ_BUILD=BUILD;
   var bar=function(){return document.getElementById('verBar');};
   /* 版本号写进设置页（2026-11-06）：原来关于页写死「V1.3 2026-09-23 构建」，
@@ -1360,9 +1365,9 @@ html.ios-standalone body{padding-top:max(env(safe-area-inset-top),44px)}
           <button class="addacc" id="addAccBtn">+ 添加账户</button>
           <button class="addacc ghost" id="openTransfer">转账</button>
         </div>
-        <h2 style="margin-top:16px">当前资产状况</h2>
+        <h2 style="margin-top:16px" id="donutTitle">当前资产状况</h2>
         <div class="card" style="margin-bottom:14px"><div class="donut-wrap" id="donutBox"></div></div>
-        <h2>资产排行榜</h2>
+        <h2 id="rankTitle">资产排行榜</h2>
         <div class="card" id="accRank"></div>
       </div>
     </div>
@@ -2654,7 +2659,7 @@ html.ios-standalone body{padding-top:max(env(safe-area-inset-top),44px)}
       <div class="ai-inputbar" data-page-node-id="keDrz5MvTlH7L1I85rBopL">
         <button id="aiCamBtn" data-action="ai-cam" aria-label="拍照或从相册选图" data-page-node-id="5vaHtFe4eXAzIutzKlsT3u"><svg data-page-node-id="YIfOnJ7pDl8l2Hh0JzJnDZ"><use href="#i-camera" data-page-node-id="9w9Db7GhmxCL20ht4gAe5H"/></svg></button>
         <input type="file" id="aiCamFile" accept="image/*" hidden data-page-node-id="RhOiwlZ6UOZCjm555uXd3W">
-        <input type="text" id="aiInput" maxlength="200" placeholder="随便说：午饭 25.5" data-page-node-id="GsycyzHkh4pPJkk3HotcKb">
+        <textarea id="aiInput" rows="1" maxlength="500" placeholder="随便说：午饭 25.5" data-page-node-id="GsycyzHkh4pPJkk3HotcKb"></textarea>
         <button id="aiMicBtn" data-action="ai-mic" aria-label="语音输入" hidden data-page-node-id="SOxO0jvcLelYGuD0QczLAx"><svg data-page-node-id="uGczikG1EBV1hTIZEyvTeh"><use href="#i-mic" data-page-node-id="RofLnndRoaaIGWgcea53Sv"/></svg></button>
         <button class="ai-send" data-action="ai-send" aria-label="发送" data-page-node-id="XMAlhveR7ISMMCMW9EC1p6">发送</button>
       </div>
@@ -7747,8 +7752,9 @@ html[data-skin="ink"] i{background:#eef0ee;background-image:radial-gradient(56px
         if(!list.length)return null;
         const fin0=loadFin();
         const rows=list.map(function(x){
-          const hit=fin0.debts.find(function(y){return y.name===x.name||y.name.indexOf(x.name)>-1||x.name.indexOf(y.name)>-1;});
-          return {name:hit?hit.name:x.name,amount:x.amount,old:hit?(Number(hit.amount)||0):null};
+          const hits=debtHitAll(fin0.debts,x.name);
+          const hit=hits[0];
+          return {name:hit?hit.name:x.name,amount:x.amount,old:hit?(Number(hit.amount)||0):null,kill:hits.slice(1)};
         });
         const total=rows.reduce(function(a,x){return a+x.amount;},0);
         const tx=rows.map(function(x){return x.name+' '+(x.amount?money(x.amount):'清零')+(x.old!=null&&Math.abs(x.old-x.amount)>0.005?('（原 '+money(x.old)+'）'):'');});
@@ -7757,11 +7763,14 @@ html[data-skin="ink"] i{background:#eef0ee;background-image:radial-gradient(56px
         return {label:'负债台账重设 · '+rows.length+' 个平台',detail:tx.join(' · ')+' · 合计 '+money(total)+(tip?(' · '+tip):''),view:'money',exec:function(){
           const f=loadFin();
           rows.forEach(function(x){
-            const hit=f.debts.find(function(y){return y.name===x.name||y.name.indexOf(x.name)>-1||x.name.indexOf(y.name)>-1;});
+            const hits=debtHitAll(f.debts,x.name);
+            const hit=hits[0];
+            const drop=hits.slice(1);
             if(x.amount>0){
               if(hit){hit.amount=x.amount;hit.updatedAt=Date.now();}
               else f.debts.push({id:uid(),name:x.name,amount:x.amount,createdAt:Date.now()});
-            }else if(hit){f.debts=f.debts.filter(function(y){return y!==hit;});}
+            }else if(hit){drop.push(hit);}
+            if(drop.length)f.debts=f.debts.filter(function(y){return drop.indexOf(y)<0;});
             const rec=state.records.filter(function(r){return r.type==='money'&&/欠款$/.test(String(r.data.note||''))&&String(r.data.note||'').indexOf(x.name)>-1;}).sort(function(a,b){return (Number(b.createdAt)||0)-(Number(a.createdAt)||0);})[0];
             if(rec){if(x.amount>0)rec.data.amount=x.amount;else rec.data.flow='debt';}
           });
@@ -7868,6 +7877,40 @@ html[data-skin="ink"] i{background:#eef0ee;background-image:radial-gradient(56px
     const nm=g[1];
     if(/^(总|合计|总共|一共|总欠款|总负债|这个|那个|还有|剩下|已经|目前)$/.test(nm))return '';
     return nm;
+  }
+  /* 同一类平台归一：用户说「信用卡」和台账里的「招商银行」是同一笔，
+     避免解析时又新增一条同额重复（2026-12-14） */
+  function debtFam(nm){
+    const n=String(nm||'');
+    if(/信用卡|招商|招行|中信|工商|建设|交通银行|广发|浦发|民生|兴业|平安银行/.test(n))return 'credit-card';
+    if(/花呗|借呗/.test(n))return 'alipay';
+    if(/美团/.test(n))return 'meituan';
+    if(/抖音|放心借/.test(n))return 'douyin';
+    if(/网商/.test(n))return 'wangshang';
+    if(/白条|京东/.test(n))return 'jd';
+    if(/微粒贷|微信/.test(n))return 'wechat';
+    return '';
+  }
+  /* 一次性清理历史重复：同族平台且金额完全相同，保留先出现的那条 */
+  function dedupeDebts(){
+    const fin=loadFin();if(!Array.isArray(fin.debts)||fin.debts.length<2)return 0;
+    const out=[];let changed=0;
+    fin.debts.forEach(function(d){
+      const fam=debtFam(d.name);
+      const same=fam?out.find(function(y){return debtFam(y.name)===fam&&Math.abs((Number(y.amount)||0)-(Number(d.amount)||0))<0.01;}):null;
+      if(same){changed++;return;}
+      out.push(d);
+    });
+    if(changed){fin.debts=out;saveFin(fin);}
+    return changed;
+  }
+  function debtHitAll(list,nm){
+    const fam=debtFam(nm);
+    return (list||[]).filter(function(y){
+      if(!y)return false;
+      if(y.name===nm||y.name.indexOf(nm)>-1||nm.indexOf(y.name)>-1)return true;
+      return !!(fam&&debtFam(y.name)===fam);
+    });
   }
   function parseDebtBulk(t){
     const raw=String(t||'');
@@ -8081,7 +8124,9 @@ html[data-skin="ink"] i{background:#eef0ee;background-image:radial-gradient(56px
   function aiSend(){
     const inp=document.getElementById('aiInput');if(!inp)return;
     const text=(inp.value||'').trim();if(!text)return;
-    inp.value='';aiAppendMsg('user',text);
+    inp.value='';
+    if(inp.tagName==='TEXTAREA'){inp.style.height='44px';}
+    aiAppendMsg('user',text);
     /* 多平台负债整段报数优先本地解析：这类任务结构化、口径明确，本地比模型稳，不逼用户改写 */
     const dblPre=parseDebtBulk(text);
     if(dblPre&&dblPre.items.length){const outPre={intent:'debt_bulk',reply:'按你说的重设负债台账：',draft:{items:dblPre.items,total:dblPre.total}};aiAfter(outPre,false);aiRemember(text,outPre);return;}
@@ -10975,14 +11020,22 @@ html[data-skin="ink"] i{background:#eef0ee;background-image:radial-gradient(56px
     const capf=event.target.closest('#capSeg [data-cap]');
     if(capf){capFilter=capf.dataset.cap;renderCaps();return;}
     if(event.target.closest('[data-action="open-ai"]')){
-      document.getElementById('aiSheet').hidden=false;renderAiStatus();
+      document.getElementById('aiSheet').hidden=false;
+      document.documentElement.style.overflow='hidden';
+      document.body.classList.add('ai-open');
+      renderAiStatus();
       const ht=document.getElementById('aiHelloT');
       if(ht){const hh=new Date().getHours();ht.textContent=hh<5?'夜深了':hh<9?'早上好':hh<12?'上午好':hh<14?'中午好':hh<18?'下午好':'晚上好';}
       renderAiMem();renderWebCfg();renderModelCfg();
       const inp=document.getElementById('aiInput');if(inp)setTimeout(()=>inp.focus(),80);return;}
     const aichip=event.target.closest('.ai-chip[data-ai-fill]');
     if(aichip){const inp=document.getElementById('aiInput');if(inp){inp.value=aichip.dataset.aiFill;inp.focus();}return;}
-    if(event.target.closest('[data-action="close-ai"]')){document.getElementById('aiSheet').hidden=true;return;}
+    if(event.target.closest('[data-action="close-ai"]')){
+      document.getElementById('aiSheet').hidden=true;
+      document.documentElement.style.overflow='';
+      document.body.classList.remove('ai-open');
+      return;
+    }
     if(event.target.closest('[data-action="ai-send"]')){aiSend();return;}
     if(event.target.closest('[data-action="ai-mic"]')){aiMic();return;}
     if(event.target.closest('[data-action="ai-cam"]')){document.getElementById('aiCamFile').click();return;}
@@ -11329,7 +11382,7 @@ html[data-skin="ink"] i{background:#eef0ee;background-image:radial-gradient(56px
     if(event.target.closest('[data-act="healthOk"]')){const b=event.target.closest('[data-act="healthOk"]'),h=loadHealth(),it=h.issues.find(x=>x.id===b.dataset.id);if(it){it.status='ok';saveHealth(h);renderHealth();toast('记好了，注意休息');}return;}
     if(event.target.closest('[data-act="healthHisDel"]')){const b=event.target.closest('[data-act="healthHisDel"]');if(!confirm('删除这条疾病史记录？'))return;const h=loadHealth();h.history=h.history.filter(x=>x.id!==b.dataset.id);saveHealth(h);renderHealth();return;}
     const bmRec=event.target.closest('[data-body-rec]');
-    if(bmRec){document.getElementById('aiSheet').hidden=false;renderAiStatus();const ai=document.getElementById('aiInput');if(ai){ai.value='我的'+bmRec.dataset.bodyRec+'不太舒服';setTimeout(()=>ai.focus(),80);}return;}
+    if(bmRec){document.getElementById('aiSheet').hidden=false;document.documentElement.style.overflow='hidden';document.body.classList.add('ai-open');renderAiStatus();const ai=document.getElementById('aiInput');if(ai){ai.value='我的'+bmRec.dataset.bodyRec+'不太舒服';setTimeout(()=>ai.focus(),80);}return;}
     const bmSideBtn=event.target.closest('[data-bm-side]');
     if(bmSideBtn){bmSide(bmSideBtn.getAttribute('data-bm-side'));return;}
     const bmModeBtn=event.target.closest('[data-bm-mode]');
@@ -13790,7 +13843,27 @@ html[data-skin="ink"] i{background:#eef0ee;background-image:radial-gradient(56px
     const target=document.getElementById('view-dashboard');
     if(target&&window.MutationObserver)new MutationObserver(sync).observe(target,{attributes:true,attributeFilter:['class']});
   }
-  function init(){const now=new Date(),weekdays=['星期日','星期一','星期二','星期三','星期四','星期五','星期六'];document.getElementById('todayLabel').textContent=LANG==='en'?new Intl.DateTimeFormat('en-US',{month:'long',day:'numeric',weekday:'long'}).format(now):`${now.getMonth()+1} 月 ${now.getDate()} 日 · ${weekdays[now.getDay()]}`;setDateDefaults();updateMoneyCategories();restoreDrafts();bindForms();bindEvents();if(typeof bindBatchD==='function')bindBatchD();dashApplySize();dashApplyOrder();dashWatchView();bandSyncApply(false);setInterval(()=>bandSyncApply(false),30*60*1000);setInterval(ftRemindTick,30000);setTimeout(ftRemindTick,3000);if(typeof ftRemindAsk==='function')ftRemindAsk();const debtFixed=migrateDebtFlow();renderAll();renderAiStatus();checkDueReminders();renderFinanceCard();if(debtFixed)setTimeout(function(){toast('已把 '+debtFixed+' 笔「欠款」从支出改为负债，不再计入本月支出');},600);var aiInp=document.getElementById('aiInput');if(aiInp)aiInp.addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();aiSend();}});switchView(document.getElementById(`view-${location.hash.slice(1)}`)?location.hash.slice(1):'dashboard');if(!dataCorrupted)saveState();pullAllRemote(function(ok){ if(ok&&!dataCorrupted){ saveState(); renderAll(); } });}
+  function init(){const now=new Date(),weekdays=['星期日','星期一','星期二','星期三','星期四','星期五','星期六'];document.getElementById('todayLabel').textContent=LANG==='en'?new Intl.DateTimeFormat('en-US',{month:'long',day:'numeric',weekday:'long'}).format(now):`${now.getMonth()+1} 月 ${now.getDate()} 日 · ${weekdays[now.getDay()]}`;setDateDefaults();updateMoneyCategories();restoreDrafts();bindForms();bindEvents();if(typeof bindBatchD==='function')bindBatchD();dashApplySize();dashApplyOrder();dashWatchView();bandSyncApply(false);setInterval(()=>bandSyncApply(false),30*60*1000);setInterval(ftRemindTick,30000);setTimeout(ftRemindTick,3000);if(typeof ftRemindAsk==='function')ftRemindAsk();const debtFixed=migrateDebtFlow();renderAll();renderAiStatus();checkDueReminders();renderFinanceCard();var deduped=dedupeDebts();if(deduped)renderFinanceCard();if(debtFixed)setTimeout(function(){toast('已把 '+debtFixed+' 笔「欠款」从支出改为负债，不再计入本月支出');},600);else if(deduped)setTimeout(function(){toast('已合并 '+deduped+' 笔重复负债');},700);var aiInp=document.getElementById('aiInput');
+    if(aiInp){
+      aiInp.addEventListener('keydown',function(e){if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();aiSend();}});
+      /* 多行输入自适应高度：随内容长高到 110px 为止，光标始终可见 */
+      aiInp.addEventListener('input',function(){
+        aiInp.style.height='auto';
+        aiInp.style.height=Math.min(110,Math.max(44,aiInp.scrollHeight))+'px';
+      });
+    }
+    /* 2026-12-14：AI 面板长按空白拖动会把底层页面带着滚，这里拦掉——
+       对话区可滚就放行，不可滚（内容不足一屏）就吃掉，输入栏永远放行 */
+    var aiSh=document.getElementById('aiSheet');
+    if(aiSh&&!aiSh.dataset.lockbound){
+      aiSh.dataset.lockbound='1';
+      aiSh.addEventListener('touchmove',function(e){
+        var log=e.target.closest?e.target.closest('.ai-log'):null;
+        if(log){if(log.scrollHeight>log.clientHeight+2)return;e.preventDefault();return;}
+        if(e.target.closest&&e.target.closest('.ai-inputbar'))return;
+        e.preventDefault();
+      },{passive:false});
+    }switchView(document.getElementById(`view-${location.hash.slice(1)}`)?location.hash.slice(1):'dashboard');if(!dataCorrupted)saveState();pullAllRemote(function(ok){ if(ok&&!dataCorrupted){ saveState(); renderAll(); } });}
   /* 弹层层级（2026-11-06 A）：全局计数器 zTop 初值 60。每打开一个弹层取 ++zTop 写到该容器的行内 zIndex。
      容器自身就是遮罩和内容的共同父级，写一处两层一起抬。
      全部关完时归一化回 60，所以开一天也不会把数字堆到几百，排序仍然是对的。
@@ -14283,9 +14356,13 @@ html[data-skin="ink"] i{background:#eef0ee;background-image:radial-gradient(56px
 .fvw-ok{flex:2;min-height:38px;border:0;border-radius:11px;background:#0C6B45;color:#fff;font:inherit;font-size:13px;font-weight:800;cursor:pointer;-webkit-appearance:none;appearance:none}
 .fvw-no{flex:1;min-height:38px;border:1px solid #E3E9DF;border-radius:11px;background:#fff;color:#6D776D;font:inherit;font-size:13px;font-weight:700;cursor:pointer;-webkit-appearance:none;appearance:none}
 .fvw-ok:active,.fvw-no:active{transform:scale(.98)}
-/* 切 tab 宽度抖动：PC 端竖向滚动条出现/消失导致视口宽度变化，预留槽位杜绝 */
-html{scrollbar-gutter:stable}
-@supports not (scrollbar-gutter:stable){html{overflow-y:scroll}}
+/* 2026-12-14：全平台不显示滚动条，但仍可滚动。
+   隐藏后视口宽度恒定，切页抖动也一起根治；scrollbar-gutter 反而会留 15px 空白，去掉。 */
+html,body{scrollbar-width:none;-ms-overflow-style:none}
+html::-webkit-scrollbar,body::-webkit-scrollbar{width:0!important;height:0!important;display:none!important}
+html{scrollbar-gutter:auto}
+*,*::before,*::after{scrollbar-width:none}
+*::-webkit-scrollbar{width:0!important;height:0!important;display:none!important}
 /* 工作顶栏 tab：不压缩按钮宽，超宽走横滑，杜绝挤成两行 */
 #workTabs button{flex:0 0 auto}
 #workTabs{padding-right:20px}
@@ -14726,6 +14803,8 @@ body:has(#view-dashboard.active) .topbar h1{font-size:26px;line-height:1.25}
 #lgRoot .rank .bar{height:7px;border-radius:4px;background:#efe7da;overflow:hidden}
 #lgRoot .rank .bar b{display:block;height:100%;background:var(--plum);border-radius:4px}
 #lgRoot .rank b.money{text-align:right;font-variant-numeric:tabular-nums}
+.rank b.money.neg{color:var(--terra)}
+.rank .bar b.is-debt{background:var(--terra)}
 #lgRoot .catlist .row{grid-template-columns:36px 1fr 26px 26px}
 #lgRoot .hand{color:#c3b8a9;display:grid;place-items:center}
 #lgRoot .hand svg{width:16px;height:16px}
@@ -14813,6 +14892,7 @@ body:has(#view-dashboard.active) .topbar h1{font-size:26px;line-height:1.25}
 #lgRoot .acc-row .rm small{font-size:12px}
 #lgRoot .acc-row .am{font-size:15px}
 #lgRoot .acc-row .am.neg{color:var(--terra)}
+.netcard .nc-v.neg-net{color:#f0c9b6}
 #lgRoot .acc-go{color:#c3b8a9;display:grid;place-items:center}
 #lgRoot .acc-go svg{width:14px;height:14px}
 #lgRoot .acc-empty{text-align:center;padding:30px 10px 24px}
@@ -15304,7 +15384,9 @@ body:has(#view-dashboard.active) .topbar h1{font-size:26px;line-height:1.25}
     var accs=accounts(),dbs=debts();
     var aSum=assetSum(),dSum=debtSum();
     if(aSum===0){aSum=cashFallback();}
-    $('#netVal').textContent=fmt(aSum-dSum);
+    var net=aSum-dSum;
+    $('#netVal').textContent=(net<0?'-':'')+fmt(Math.abs(net));
+    $('#netVal').classList.toggle('neg-net',net<0);
     $('#assetVal').textContent=fmt(aSum);
     $('#debtVal').textContent=fmt(dSum);
     var card=$('#accCard'),empty=$('#accEmpty');
@@ -15335,16 +15417,20 @@ body:has(#view-dashboard.active) .topbar h1{font-size:26px;line-height:1.25}
   }
   function renderAccExtra(){
     var accs=accounts(),dbs=debts();
-    var tops=accs.slice().sort(function(a,b){return (b.amount||0)-(a.amount||0);}).slice(0,5);
-    var tmax=tops.length?Math.max.apply(null,[1].concat(tops.map(function(a){return Number(a.amount)||0;}))):1;
-    $('#accRank').innerHTML=tops.length?tops.map(function(a,i){
-      return '<div class="rank"><i>'+(i+1)+'</i><span>'+esc(a.name)+'</span>'+
-        '<span class="bar"><b style="width:'+Math.round((Number(a.amount)||0)/tmax*100)+'%"></b></span>'+
-        '<b class="money">'+fmt(a.amount)+'</b></div>';
-    }).join(''):'<div class="empty">还没有资产账户</div>';
-    var total=accs.reduce(function(s,a){return s+(Number(a.amount)||0);},0);
+    var aSum=accs.reduce(function(s,a){return s+(Number(a.amount)||0);},0);
+    var dSum=dbs.reduce(function(s,d){return s+(Number(d.amount)||0);},0);
+    /* 2026-12-14：资产全 0 但有负债时，环形图改看负债构成，排行榜也带上负债，
+       否则一片 0% 和 ¥0，看不出钱去哪了 */
+    var useDebt=(aSum<=0&&dSum>0);
+    var titleD=document.getElementById('donutTitle'),titleR=document.getElementById('rankTitle');
+    if(titleD)titleD.textContent=useDebt?'当前负债构成':'当前资产状况';
+    if(titleR)titleR.textContent=(aSum>0&&dbs.length)?'资产与负债':(useDebt?'负债排行榜':'资产排行榜');
+
+    var src=(useDebt?dbs:accs).slice().sort(function(a,b){return (Number(b.amount)||0)-(Number(a.amount)||0);});
+    var tops=src.slice(0,5);
+    var total=useDebt?dSum:aSum;
+    var colors=useDebt?['#b65f42','#a57c45','#8f6e86','#746d63','#627a67','#c9bdac']:['#4d3045','#627a67','#a57c45','#b65f42','#746d63','#c9bdac'];
     var R=44,C=2*Math.PI*R,off=0;
-    var colors=['#4d3045','#627a67','#a57c45','#b65f42','#746d63','#c9bdac'];
     /* 环长必须用同一个 R 算，否则 dasharray 与半径不匹配，起点会露出小圆点 */
     var ringItems=tops.filter(function(a){return (Number(a.amount)||0)>0;});
     var arcs=total?ringItems.map(function(a,i){
@@ -15352,17 +15438,28 @@ body:has(#view-dashboard.active) .topbar h1{font-size:26px;line-height:1.25}
       var el='<circle cx="63" cy="63" r="'+R+'" fill="none" stroke="'+colors[i%6]+'" stroke-width="11" stroke-dasharray="'+len.toFixed(1)+' '+(C-len).toFixed(1)+'" stroke-dashoffset="'+(-off).toFixed(1)+'" transform="rotate(-90 63 63)"/>';
       off+=len;return el;
     }).join(''):'<circle cx="63" cy="63" r="'+R+'" fill="none" stroke="#e8dfd2" stroke-width="11"/>';
-    var rest=accs.length>5?accs.slice(5).reduce(function(s,a){return s+(Number(a.amount)||0);},0):0;
+    var rest=src.length>5?src.slice(5).reduce(function(s,a){return s+(Number(a.amount)||0);},0):0;
     if(rest>0&&total){var len=rest/total*C;arcs+='<circle cx="63" cy="63" r="44" fill="none" stroke="#c9bdac" stroke-width="11" stroke-dasharray="'+len.toFixed(1)+' '+(C-len).toFixed(1)+'" stroke-dashoffset="'+(-off).toFixed(1)+'" transform="rotate(-90 63 63)"/>';}
     var legend=tops.map(function(a,i){
       return '<div><i style="background:'+colors[i%6]+'"></i><span>'+esc(a.name)+'</span><b>'+(total?Math.round((Number(a.amount)||0)/total*1000)/10:0)+'%</b></div>';
-    }).join('')||'<div><span>还没有资产账户</span></div>';
+    }).join('')||'<div><span>'+(useDebt?'还没有负债记录':'还没有资产账户')+'</span></div>';
     $('#donutBox').innerHTML='<svg viewBox="0 0 126 126">'+arcs+
       '<circle cx="63" cy="63" r="37" fill="#fffdfa" stroke="none"/>'+
       '<text x="63" y="69" text-anchor="middle" font-size="17" font-weight="700" fill="#29251f">'+
       (total>=10000?(total/10000).toFixed(1)+'万':Math.round(total))+'</text></svg><div class="dleg">'+legend+'</div>';
-  }
 
+    /* 排行榜：资产正数 + 负债负数一起排，负债用橙色条形和红字，一眼看出谁在拖后腿 */
+    var list=accs.filter(function(a){return (Number(a.amount)||0)>0;}).map(function(a){return {name:a.name,amt:Number(a.amount)||0,neg:false};})
+      .concat(dbs.map(function(d){return {name:d.name,amt:Number(d.amount)||0,neg:true};}))
+      .sort(function(a,b){return Math.abs(b.amt)-Math.abs(a.amt);}).slice(0,8);
+    if(!list.length){$('#accRank').innerHTML='<div class="empty">还没有资产账户</div>';return;}
+    var mx=Math.max.apply(null,[1].concat(list.map(function(x){return Math.abs(x.amt);})));
+    $('#accRank').innerHTML=list.map(function(x,i){
+      return '<div class="rank"><i>'+(i+1)+'</i><span>'+esc(x.name)+'</span>'+
+        '<span class="bar"><b class="'+(x.neg?'is-debt':'')+'" style="width:'+Math.max(2,Math.round(Math.abs(x.amt)/mx*100))+'%"></b></span>'+
+        '<b class="money'+(x.neg?' neg':'')+'">'+(x.neg?'-':'')+fmt(x.amt)+'</b></div>';
+    }).join('');
+  }
   /* 账户弹层 */
   var ACC_TYPES=[
     {k:'cash',n:'现金',sub:'',ic:'c-cash',c:'sage'},
