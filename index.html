@@ -255,6 +255,18 @@
 .ai-fab.fish-hop::before{animation:fishHop .46s cubic-bezier(.3,1.3,.5,1)}
 .ai-fab.is-hungry{opacity:.72;filter:drop-shadow(0 5px 7px rgba(41,37,31,.16))}
 .ai-fab.is-hungry::before{animation-duration:5.2s}
+/* 待机小动作（2026-12-13）：跟着呼吸错开演，别两个动作打架 */
+@keyframes petSway{0%,100%{transform:rotate(0)}28%{transform:rotate(-5deg)}66%{transform:rotate(5deg)}}
+@keyframes petLook{0%,100%{transform:translateX(0)}26%{transform:translateX(-7px)}74%{transform:translateX(7px)}}
+@keyframes petJump2{0%,100%{transform:translateY(0) scale(1)}32%{transform:translateY(-11px) scale(1.05)}62%{transform:translateY(0) scale(.97)}}
+@keyframes petStretch{0%,100%{transform:scaleY(1) translateY(0)}45%{transform:scaleY(.87) translateY(5px)}}
+.ai-fab.act-sway::before{animation:petSway 1.5s ease-in-out}
+.ai-fab.act-look::before{animation:petLook 1.6s ease-in-out}
+.ai-fab.act-jump::before{animation:petJump2 .95s cubic-bezier(.3,1.3,.5,1)}
+.ai-fab.act-stretch::before{animation:petStretch 1.7s ease-in-out}
+.ai-fab.is-nap{opacity:.7}
+.ai-fab.is-nap::before{animation:fishBreath 6.4s ease-in-out infinite;filter:grayscale(.35)}
+@media (prefers-reduced-motion:reduce){.ai-fab.act-sway::before,.ai-fab.act-look::before,.ai-fab.act-jump::before,.ai-fab.act-stretch::before{animation:none}}
 .pet-bubble{position:fixed;z-index:61;max-width:210px;padding:8px 12px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:13px;line-height:1.5;box-shadow:0 8px 20px rgba(41,37,31,.14);pointer-events:none;opacity:0;transition:opacity .18s ease,transform .18s ease}
 .pet-bubble.on{opacity:1}
 .pet-bubble::after{content:"";position:absolute;left:50%;bottom:-6px;width:10px;height:10px;margin-left:-5px;background:var(--card);border-right:1px solid var(--line);border-bottom:1px solid var(--line);transform:rotate(45deg)}
@@ -1022,7 +1034,7 @@ html.ios-standalone body{padding-top:max(env(safe-area-inset-top),44px)}
    部署脚本 _sync_deploy.js 会在发布时把 BUILD 改成时间戳并同步写 version.json，两边自动一致。
    注意：首次仍需手动刷新一次（旧页面里还没有这段代码），之后就能自己发现更新。 */
 (function(){
-  var BUILD='20261213_1630';
+  var BUILD='20261213_1650';
   window.__RJ_BUILD=BUILD;
   var bar=function(){return document.getElementById('verBar');};
   /* 版本号写进设置页（2026-11-06）：原来关于页写死「V1.3 2026-09-23 构建」，
@@ -10428,24 +10440,35 @@ html[data-skin="ink"] i{background:#eef0ee;background-image:radial-gradient(56px
       petSay(q.lv>=5?'吃饱了，今天记够了。':('吃到了，力气 '+q.lv+'/5。'),2600);
     }
     window.__petFeed=petFeed;
-    /* 跟着鼠标：只在有鼠标的设备、没拖没开对话、鼠标在动的时候 */
-    let petMx=0,petMy=0,petLastMove=0,petFollowing=false,petRaf=0;
+    /* 追鼠标（2026-12-13 改）：鼠标动的时候它不动；鼠标停够 1.2 秒，才从当前位置约 100px/秒 小跑过去 */
+    let petMx=null,petMy=null,petLastMove=0,petChasing=false;
     const petNoMotion=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     function petClamp(x,y){
       const fw=fab.offsetWidth||64,fh=fab.offsetHeight||76;
       return {x:Math.max(8,Math.min(innerWidth-fw-8,x)),y:Math.max(8,Math.min(innerHeight-fh-8,y))};
     }
-    function petTick(){
-      const idle=Date.now()-petLastMove>2200;
-      if(idle||petBusy()){petFollowing=false;fab.style.transition='';petRaf=0;return;}
-      const r=fab.getBoundingClientRect();
-      /* 停在指针左下方一点，别糊住鼠标 */
-      const tx=petMx-84,ty=petMy+18;
-      const q=petClamp(r.left+(tx-r.left)*0.16,r.top+(ty-r.top)*0.16);
-      fab.style.transition='none';
-      fab.style.left=q.x+'px';fab.style.top=q.y+'px';
-      fab.style.right='auto';fab.style.bottom='auto';
-      petRaf=requestAnimationFrame(petTick);
+    function petChase(){
+      if(petChasing||petMx==null||petBusy()||dragging)return;
+      const r0=fab.getBoundingClientRect();
+      if(Math.hypot(petMx-70-r0.left,petMy+12-r0.top)<80)return;
+      petChasing=true;fab.classList.add('is-walk');
+      let t0=0;
+      function step(now){
+        if(!petChasing){fab.classList.remove('is-walk');return;}
+        if(petBusy()||dragging){petChasing=false;fab.classList.remove('is-walk');return;}
+        const dt=Math.min(64,now-(t0||now));t0=now;
+        const r=fab.getBoundingClientRect();
+        const dx=(petMx-70)-r.left,dy=(petMy+12)-r.top;
+        const d=Math.hypot(dx,dy);
+        if(d<52){petChasing=false;fab.classList.remove('is-walk');return;}
+        const mv=Math.min(d,0.1*dt);
+        const q=petClamp(r.left+dx/d*mv,r.top+dy/d*mv);
+        fab.style.transition='none';
+        fab.style.left=q.x+'px';fab.style.top=q.y+'px';
+        fab.style.right='auto';fab.style.bottom='auto';
+        requestAnimationFrame(step);
+      }
+      requestAnimationFrame(step);
     }
     /* 手机：手指按住页面，鱼探头过去；松手回原位（2026-12-13） */
     let peekHome=null;
@@ -10490,15 +10513,42 @@ html[data-skin="ink"] i{background:#eef0ee;background-image:radial-gradient(56px
     if(!petNoMotion){
       document.addEventListener('pointermove',function(e){
         if(e.pointerType&&e.pointerType!=='mouse')return;
+        if(fab.contains(e.target))return;
         petMx=e.clientX;petMy=e.clientY;petLastMove=Date.now();
-        if(!petFollowing&&!dragging){
-          const overFab=e.target===fab||fab.contains(e.target);
-          if(overFab)return;
-          petFollowing=true;
-          if(!petRaf)petRaf=requestAnimationFrame(petTick);
-        }
+        petChasing=false;           /* 鼠标一动就停下，不跟着跑 */
+        petWake();
       },{passive:true});
+      setInterval(function(){
+        if(petBusy()||dragging||petChasing)return;
+        if(petMx==null)return;
+        if(Date.now()-petLastMove<1200)return;
+        petChase();
+      },400);
     }
+
+    /* 自己的小动作：摆尾 / 左右看 / 原地跳 / 伸懒腰 / 睡一会（闲下来才演） */
+    const PET_ACTS=['act-sway','act-look','act-jump','act-stretch'];
+    let petActTimer=0,petLastTouch=Date.now(),petNap=false;
+    function petIdle(){
+      if(!petBusy()&&!dragging&&!petChasing&&!petNap){
+        const act=PET_ACTS[Math.floor(Math.random()*PET_ACTS.length)];
+        fab.classList.add(act);
+        setTimeout(()=>fab.classList.remove(act),1700);
+      }
+      petActTimer=setTimeout(petIdle,3200+Math.random()*4200);
+    }
+    petIdle();
+    function petWake(){
+      petLastTouch=Date.now();
+      if(petNap){petNap=false;fab.classList.remove('is-nap');petHop();petSay('醒了。',1500);}
+    }
+    setInterval(function(){
+      if(petNap||petBusy()||dragging||petChasing)return;
+      if(Date.now()-petLastTouch>150000){
+        petNap=true;fab.classList.add('is-nap');
+        petSay('呼……',2400);
+      }
+    },15000);
     let petBubbleEl=null,petSayTimer=0,petLineIdx=-1,petWanderTimer=0,petTalkTimer=0,petHoldAt=0,petHoldGuard=false;
     function petEl(){
       if(!petBubbleEl){petBubbleEl=document.createElement('div');petBubbleEl.className='pet-bubble';document.body.appendChild(petBubbleEl);}
@@ -10535,7 +10585,7 @@ html[data-skin="ink"] i{background:#eef0ee;background-image:radial-gradient(56px
       setTimeout(()=>fab.classList.remove('fish-hop'),480);
     }
     function petStep(){
-      if(!petBusy()&&!petFollowing){
+      if(!petBusy()&&!petChasing&&!petNap){
         const r=fab.getBoundingClientRect(),fw=fab.offsetWidth||64,fh=fab.offsetHeight||76;
         const wide=innerWidth>=861;
         const minX=wide?(innerWidth-fw-240):Math.round(innerWidth*0.58);
