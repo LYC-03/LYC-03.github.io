@@ -1068,7 +1068,7 @@ html.ios-standalone body{padding-top:max(env(safe-area-inset-top),44px)}
    部署脚本 _sync_deploy.js 会在发布时把 BUILD 改成时间戳并同步写 version.json，两边自动一致。
    注意：首次仍需手动刷新一次（旧页面里还没有这段代码），之后就能自己发现更新。 */
 (function(){
-  var BUILD='20261213_2252';
+  var BUILD='20261213_2334';
   window.__RJ_BUILD=BUILD;
   var bar=function(){return document.getElementById('verBar');};
   /* 版本号写进设置页（2026-11-06）：原来关于页写死「V1.3 2026-09-23 构建」，
@@ -1785,7 +1785,6 @@ html.ios-standalone body{padding-top:max(env(safe-area-inset-top),44px)}
           </style>
           <nav class="wseg fit-seg" id="fitSeg" aria-label="健身分区导航" data-page-node-id="DgQJBqPiD41TOBpoDGC77X">
             <button class="on" data-fsec="today" type="button" data-page-node-id="Yy5fOCrlJdJbMtDlAtQlE6">今天</button>
-            <button data-fsec="cal" type="button" data-page-node-id="O1EIknSs31mGm2JJVClFNq">日历</button>
             <button data-fsec="plan" type="button" data-page-node-id="4pNT6uL1RI4nzPdNyNtZQo">计划</button>
             <button data-fsec="data" type="button" data-page-node-id="3PJBzYpOIBSMgbNUk6o8iz">数据</button>
             <button data-fsec="log" type="button" data-page-node-id="WZ6UpPcdNEl4Orus8DAotl">日志</button>
@@ -1838,35 +1837,15 @@ html.ios-standalone body{padding-top:max(env(safe-area-inset-top),44px)}
               <div id="ftQList" data-page-node-id="0V0Y6hcpEC4scloZbTricG"></div>
             </article>
           </div>
-          <div class="fit-sec" id="fsec-cal" data-page-node-id="rrBedkF41DhcN1p7hkvuTj">
-            <article class="fit-card" data-page-node-id="scncH8K9HAC8qHiY6oKTfL">
-              <div class="fit-cal-nav" data-page-node-id="GK0t946o2OcMjjEiUuLUS8">
-                <button class="fit-cal-btn" data-ftcal="prev" type="button" aria-label="上个月" data-page-node-id="QD6hBPlBd5jXbEhVDGMoiV"><svg aria-hidden="true" data-page-node-id="XqD45RW8bPMIwJtcWBqIBz"><use href="#i-back" data-page-node-id="meCKEh93uPNdBQTjpLFjKm"/></svg></button>
-                <b id="ftCalTitle" data-page-node-id="1IEhHmnFFxV4YoNfjI4FOy">2026 年 10 月</b>
-                <button class="fit-cal-btn next" data-ftcal="next" type="button" aria-label="下个月" data-page-node-id="bupuyxnc0BXFxciMzWTRRE"><svg aria-hidden="true" data-page-node-id="oHVhYkjyyInmSE3RVoYAQh"><use href="#i-back" data-page-node-id="qEDally9RAsiLQvCTdgKgf"/></svg></button>
-              </div>
-              <p class="fit-cal-sub" id="ftCalNote" data-page-node-id="u6PNfrbhF8tj28cBLm7gbS"></p>
-              <div class="ftcal-head" data-page-node-id="OaSnmILgBQZmgLF58vXlPE"><span data-page-node-id="cenuuOtcmd2uoYLEMxLLMN">一</span><span data-page-node-id="MmOb0VmS0AJ2AiVVYLB6Qo">二</span><span data-page-node-id="ag3x1WmvHq4s58FvVk0HZi">三</span><span data-page-node-id="qepIFarGXn33QtsFD1jiiE">四</span><span data-page-node-id="WGNkOBJ82ZVE1u3X9CmV45">五</span><span data-page-node-id="mlwl7Le9KM9RMZaO84bFOD">六</span><span data-page-node-id="YgVnLTPbWpOQOVejazeTKD">日</span></div>
-              <div class="ftcal-grid" id="ftCalGrid" data-page-node-id="nJFlL8jZ0Ww6DSoaSt42Vs"></div>
-              <p class="fit-tip" data-page-node-id="F0om2rFS0HN1ju5DzFE0n6">练过的日子会亮起来 · 点一天看当天练了什么</p>
-              <div class="wlist" id="ftCalDetail" data-page-node-id="EueJXc06GMn7pgreFrCBHz"></div>
-            </article>
-          </div>
           <div class="fit-sec" id="fsec-plan" data-page-node-id="5B92uFJRW2xH7NdP2BJoNa">
             <article class="fit-card" id="planLibraryCard">
               <div class="fit-card-head"><div><p class="fit-eyebrow">我的计划</p><h2>计划库</h2><span class="fit-note" id="planLibNote"></span></div><button class="fp-hbtn" type="button" data-act="planNewWiz">＋ 新建计划</button></div>
               <div id="planLibrary"></div>
               <p class="fit-tip">点卡片启用 · 可复制一份再改，不破坏正在用的计划。</p>
             </article>
-            <article class="fit-card" id="ftCycleCard" data-page-node-id="UsAnnrDBr0amHDSaMScPle">
-              <div class="fit-card-head" data-page-node-id="0Xb3T3WPFts4YFW1MSwviv"><div data-page-node-id="Gc5hDq23xkJwlEBUyWN3om"><p class="fit-eyebrow" data-page-node-id="BQwaX6ogDzCEsLpx81o6R8">计划模式</p><h2 data-page-node-id="ejxbmKO0B9gr6TIyzDVJAm">分化循环</h2><span class="fit-note" id="ftCycleNote" data-page-node-id="O6qBKwyCj3YxvDHsXUJxlH">按星期固定</span></div></div>
-              <div class="fcmode" id="ftCycleMode" data-page-node-id="tqjj35NzFwfeSOxCUOz4mB"><button type="button" data-cymode="week" class="on" data-page-node-id="mkbYhb8xJgPJErKsFNWOOC">按星期</button><button type="button" data-cymode="cycle" data-page-node-id="YwmPMGbnDc2g6OsMZhHRPA">循环</button></div>
-              <div id="ftCycleBody" data-page-node-id="5Orf6co9E6TZBImjqbPkBw"></div>
-            </article>
             <article class="fit-card" data-page-node-id="8mhE0AdKf7OBKFUkwV3t5X">
-              <div class="fit-card-head fp-head" data-page-node-id="XWCngJCMrBuaTxvolngzZ2"><div data-page-node-id="RqX3FwgvFXHpLwy7JS5yeG"><p class="fit-eyebrow" data-page-node-id="jqUgkwJUEChDIfXutNWTcE">全周总览</p><h2 data-page-node-id="FY17KZh5ojjejSIoLTG55B">周计划</h2><span class="fit-note" id="ftPlanNote" data-page-node-id="xEsbqfIIBcWqnp16HuhUld"></span></div><div class="fp-hbtns" data-page-node-id="tojyMaHW4tJAU6Yes9t4oY"><button class="fp-hbtn" data-act="ftWiz" type="button">分步建</button><button class="fp-hbtn" data-act="ftTpl" type="button" data-page-node-id="nptIIBiMPPGvIsEcmYOdww">套模板</button><button class="fp-hbtn" data-act="ftPlanEdit" type="button" data-page-node-id="s6lIKMYCz9Qh9gYx5yy4S8">编辑</button><button class="fp-hbtn" data-nav="exlib" type="button" data-page-node-id="d0WYczsxrcqUzN5YmQwC6H">动作库</button></div></div>
+              <div class="fit-card-head fp-head" data-page-node-id="XWCngJCMrBuaTxvolngzZ2"><div data-page-node-id="RqX3FwgvFXHpLwy7JS5yeG"><p class="fit-eyebrow" data-page-node-id="jqUgkwJUEChDIfXutNWTcE">全周总览</p><h2 data-page-node-id="FY17KZh5ojjejSIoLTG55B">周计划</h2><span class="fit-note" id="ftPlanNote" data-page-node-id="xEsbqfIIBcWqnp16HuhUld"></span></div><div class="fp-hbtns" data-page-node-id="tojyMaHW4tJAU6Yes9t4oY"><button class="fp-hbtn" data-act="ftWiz" type="button">分步建</button><button class="fp-hbtn" data-act="ftPlanEdit" type="button" data-page-node-id="s6lIKMYCz9Qh9gYx5yy4S8">编辑</button><button class="fp-hbtn" data-nav="exlib" type="button" data-page-node-id="d0WYczsxrcqUzN5YmQwC6H">动作库</button></div></div>
               <div class="wbranch" id="ftPlanGap" hidden data-page-node-id="1CmxL6n5Vsv7dNzPgRlKXs"></div>
-              <div class="wbranch" id="ftFavWeek" hidden data-page-node-id="edt15icfC18oAjNjS1dVsG"></div>
               <div class="wbranch" id="ftPlanList" data-page-node-id="XTsZLDLnDqSXKiiu3H6Nbg"></div>
             </article>
             <article class="fit-card" data-page-node-id="N6Zf7ZFOljPiYlpXt8ZdvT">
@@ -1900,14 +1879,6 @@ html.ios-standalone body{padding-top:max(env(safe-area-inset-top),44px)}
               <div class="ft-mmode" id="ftMMode" data-page-node-id="USxAVLWFkTvMHjCxFNrIkz"><button type="button" data-mm="vol" class="on" data-page-node-id="UgC5aVn1uGIvMlW8o8KpDu">训练量</button><button type="button" data-mm="rest" data-page-node-id="POQBS2F6PCcaGHKWsXnP9D">久未练</button><button type="button" data-mm="pct" data-page-node-id="KcWRcykgwKeJGuqxdxmnmU">占比</button></div>
               <div class="fit-muscle" id="ftMuscleDist" data-page-node-id="RODQcjznYzdWxMCm6dq6FT"></div>
               <p class="fit-tip" data-page-node-id="xvxGmdPXachlBTbuWsStT5">三视角对标 openGym（GitHub 7.3K 星开源健身项目，同款 1324 动作数据集）：练了多少 · 哪里太久没练 · 练得均不均衡。点任意部位直接去动作库筛出来。</p>
-            </article>
-            <article class="fit-card" data-page-node-id="Y8d8GRKn8r9G2YBaTjOKwV">
-              <div class="fit-card-head" data-page-node-id="bFwfyucH4l9Q2hthzQSIBg"><div data-page-node-id="XFf3RYFy8DZy9u5NdEIzyd"><p class="fit-eyebrow" data-page-node-id="KUuYvZjnvCFFETi4p8AdGN">宿舍杠铃</p><h2 data-page-node-id="L0Nz730s2H6DqkeMbxIAP4">杠铃片计算器</h2></div><span class="fit-note" data-page-node-id="zHzOQNovKZmEGDUh9BDK9u">每边挂法</span></div>
-              <div class="ft-plate" data-page-node-id="3iElx28RqeQwhhkyrioVPo">
-                <label data-page-node-id="qbsxYw9bDyK0BeUQKTVajz">目标总重<input type="number" id="ftPlateTarget" inputmode="decimal" min="0" step="0.5" placeholder="如 47.5" data-page-node-id="fDBIscATqZOHcCtX9BpiMD"></label>
-                <label data-page-node-id="rP8FuTyqu0tHFrosy9clY1">杆重<input type="number" id="ftPlateBar" inputmode="decimal" min="0" step="0.5" value="20" data-page-node-id="xVK6ND5iojKnTB1yGubYEM"></label>
-              </div>
-              <p class="fit-tip" id="ftPlateOut" data-page-node-id="P58KtsbGG7vQiGtNggGGMe">填目标重量和杆重，自动算每边挂哪些片。</p>
             </article>
             <button class="fit-link-row" type="button" data-nav="habits" data-page-node-id="5RDJE8nLW5JPuPzAsFySUi"><span data-page-node-id="2xj6p0jX4QQBXcgA0xBd2q"><b data-page-node-id="Ncbg9fM2LXKbseAqH9ZMNU">体重趋势与热量</b><small data-page-node-id="tg5DrFVpc7bmyCB91g48pf">每日体重、7 天平均与热量缺口</small></span><svg aria-hidden="true" data-page-node-id="9iNpAeflj12lI6afWt1ydm"><use href="#i-back" data-page-node-id="pp6v2wguRfeL9Nj6rYoT8J"/></svg></button>
           </div>
@@ -4016,22 +3987,9 @@ html[data-skin="ink"] i{background:#eef0ee;background-image:radial-gradient(56px
       </div>
       <p class="plan-budget-note" id="planBudgetNote"></p>
       <div class="plan-bar" id="planBar"></div>
-      <div class="plan-tpl" id="planTpl">
-        <button type="button" data-plankit="p3">三分化 推/拉/腿</button>
-        <button type="button" data-plankit="p4">四分化 胸/背/腿/肩臂</button>
-        <button type="button" data-plankit="home">居家全身</button>
-        <button type="button" data-plankit="blank">空白</button>
-      </div>
       <div class="plan-dow" id="planDow" data-page-node-id="PBGiljlw6MOVvPS33782I5"></div>
       <div id="planDayBody" data-page-node-id="wfGZIDmbIRftQ12VEeN7xd"></div>
       <div class="sheet-actions" data-page-node-id="xQyYfSmbml8Zc0vHZM69fB"><button class="btn ghost" data-action="close-plan-sheet" type="button" data-page-node-id="8DaQfoLbG2IoOSxrKdykmK">取消</button><button class="btn primary" data-act="planSave" type="button" data-page-node-id="xyBz1vtOxSL0GBRoExTYhl">保存计划</button></div>
-    </section>
-  </div>
-  <div class="settings-backdrop" hidden id="ftTplSheet" role="dialog" aria-modal="true" aria-labelledby="ftTplTitle" data-page-node-id="UJeQHqYEscqUT043Kkt1JH">
-    <section class="settings-sheet" data-page-node-id="PPioRZhVL3OfrEDk4pfd0R">
-      <div class="settings-head" data-page-node-id="V3CBEAKHCu7j6B9lLTAFTi"><div data-page-node-id="zqYuEXSlFaZfZbg3cqv8Bi"><p class="eyebrow" data-page-node-id="pms4tcR3QJZIAJpqKaAtKE">训练模板</p><h2 id="ftTplTitle" data-page-node-id="12gBAfQFFRTor6BGzzdFP2">选一套直接开工</h2></div><button class="sheet-close" data-act="ftTplClose" aria-label="关闭" data-page-node-id="rWaWOFcFslAPvAd61jt5LW">×</button></div>
-      <div class="fttpl-list" id="ftTplList" data-page-node-id="pf8EGdmm1j7dc862fEQpI8"></div>
-      <p class="fttpl-note" data-page-node-id="6LrljVUkNQ2gwMttlEhmhH">套用会覆盖当前周计划，动作和重量之后还能改。</p>
     </section>
   </div>
   <div class="settings-backdrop" hidden id="ftWizSheet" role="dialog" aria-modal="true" aria-labelledby="ftWizTitle">
@@ -7188,7 +7146,7 @@ html[data-skin="ink"] i{background:#eef0ee;background-image:radial-gradient(56px
   function addFtQuick(){const sel=document.getElementById('ftQName'),name=((sel&&sel.value)||'').trim();if(!name){toast('请先选动作');return;}const w=Number(document.getElementById('ftQWeight').value),s=Number(document.getElementById('ftQSets').value);if(!Number.isFinite(w)||w<0){toast('重量请填数字');return;}if(!Number.isInteger(s)||s<1){toast('组数至少 1');return;}const d=new Date(),hh=String(d.getHours()).padStart(2,'0'),mm=String(d.getMinutes()).padStart(2,'0');ftQuickStore().quickLogs.unshift({date:isoDate(),time:hh+':'+mm,name:name,weight:w,sets:s});saveState();ftQuickPersist();renderFtQuickList();toast('记下了');}
   function renderFitTrain(){
     ftPlanSync();
-    renderFtWeekRow();renderFtRecovery();renderFtReview();renderFtTotals();renderFtCycle();renderFtGear();renderFtPref();renderFtPlanGap();renderFtFavWeek();renderPlanLibrary();
+    renderFtWeekRow();renderFtRecovery();renderFtReview();renderFtTotals();renderFtGear();renderFtPref();renderFtPlanGap();renderPlanLibrary();
     const planEl=document.getElementById('ftPlanList');if(!planEl)return;
     const tst0=ftTodayState();
     const dow=String(tst0.planKey),hasSched=state.fitTrain&&state.fitTrain.schedule&&Object.keys(state.fitTrain.schedule).length;
@@ -7245,7 +7203,6 @@ html[data-skin="ink"] i{background:#eef0ee;background-image:radial-gradient(56px
       return '<div class="wrv" data-ft-log="1" data-lidx="'+i+'"><div class="wrv-date">'+escapeHtml(r.date||'')+(meta?' · '+escapeHtml(meta):'')+(r.note?' · '+escapeHtml(r.note):'')+'</div><div class="wrv-line" style="cursor:pointer">'+escapeHtml((muscles?muscles+' · ':'')+brief)+'</div><div class="ftlog-detail" hidden></div></div>';
     }).join(''):'<div class="fit-empty"><p>还没有训练记录。<br>完成一次训练后，这里会自动生成。</p><button class="fit-btn ghost" data-fsec-jump="today" type="button">去今天训练</button></div>';
     renderFtToday();
-    renderFitCal();
     renderFitHero();
     renderFtMuscleDist();
   }
@@ -7557,10 +7514,9 @@ html[data-skin="ink"] i{background:#eef0ee;background-image:radial-gradient(56px
     document.querySelectorAll('#fitSeg [data-fsec]').forEach(b=>b.classList.toggle('on',b.dataset.fsec===fitSec));
     document.querySelectorAll('#view-fitness .fit-sec').forEach(el=>el.classList.toggle('on',el.id==='fsec-'+fitSec));
     segSync(document.getElementById('fitSeg'));
-    if(fitSec==='cal')renderFitCal();
     if(fitSec==='data'){renderFtWeeks();renderFtMuscleDist();}
     /* 在动作库里加了收藏，回到计划页要立刻看到「收藏 N 个」 */
-    if(fitSec==='plan'){renderFtPlanGap();renderFtFavWeek();}
+    if(fitSec==='plan')renderFtPlanGap();
     if(document.getElementById('view-fitness').classList.contains('active'))window.scrollTo({top:0,behavior:'smooth'});
   }
   function renderFitCal(){
@@ -11073,18 +11029,10 @@ html[data-skin="ink"] i{background:#eef0ee;background-image:radial-gradient(56px
     if(sp){const s=state.grow.skills.find(x=>x.id===sp);if(s){s.prompt=event.target.value;saveState(true);toast('提示词已保存');}return;}
     const mn=event.target.dataset.matNote;
     if(mn){const m=state.grow.mymedia.materials.find(x=>x.id===mn);if(m){m.note=event.target.value.trim()||'（无备注）';saveState(true);}return;}
-    if(event.target.id==='ftCycleStart'){
-      const v=String(event.target.value||'').trim();
-      if(!/^\d{4}-\d{2}-\d{2}$/.test(v)){toast('日期格式不对');return;}
-      const c=ftCycle();c.startDate=v;ftCycleSet(c);
-      renderFtCycle();renderFtWeekRow();renderFitTrain();
-      toast('开始日期已设为 '+v);return;
-    }
   });
 
   document.getElementById('fitSeg').addEventListener('click',e=>{const b=e.target.closest('[data-fsec]');if(!b)return;fitGo(b.dataset.fsec);});
   document.getElementById('ftMMode').addEventListener('click',e=>{const b=e.target.closest('[data-mm]');if(!b)return;if(!state.fitTrain)state.fitTrain={};state.fitTrain.mmode=b.dataset.mm;saveState();renderFtMuscleDist();});
-  ['ftPlateTarget','ftPlateBar'].forEach(function(id){const el=document.getElementById(id);if(el)el.addEventListener('input',ftPlateCalc);});
   document.addEventListener('click',e=>{const b=e.target.closest('[data-fsec-jump]');if(!b)return;fitGo(b.dataset.fsecJump);});
   document.getElementById('ftExMuscle').addEventListener('change',renderFtExGrid);
   document.getElementById('ftExEquip').addEventListener('change',renderFtExGrid);
@@ -11346,36 +11294,6 @@ html[data-skin="ink"] i{background:#eef0ee;background-image:radial-gradient(56px
       else if(k==='skip'){if(trFocusIdx<n-1){trFocusIdx++;toast('跳过这个动作');}else{toast('已经是最后一个动作');return;}}
       renderTrainSheet();return;
     }
-    const cyModeBtn=event.target.closest('[data-cymode]');
-    if(cyModeBtn){
-      const c=ftCycle(),want=cyModeBtn.dataset.cymode==='cycle';
-      if(want&&!c.seq.length){toast('先点下面的星期按钮，把训练日加进序列');return;}
-      c.on=want;ftCycleSet(c);
-      renderFtCycle();renderFtWeekRow();renderFitTrain();
-      toast(want?'已切到循环模式':'已切回按星期');return;
-    }
-    const cyDayBtn=event.target.closest('[data-cyday]');
-    if(cyDayBtn){
-      const k=cyDayBtn.dataset.cyday,c=ftCycle(),i=c.seq.indexOf(k);
-      if(i>-1)c.seq.splice(i,1);else c.seq.push(k);
-      if(!c.seq.length)c.on=false;
-      ftCycleSet(c);
-      renderFtCycle();renderFtWeekRow();renderFitTrain();return;
-    }
-    if(event.target.closest('[data-act="ftCycleAuto"]')){
-      const c=ftCycle(),sd=(state.fitTrain&&state.fitTrain.schedule)||{};
-      c.seq=['1','2','3','4','5','6','0'].filter(function(d){return sd[d]&&sd[d].parts&&sd[d].parts.length;});
-      if(!c.seq.length){toast('周计划里还没有安排任何一天');return;}
-      ftCycleSet(c);
-      renderFtCycle();renderFtWeekRow();renderFitTrain();
-      toast('已填入 '+c.seq.length+' 格');return;
-    }
-    if(event.target.closest('[data-act="ftCycleClear"]')){
-      const c=ftCycle();c.seq=[];c.on=false;ftCycleSet(c);
-      renderFtCycle();renderFtWeekRow();renderFitTrain();toast('序列已清空');return;
-    }
-    if(event.target.closest('[data-act="ftTpl"]')){openFtTpl();return;}
-    if(event.target.closest('[data-act="ftTplClose"]')){document.getElementById('ftTplSheet').hidden=true;return;}
     if(event.target.closest('[data-act="ftWiz"]')){ftWizOpen();return;}
     if(event.target.closest('[data-act="ftWizClose"]')){document.getElementById('ftWizSheet').hidden=true;return;}
     const fwDay=event.target.closest('[data-fwday]');
@@ -11385,8 +11303,6 @@ html[data-skin="ink"] i{background:#eef0ee;background-image:radial-gradient(56px
     if(event.target.closest('[data-act="ftWizBack"]')){ftWiz.step=Math.max(1,ftWiz.step-1);ftWizPaint();return;}
     if(event.target.closest('[data-act="ftWizNext"]')){ftWiz.step=Math.min(3,ftWiz.step+1);ftWizPaint();return;}
     if(event.target.closest('[data-act="ftWizCreate"]')){ftWizCreate();return;}
-    const tplBtn=event.target.closest('[data-tpl]');
-    if(tplBtn){applyFtTpl(tplBtn.dataset.tpl);return;}
     const swapOpen=event.target.closest('[data-act="ftSwap"]');
     if(swapOpen){openFtSwap(swapOpen.dataset.aid||'');return;}
     if(event.target.closest('[data-act="ftSwapClose"]')){document.getElementById('ftSwapSheet').hidden=true;return;}
@@ -11430,7 +11346,6 @@ html[data-skin="ink"] i{background:#eef0ee;background-image:radial-gradient(56px
       return;
     }
     if(event.target.closest('[data-act="ftPlanEdit"]')){openPlanSheet();return;}
-    if(event.target.closest('[data-plantpl]')){var tpl=document.getElementById('planTpl');if(tpl)tpl.classList.toggle('on');return;}
     if(event.target.closest('[data-plansel]')){ftPlanSwitch(event.target.closest('[data-plansel]').dataset.plansel);return;}
     const plib=event.target.closest('[data-plact]');
     if(plib){
@@ -11443,16 +11358,10 @@ html[data-skin="ink"] i{background:#eef0ee;background-image:radial-gradient(56px
       return;
     }
     if(event.target.closest('[data-act="planNewWiz"]')){ftWizOpen();return;}
-    if(event.target.closest('[data-plankit]')){ftPlanAdd(event.target.closest('[data-plankit]').dataset.plankit);return;}
     if(event.target.closest('[data-plandel]')){ftPlanDelete();return;}
     const paBtn=event.target.closest('[data-planact]');
     if(paBtn){const v=String(paBtn.dataset.planact).split(',');openExDrawer('planpick',{pi:Number(v[0]),ai:Number(v[1])});return;}
     if(event.target.closest('[data-act="ftGapFix"]')){ftPlanGapFixUI();return;}
-    const favDayBtn=event.target.closest('[data-favdays]');
-    if(favDayBtn){ftFavWeekDays=Number(favDayBtn.getAttribute('data-favdays'))||3;ftFavWeekPrev=null;renderFtFavWeek();return;}
-    if(event.target.closest('[data-act="ftFavWeekGen"]')){ftFavWeekGen();return;}
-    if(event.target.closest('[data-act="ftFavWeekSave"]')){ftFavWeekSave();return;}
-    if(event.target.closest('[data-act="ftFavWeekCancel"]')){ftFavWeekPrev=null;renderFtFavWeek();return;}
     const fmBtn=event.target.closest('[data-fmmus]');
     if(fmBtn){ftJumpMuscle(fmBtn.getAttribute('data-fmmus'));return;}
     const heroAct=event.target.closest('#fitHeroAct');
@@ -11588,10 +11497,6 @@ html[data-skin="ink"] i{background:#eef0ee;background-image:radial-gradient(56px
       if(full){celebrate();toast('这个动作练满了');}
       return;
     }
-    const ftCalBtn=event.target.closest('[data-ftcal]');
-    if(ftCalBtn){ftCalEnsure();if(ftCalBtn.dataset.ftcal==='prev'){ftCalM--;if(ftCalM<0){ftCalM=11;ftCalY--;}}else{ftCalM++;if(ftCalM>11){ftCalM=0;ftCalY++;}}ftCalSel='';renderFitCal();return;}
-    const ftCalDay=event.target.closest('[data-ftcal-day]');
-    if(ftCalDay){ftCalSel=ftCalDay.dataset.ftcalDay;renderFitCal();return;}
     if(event.target.closest('[data-act="ftLogClose"]')){document.getElementById('ftLogSheet').hidden=true;return;}
     if(event.target.closest('[data-act="ftLogSave"]')){saveFtLogSheet();return;}
     const lgEdit=event.target.closest('[data-act="ftLogEdit"]');
@@ -12026,6 +11931,7 @@ html[data-skin="ink"] i{background:#eef0ee;background-image:radial-gradient(56px
   ];
   function ftPlansEnsure(){
     if(!state.fitTrain||typeof state.fitTrain!=='object')state.fitTrain={};
+    if(state.fitTrain.cycle&&state.fitTrain.cycle.on){state.fitTrain.cycle.on=false;try{saveState();}catch(e){}}
     if(!Array.isArray(state.fitTrain.plans)||!state.fitTrain.plans.length){
       state.fitTrain.plans=[{id:'p1',name:'我的计划',days:JSON.parse(JSON.stringify(state.fitTrain.schedule||{}))}];
       state.fitTrain.planId='p1';
@@ -12091,7 +11997,7 @@ html[data-skin="ink"] i{background:#eef0ee;background-image:radial-gradient(56px
     var ps=ftPlansEnsure(),cur=state.fitTrain.planId;
     bar.innerHTML=ps.map(function(p){
       return '<button type="button" class="pl-chip'+(p.id===cur?' on':'')+'" data-plansel="'+escapeHtml(p.id)+'">'+escapeHtml(p.name)+'</button>';
-    }).join('')+'<button type="button" class="pl-chip add" data-plantpl="1" aria-label="新建计划">＋ 新建</button>';
+    }).join('')+'<button type="button" class="pl-chip add" data-act="planNewWiz" aria-label="新建计划">＋ 新建</button>';
   }
   /* 计划库：一卡一套，启用/复制/改名/删除都在这一处 */
   function ftPlanBudget(p){
