@@ -182,6 +182,8 @@ body:has(.view.active:not(#view-dashboard)) .topbar{display:none}.topbar .top-ac
 .wdot[data-c="健身"]{background:var(--terra)}
 .wdot[data-c="生活"]{background:var(--sand)}
 .wdot[data-c="成长"]{background:var(--sage)}
+.wdot[data-c="新媒体"]{background:var(--terra)}
+.wdot[data-c="AI"]{background:#4A5680}
 .wbadge{flex:0 0 auto;padding:4px 10px;border-radius:999px;background:var(--plum-soft);color:var(--plum);font-size:11px;font-weight:700}
 .wbadge.ok{background:var(--sage-soft);color:var(--sage)}
 .wbar{height:7px;border-radius:99px;background:var(--line);overflow:hidden}
@@ -1066,7 +1068,7 @@ html.ios-standalone body{padding-top:max(env(safe-area-inset-top),44px)}
    部署脚本 _sync_deploy.js 会在发布时把 BUILD 改成时间戳并同步写 version.json，两边自动一致。
    注意：首次仍需手动刷新一次（旧页面里还没有这段代码），之后就能自己发现更新。 */
 (function(){
-  var BUILD='20261213_1939';
+  var BUILD='20261213_1956';
   window.__RJ_BUILD=BUILD;
   var bar=function(){return document.getElementById('verBar');};
   /* 版本号写进设置页（2026-11-06）：原来关于页写死「V1.3 2026-09-23 构建」，
@@ -1845,7 +1847,7 @@ html.ios-standalone body{padding-top:max(env(safe-area-inset-top),44px)}
               <div id="ftCycleBody" data-page-node-id="5Orf6co9E6TZBImjqbPkBw"></div>
             </article>
             <article class="fit-card" data-page-node-id="8mhE0AdKf7OBKFUkwV3t5X">
-              <div class="fit-card-head fp-head" data-page-node-id="XWCngJCMrBuaTxvolngzZ2"><div data-page-node-id="RqX3FwgvFXHpLwy7JS5yeG"><p class="fit-eyebrow" data-page-node-id="jqUgkwJUEChDIfXutNWTcE">全周总览</p><h2 data-page-node-id="FY17KZh5ojjejSIoLTG55B">周计划</h2><span class="fit-note" id="ftPlanNote" data-page-node-id="xEsbqfIIBcWqnp16HuhUld"></span></div><div class="fp-hbtns" data-page-node-id="tojyMaHW4tJAU6Yes9t4oY"><button class="fp-hbtn" data-act="ftTpl" type="button" data-page-node-id="nptIIBiMPPGvIsEcmYOdww">套模板</button><button class="fp-hbtn" data-act="ftPlanEdit" type="button" data-page-node-id="s6lIKMYCz9Qh9gYx5yy4S8">编辑</button><button class="fp-hbtn" data-nav="exlib" type="button" data-page-node-id="d0WYczsxrcqUzN5YmQwC6H">动作库</button></div></div>
+              <div class="fit-card-head fp-head" data-page-node-id="XWCngJCMrBuaTxvolngzZ2"><div data-page-node-id="RqX3FwgvFXHpLwy7JS5yeG"><p class="fit-eyebrow" data-page-node-id="jqUgkwJUEChDIfXutNWTcE">全周总览</p><h2 data-page-node-id="FY17KZh5ojjejSIoLTG55B">周计划</h2><span class="fit-note" id="ftPlanNote" data-page-node-id="xEsbqfIIBcWqnp16HuhUld"></span></div><div class="fp-hbtns" data-page-node-id="tojyMaHW4tJAU6Yes9t4oY"><button class="fp-hbtn" data-act="ftWiz" type="button">分步建</button><button class="fp-hbtn" data-act="ftTpl" type="button" data-page-node-id="nptIIBiMPPGvIsEcmYOdww">套模板</button><button class="fp-hbtn" data-act="ftPlanEdit" type="button" data-page-node-id="s6lIKMYCz9Qh9gYx5yy4S8">编辑</button><button class="fp-hbtn" data-nav="exlib" type="button" data-page-node-id="d0WYczsxrcqUzN5YmQwC6H">动作库</button></div></div>
               <div class="wbranch" id="ftPlanGap" hidden data-page-node-id="1CmxL6n5Vsv7dNzPgRlKXs"></div>
               <div class="wbranch" id="ftFavWeek" hidden data-page-node-id="edt15icfC18oAjNjS1dVsG"></div>
               <div class="wbranch" id="ftPlanList" data-page-node-id="XTsZLDLnDqSXKiiu3H6Nbg"></div>
@@ -2168,6 +2170,8 @@ html.ios-standalone body{padding-top:max(env(safe-area-inset-top),44px)}
           <button data-wsec="capture" data-page-node-id="itXmUvshKAhGKJTR0t0dzA"><svg aria-hidden="true" data-page-node-id="mnszHfePWB0Uog5yNYe0E6"><use href="#i-fire" data-page-node-id="0eON89RkNs25EfyWBBmuei"/></svg>灵感捕获</button>
           <button data-wsec="topic" data-page-node-id="pDAwNnZFFUcsvlsRqBgII7"><svg aria-hidden="true" data-page-node-id="PAi0YsnocB0Y7KxuoxfpwI"><use href="#i-archive" data-page-node-id="Oi6kPNwHmPmWpXu1JwhS5J"/></svg>选题库</button>
           <button data-wsec="copy" data-page-node-id="HAMl1zJx8P4yuDifuvWjBn"><svg aria-hidden="true" data-page-node-id="1aRZVSvMgo7q8PGPSgjpb2"><use href="#i-note" data-page-node-id="a5ZLSetRhisC8lEKqN8SmT"/></svg>文案库</button>
+          <button data-wsec="shoot"><svg aria-hidden="true"><use href="#i-fire"/></svg>拍剪备忘</button>
+          <button data-wsec="report"><svg aria-hidden="true"><use href="#i-chart"/></svg>汇报统计</button>
         </nav>
         <div class="wsec on" id="wsec-board" data-page-node-id="Gz6M9SAEol7woeLVD2EPek">
           <article class="wpanel" data-page-node-id="84nj9S9Rhj9lQQUG9BivTL">
@@ -2216,7 +2220,7 @@ html.ios-standalone body{padding-top:max(env(safe-area-inset-top),44px)}
           <article class="wpanel" data-page-node-id="9dkkChm0y7mUY0Z5nd2bml">
             <div class="wpanel-head" data-page-node-id="mFvdfAJ7aYuHrR4PFDUBmE"><div data-page-node-id="zxwGNsL0XUPPVHbnq9KBHI"><p class="eyebrow" data-page-node-id="itJCT5GW6cCx688uhJLBPc">随手记，别丢</p><h2 data-page-node-id="AggKdoRkbzlVkLA3dmgdaU">灵感捕获</h2></div><span class="wnote" id="capCount" data-page-node-id="ZBwa0lRMbvuVl7Wwexz8wl"></span></div>
             <div class="wadd" data-page-node-id="s8qIJxT873eo1KYrlaSrdC"><input type="text" id="capInput" maxlength="60" placeholder="灵感，如：小林工艺系列第三期" data-page-node-id="yhonqcWYMG6H5PGdgoes2E"><button class="wbtn" data-act="addCap" data-page-node-id="tIq1FQd7FwUA69YARkdn8N">捕获</button></div>
-            <div class="wseg" id="capSeg" data-page-node-id="yTyLF2YYVdnTVnjuciDufx"><button class="on" data-cap="全部" data-page-node-id="vMgWb4IbMukmZ3kOUqrjdY">全部</button><button data-cap="工作" data-page-node-id="vafGJ8hoR7QonXGzLgvZZG">工作</button><button data-cap="成长" data-page-node-id="w1RGVYpAmQ5udx0k11j8xr">成长</button><button data-cap="生活" data-page-node-id="qkbtnThSGNIBRCCE2kVscu">生活</button><button data-cap="通用" data-page-node-id="f1r95QGGWFpkPBflo8JPSm">通用</button></div>
+            <div class="wseg wseg-auto" id="capSeg" data-page-node-id="yTyLF2YYVdnTVnjuciDufx"><button class="on" data-cap="全部" data-page-node-id="vMgWb4IbMukmZ3kOUqrjdY">全部</button><button data-cap="工作" data-page-node-id="vafGJ8hoR7QonXGzLgvZZG">工作</button><button data-cap="成长" data-page-node-id="w1RGVYpAmQ5udx0k11j8xr">成长</button><button data-cap="生活" data-page-node-id="qkbtnThSGNIBRCCE2kVscu">生活</button><button data-cap="通用" data-page-node-id="f1r95QGGWFpkPBflo8JPSm">通用</button><button data-cap="新媒体">新媒体</button><button data-cap="AI">AI</button></div>
             <div class="wlist" id="capList" data-page-node-id="IGhka3pccLu4CZJCGo3AfA"></div>
           </article>
         </div>
@@ -2245,6 +2249,27 @@ html.ios-standalone body{padding-top:max(env(safe-area-inset-top),44px)}
               <div class="cp-bar" data-page-node-id="P3SnkEvsGfJ4x2sTHtwMPo"><button class="wbtn primary" data-act="addCopy" data-page-node-id="ze6xR1T1jAWrZucdui0TWT">保存文案</button></div>
             </div>
             <div class="wlist" id="copyList" data-page-node-id="sGsp3Ylfh4rZTMmrDB2nYC"></div>
+          </article>
+        </div>
+        <div class="wsec" id="wsec-shoot">
+          <article class="wpanel">
+            <div class="wpanel-head"><div><p class="eyebrow">从素材到成片</p><h2>拍剪备忘</h2></div><span class="wnote" id="shootCount"></span></div>
+            <div class="wadd"><input type="text" id="shootInput" maxlength="60" placeholder="片名，如：P1 弦诗乐东方雅集"><button class="wbtn" data-act="addShoot">记一条</button></div>
+            <p class="wnote2">点状态章往后推一格：待拍 → 已拍 → 粗剪 → 精剪 → 已发</p>
+            <div class="wlist" id="shootList"></div>
+          </article>
+        </div>
+        <div class="wsec" id="wsec-report">
+          <article class="wpanel">
+            <div class="wpanel-head"><div><p class="eyebrow">一周干了什么</p><h2>汇报统计</h2></div></div>
+            <div class="rp-stats" id="rpStats"></div>
+            <div class="rp-form">
+              <label class="rp-field"><span>本周完成</span><textarea id="rpDone" rows="2" placeholder="这周实际推进掉的事，一条一行"></textarea></label>
+              <label class="rp-field"><span>下周计划</span><textarea id="rpNext" rows="2" placeholder="下周要推进什么，一条一行"></textarea></label>
+              <label class="rp-field"><span>需要协调</span><textarea id="rpNeed" rows="1" placeholder="缺什么、等谁、卡在哪"></textarea></label>
+            </div>
+            <div class="rp-out" id="rpOut" hidden></div>
+            <div class="rp-bar"><button class="wbtn primary" data-act="rpGen">生成汇报</button><button class="wbtn" data-act="rpCopy" id="rpCopyBtn" hidden>复制全文</button></div>
           </article>
         </div>
       </section>
@@ -3969,6 +3994,12 @@ html[data-skin="ink"] i{background:#eef0ee;background-image:radial-gradient(56px
       <p class="fttpl-note" data-page-node-id="6LrljVUkNQ2gwMttlEhmhH">套用会覆盖当前周计划，动作和重量之后还能改。</p>
     </section>
   </div>
+  <div class="settings-backdrop" hidden id="ftWizSheet" role="dialog" aria-modal="true" aria-labelledby="ftWizTitle">
+    <section class="settings-sheet">
+      <div class="settings-head"><div><p class="eyebrow">分步建计划</p><h2 id="ftWizTitle">三步排出一周</h2></div><button class="sheet-close" data-act="ftWizClose" aria-label="关闭">×</button></div>
+      <div id="ftWizBody"></div>
+    </section>
+  </div>
   <div class="settings-backdrop" hidden id="ftSwapSheet" role="dialog" aria-modal="true" aria-labelledby="ftSwapTitle" data-page-node-id="gbzfCe0jqMsbealf89JbOQ">
     <section class="settings-sheet" data-page-node-id="ECVFwAaU0kjgwYyG4AwgLf">
       <div class="settings-head" data-page-node-id="zQl1SXm1NceexaakMRlLYF"><div data-page-node-id="es7RvZvDPw5a62zTgHkHdG"><p class="eyebrow" data-page-node-id="8yUwKxB31soINloUDngnOd">替换动作</p><h2 id="ftSwapTitle" data-page-node-id="DLLzw0dJmgSgsqOqaYNDj4">换一个同部位动作</h2></div><button class="sheet-close" data-act="ftSwapClose" aria-label="关闭" data-page-node-id="Gae1VbFbdatNROY1ElASPN">×</button></div>
@@ -4575,7 +4606,8 @@ html[data-skin="ink"] i{background:#eef0ee;background-image:radial-gradient(56px
   state.work.accList.forEach(a=>{if(!Array.isArray(state.work.tasks[a.id]))state.work.tasks[a.id]=[];});
   if(!state.work.accList.some(a=>a.id===state.work.account))state.work.account=state.work.accList[0].id;
   if(!Array.isArray(state.work.todos))state.work.todos=[];
-  ['projects','collab','caps','topics','copy','ideas'].forEach(k=>{if(!Array.isArray(state.work[k]))state.work[k]=[];});
+  ['projects','collab','caps','topics','copy','ideas','shoots'].forEach(k=>{if(!Array.isArray(state.work[k]))state.work[k]=[];});
+  if(!state.work.reportNote||typeof state.work.reportNote!=='object')state.work.reportNote={done:'',next:'',need:''};
   state.grow=state.grow||{};
   if(!Array.isArray(state.grow.reviews))state.grow.reviews=[];
   if(!state.grow.tree||typeof state.grow.tree!=='object')state.grow.tree=JSON.parse(JSON.stringify(DEFAULT_TREE));
@@ -9672,6 +9704,58 @@ html[data-skin="ink"] i{background:#eef0ee;background-image:radial-gradient(56px
     }).join('');
   }
 
+  /* ===== 拍剪备忘 + 汇报统计（2026-12-13 新增） ===== */
+  const SHOOT_STAGES=['待拍','已拍','粗剪','精剪','已发'];
+  let openShootId='';
+  function renderShoots(){
+    const box=document.getElementById('shootList');if(!box)return;
+    const all=state.work.shoots||[];
+    const cnt=document.getElementById('shootCount');if(cnt)cnt.textContent=all.length?all.length+' 条':'';
+    if(!all.length){box.innerHTML='<p class="wempty-task">还没有备忘，记一条正在拍的片子</p>';return;}
+    box.innerHTML=all.slice().sort((a,b)=>(SHOOT_STAGES.indexOf(b.status)-SHOOT_STAGES.indexOf(a.status))||(b.ts-a.ts)).map(s=>{
+      const open=s.id===openShootId;
+      return '<div class="witem" data-wact="openShoot" data-id="'+s.id+'">'
+        +'<span class="witem-main">'+escapeHtml(s.text)
+        +(open?'<input class="sh-note" data-shnote="'+s.id+'" placeholder="备注：素材位置 / 音乐 / 要点" value="'+escapeHtml(s.note||'')+'">':'')
+        +'</span>'
+        +'<button class="sh-status" data-wact="shootStage" data-id="'+s.id+'" data-s="'+escapeHtml(s.status||'待拍')+'">'+escapeHtml(s.status||'待拍')+'</button>'
+        +'<button class="wdel" data-wact="delShoot" data-id="'+s.id+'" aria-label="删除">'+icon('i-trash')+'</button>'
+        +'</div>';
+    }).join('');
+  }
+  function reportStats(){
+    const week=Date.now()-7*86400000,ws=(state.work.shoots||[]);
+    const inW=arr=>arr.filter(x=>Number(x.ts)>=week);
+    const todos=state.work.todos||[];
+    return {
+      todoNew:inW(todos).length,
+      todoDone:todos.filter(t=>t.done&&Number(t.ts)>=week).length,
+      topicNew:inW(state.work.topics||[]).length,
+      copyNew:inW(state.work.copy||[]).length,
+      collabDone:(state.work.collab||[]).filter(c=>c.done&&Number(c.ts)>=week).length,
+      shootDone:ws.filter(s=>s.status==='已发'&&Number(s.ts)>=week).length
+    };
+  }
+  function renderReport(){
+    const box=document.getElementById('rpStats');if(!box)return;
+    const s=reportStats(),rn=state.work.reportNote||{};
+    box.innerHTML=[['todoDone','本周完成待办'],['topicNew','新增选题'],['copyNew','写成文案'],['shootDone','成片发布']].map(p=>'<div class="rp-stat"><b>'+s[p[0]]+'</b><span>'+p[1]+'</span></div>').join('');
+    ['rpDone','rpNext','rpNeed'].forEach((id,i)=>{
+      const el=document.getElementById(id);if(el)el.value=rn[['done','next','need'][i]]||'';
+    });
+  }
+  function reportBuild(){
+    const rn=state.work.reportNote||{},s=reportStats();
+    const d=new Date();
+    const wk='第'+Math.ceil(((d-new Date(d.getFullYear(),0,1))/86400000+1)/7)+'周（'+(d.getMonth()+1)+'月'+d.getDate()+'日）';
+    const lines=[];const clean=t=>String(t||'').split('\n').map(x=>x.trim()).filter(Boolean);
+    lines.push('【本周动态】');
+    lines.push('完成待办 '+s.todoDone+' 条 · 新增选题 '+s.topicNew+' 条 · 产出文案 '+s.copyNew+' 篇 · 成片发布 '+s.shootDone+' 条');
+    const done=clean(rn.done);if(done.length){lines.push('');lines.push('【本周完成】');done.forEach(x=>lines.push('· '+x));}
+    const next=clean(rn.next);if(next.length){lines.push('');lines.push('【下周计划】');next.forEach(x=>lines.push('· '+x));}
+    const need=clean(rn.need);if(need.length){lines.push('');lines.push('【需要协调】');need.forEach(x=>lines.push('· '+x));}
+    return wk+'\n'+lines.join('\n');
+  }
   function copyTextOut(txt){
     const ta=document.createElement('textarea');ta.value=txt;document.body.appendChild(ta);ta.select();
     let ok=false;try{ok=document.execCommand('copy');}catch(e){ok=false;}
@@ -9852,6 +9936,8 @@ html[data-skin="ink"] i{background:#eef0ee;background-image:radial-gradient(56px
     if(activeWorkSec==='capture')renderCaps();
     if(activeWorkSec==='topic')renderTopicLib();
     if(activeWorkSec==='copy')renderCopys();
+    if(activeWorkSec==='shoot')renderShoots();
+    if(activeWorkSec==='report')renderReport();
   }
 
   function renderGrow(){
@@ -10259,6 +10345,14 @@ html[data-skin="ink"] i{background:#eef0ee;background-image:radial-gradient(56px
     if(type==='delCollab'){if(!confirm('确定删除这条协作吗？删除后无法撤回。'))return;state.work.collab=state.work.collab.filter(x=>x.id!==id);openCollabId='';saveState(true);renderCollabs();}
     if(type==='openCollab'){openCollabId=openCollabId===id?'':id;renderCollabs();}
     if(type==='delCap'){if(!confirm('确定删除这条灵感吗？删除后无法撤回。'))return;state.work.caps=state.work.caps.filter(x=>x.id!==id);saveState(true);renderCaps();}
+    if(type==='shootStage'){
+      const s=(state.work.shoots||[]).find(x=>x.id===id);if(!s)return;
+      s.status=SHOOT_STAGES[(SHOOT_STAGES.indexOf(s.status||'待拍')+1)%SHOOT_STAGES.length];
+      saveState(true);renderShoots();
+      if(s.status==='已发'){celebrate();toast('这条发出来了');}
+    }
+    if(type==='delShoot'){if(!confirm('确定删除这条拍剪备忘吗？删除后无法撤回。'))return;state.work.shoots=(state.work.shoots||[]).filter(x=>x.id!==id);saveState(true);renderShoots();}
+    if(type==='openShoot'){openShootId=openShootId===id?'':id;renderShoots();}
     if(type==='delTopic'){if(!confirm('确定删除这条选题吗？删除后无法撤回。'))return;state.work.topics=state.work.topics.filter(x=>x.id!==id);saveState(true);renderTopicLib();}
     if(type==='pickTopic'){
       const t=state.work.topics.find(x=>x.id===id);if(!t)return;
@@ -10788,9 +10882,27 @@ html[data-skin="ink"] i{background:#eef0ee;background-image:radial-gradient(56px
         let cat='工作';
         if(/健身|运动|记账|吃|生活/.test(v))cat='生活';
         else if(/学|skill|读书|复盘|课程/.test(v))cat='成长';
+        else if(/AI|模型|提示词|agent|Agent/.test(v))cat='AI';
+        else if(/拍|剪|视频|选题|文案|号|发布|素材/.test(v))cat='新媒体';
         else if(/通用/.test(v))cat='通用';
         state.work.caps.unshift({id:uid(),text:v,cat,time:nowStamp(),ts:Date.now(),viewed:false});
         i.value='';saveState(true);renderCaps();toast('灵感已捕获');
+      }
+      if(a==='addShoot'){
+        const i=document.getElementById('shootInput');const v=i.value.trim();if(!v){toast('先写个片名');return;}
+        state.work.shoots.unshift({id:uid(),text:v,status:'待拍',note:'',ts:Date.now()});
+        i.value='';saveState(true);renderShoots();toast('已记下，点状态章往后推');
+      }
+      if(a==='rpGen'){
+        const rn=state.work.reportNote||{};
+        ['rpDone','rpNext','rpNeed'].forEach((id,j)=>{const el=document.getElementById(id);if(el)rn[['done','next','need'][j]]=el.value.trim();});
+        state.work.reportNote=rn;saveState(true);
+        const out=document.getElementById('rpOut'),btn=document.getElementById('rpCopyBtn');
+        const txt=reportBuild();out.textContent=txt;out.hidden=false;btn.hidden=false;
+        out.dataset.txt=txt;toast('生成好了，检查一下再复制');
+      }
+      if(a==='rpCopy'){
+        const out=document.getElementById('rpOut');if(out&&!out.hidden)copyTextOut(out.dataset.txt||reportBuild());
       }
       if(a==='addTopic'){
         const i=document.getElementById('topicInput');const v=i.value.trim();if(!v){toast('先写选题标题');return;}
@@ -10852,7 +10964,7 @@ html[data-skin="ink"] i{background:#eef0ee;background-image:radial-gradient(56px
   if(cpT)cpT.addEventListener('input',()=>{const c=document.getElementById('copyWordCount');if(c)c.textContent=cpT.value.replace(/\s/g,'').length+' 字';});
   bindEnter('msCustomInput',()=>{const i=document.getElementById('msCustomInput');const v=(i.value||'').trim();if(!v)return;state.grow.msCustom=state.grow.msCustom||[];state.grow.msCustom.push({id:'m_x'+Date.now().toString(36),n:v.slice(0,30)});i.value='';saveState(true);renderTree();toast('已添加，做到了就点亮');});
   bindEnter('todoInput',v=>{state.work.todos.unshift({id:uid(),text:v,done:false,date:isoDate(),ts:Date.now()});saveState(true);renderTodos();});
-  ['projInput','collabInput','capInput','topicInput','skillInput','matInput','ideaInput'].forEach(id=>{
+  ['projInput','collabInput','capInput','topicInput','skillInput','matInput','ideaInput','shootInput'].forEach(id=>{
     const el=document.getElementById(id);if(!el)return;
     el.addEventListener('keydown',e=>{if(e.key!=='Enter')return;e.preventDefault();const btn=el.parentElement.querySelector('[data-act]');if(btn)btn.click();});
   });
@@ -10879,6 +10991,15 @@ html[data-skin="ink"] i{background:#eef0ee;background-image:radial-gradient(56px
     if(f){
       const c=state.work.collab.find(x=>x.id===f.dataset.fid);
       if(c){c.follow=f.value.trim();saveState(true);toast('跟进已保存');}
+      return;
+    }
+    const shn=event.target.dataset.shnote;
+    if(shn){const s=(state.work.shoots||[]).find(x=>x.id===shn);if(s){s.note=event.target.value.trim();saveState(true);}return;}
+    const rpF=event.target.closest('.rp-field textarea');
+    if(rpF){
+      if(!state.work.reportNote||typeof state.work.reportNote!=='object')state.work.reportNote={};
+      const map={rpDone:'done',rpNext:'next',rpNeed:'need'};
+      if(map[rpF.id]){state.work.reportNote[map[rpF.id]]=rpF.value;saveState(true);}
       return;
     }
     const sd=event.target.dataset.skDesc;
@@ -11184,6 +11305,15 @@ html[data-skin="ink"] i{background:#eef0ee;background-image:radial-gradient(56px
     }
     if(event.target.closest('[data-act="ftTpl"]')){openFtTpl();return;}
     if(event.target.closest('[data-act="ftTplClose"]')){document.getElementById('ftTplSheet').hidden=true;return;}
+    if(event.target.closest('[data-act="ftWiz"]')){ftWizOpen();return;}
+    if(event.target.closest('[data-act="ftWizClose"]')){document.getElementById('ftWizSheet').hidden=true;return;}
+    const fwDay=event.target.closest('[data-fwday]');
+    if(fwDay){ftWiz.days=Number(fwDay.dataset.fwday)||3;ftWizPaint();return;}
+    const fwMus=event.target.closest('[data-fwmus]');
+    if(fwMus){const m=fwMus.dataset.fwmus,i=ftWiz.mus.indexOf(m);if(i>-1)ftWiz.mus.splice(i,1);else ftWiz.mus.push(m);ftWizPaint();return;}
+    if(event.target.closest('[data-act="ftWizBack"]')){ftWiz.step=Math.max(1,ftWiz.step-1);ftWizPaint();return;}
+    if(event.target.closest('[data-act="ftWizNext"]')){ftWiz.step=Math.min(3,ftWiz.step+1);ftWizPaint();return;}
+    if(event.target.closest('[data-act="ftWizCreate"]')){ftWizCreate();return;}
     const tplBtn=event.target.closest('[data-tpl]');
     if(tplBtn){applyFtTpl(tplBtn.dataset.tpl);return;}
     const swapOpen=event.target.closest('[data-act="ftSwap"]');
@@ -11901,6 +12031,65 @@ html[data-skin="ink"] i{background:#eef0ee;background-image:radial-gradient(56px
     planEditDow=String(new Date().getDay());
     document.getElementById('planSheet').hidden=false;
     renderPlanBar();renderPlanDow();renderPlanDay();
+  }
+  /* ===== 分步建计划向导（2026-12-13）：选天数 → 选部位 → 预览确认 ===== */
+  const FT_WIZ_MUSCLES=['胸','背','肩','手臂','腿','小腿','核心'];
+  const FT_WIZ_DOW={2:[1,4],3:[1,3,5],4:[1,2,4,5],5:[1,2,3,4,5],6:[1,2,3,4,5,6]};
+  const FT_WIZ_DN=['日','一','二','三','四','五','六'];
+  let ftWiz={step:1,days:3,mus:[]};
+  function ftWizMusOk(m){return ftPickActs(m,1).length>0;}
+  function ftWizOpen(){
+    ftWiz={step:1,days:3,mus:[]};
+    ftWizPaint();
+    document.getElementById('ftWizSheet').hidden=false;
+  }
+  function ftWizPaint(){
+    const body=document.getElementById('ftWizBody');if(!body)return;
+    let h='<p class="fw-step">第 '+ftWiz.step+' 步，共 3 步</p>';
+    if(ftWiz.step===1){
+      h+='<div class="fw-days">'+[2,3,4,5,6].map(function(d){return '<button type="button" data-fwday="'+d+'"'+(d===ftWiz.days?' class="on"':'')+'>'+d+'</button>';}).join('')+'</div>';
+      h+='<p class="fw-hint">一周想练几天？后面随时还能改。</p>';
+      h+='<div class="fw-acts"><button type="button" class="fw-next" data-act="ftWizNext">选好了，下一步</button></div>';
+    }else if(ftWiz.step===2){
+      h+='<div class="fw-mus">'+FT_WIZ_MUSCLES.map(function(m){
+        const ok=ftWizMusOk(m),on=ftWiz.mus.indexOf(m)>-1;
+        return '<button type="button" data-fwmus="'+m+'"'+(on?' class="on"':'')+(ok?'':' disabled')+'>'+m+(ok?'':'（缺器械）')+'</button>';
+      }).join('')+'</div>';
+      h+='<p class="fw-hint">想练哪几个部位？'+(ftWiz.mus.length<ftWiz.days?'至少选 '+ftWiz.days+' 个（不够会自动轮着排）：':'选多了也没事，会均分到每一天。')+'</p>';
+      h+='<div class="fw-acts"><button type="button" class="fw-back" data-act="ftWizBack">上一步</button><button type="button" class="fw-next" data-act="ftWizNext"'+(ftWiz.mus.length?'':' disabled')+'>生成预览</button></div>';
+    }else{
+      const days=ftWizGenDays();
+      h+='<div class="fvw-prev">'+Object.keys(days).sort().map(function(d){
+        return '<div class="fvw-day"><span class="fvw-dn">周'+FT_WIZ_DN[Number(d)]+'</span><span class="fvw-da">'+days[d].parts.map(function(p){
+          return '<span class="fvw-chip">'+escapeHtml(p.muscle)+'<i>'+p.actions.length+' 动作</i></span>';
+        }).join('')+'</span></div>';
+      }).join('')+'</div>';
+      h+='<p class="fw-hint">每个部位先放 2 个动作、3 组 × 10 次，建完进「编辑」随便改。</p>';
+      h+='<div class="fw-acts"><button type="button" class="fw-back" data-act="ftWizBack">上一步</button><button type="button" class="fw-next" data-act="ftWizCreate">就按这个建</button></div>';
+    }
+    body.innerHTML=h;
+  }
+  function ftWizGenDays(){
+    const dows=FT_WIZ_DOW[ftWiz.days]||FT_WIZ_DOW[3],out={};
+    dows.forEach(function(d){out[d]={parts:[]};});
+    ftWiz.mus.forEach(function(m,i){out[dows[i%dows.length]].parts.push({muscle:m,actions:ftPickActs(m,2).map(function(aid){return {aid:aid,sets:3,reps:10,weight:0,rest:60};})});});
+    return out;
+  }
+  function ftWizCreate(){
+    const days=ftWizGenDays(),ps=ftPlansEnsure();
+    const d=new Date(),name='引导计划 '+(d.getMonth()+1)+'-'+String(d.getDate()).padStart(2,'0');
+    let nm=name,n=2;while(ps.some(function(p){return p.name===nm;})){nm=name+' '+n;n++;}
+    const id='pl'+Date.now().toString(36);
+    ftPlanSync();
+    ps.push({id:id,name:nm,days:days});
+    state.fitTrain.planId=id;
+    state.fitTrain.schedule=JSON.parse(JSON.stringify(days));
+    planDraft=JSON.parse(JSON.stringify(days));
+    saveState(true);
+    document.getElementById('ftWizSheet').hidden=true;
+    renderPlanBar();renderPlanDow();renderPlanDay();
+    if(typeof renderFitTrain==='function')renderFitTrain();
+    toast('已新建「'+nm+'」，进编辑可以逐个调');
   }
   function renderPlanDow(){
     const box=document.getElementById('planDow');if(!box)return;
@@ -13740,6 +13929,42 @@ html[data-skin="ink"] i{background:#eef0ee;background-image:radial-gradient(56px
 .fvw-ok{flex:2;min-height:38px;border:0;border-radius:11px;background:#0C6B45;color:#fff;font:inherit;font-size:13px;font-weight:800;cursor:pointer;-webkit-appearance:none;appearance:none}
 .fvw-no{flex:1;min-height:38px;border:1px solid #E3E9DF;border-radius:11px;background:#fff;color:#6D776D;font:inherit;font-size:13px;font-weight:700;cursor:pointer;-webkit-appearance:none;appearance:none}
 .fvw-ok:active,.fvw-no:active{transform:scale(.98)}
+/* ---- 分步建计划向导 ---- */
+#ftWizBody{display:flex;flex-direction:column;gap:12px;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:4px 2px}
+.fw-step{font-size:11px;font-weight:800;color:#a2988b;letter-spacing:.4px}
+.fw-days{display:flex;gap:6px}
+.fw-days button{flex:1;min-height:44px;border:1px solid #E3E9DF;border-radius:12px;background:#F7F9F5;color:#6D776D;font:inherit;font-size:15px;font-weight:800;cursor:pointer;-webkit-appearance:none;appearance:none}
+.fw-days button.on{background:#0C6B45;border-color:#0C6B45;color:#fff}
+.fw-mus{display:flex;flex-wrap:wrap;gap:7px}
+.fw-mus button{min-height:40px;padding:0 16px;border:1px solid #E3E9DF;border-radius:999px;background:#fff;color:#6d6255;font:inherit;font-size:13px;font-weight:700;cursor:pointer;-webkit-appearance:none;appearance:none}
+.fw-mus button.on{background:#0C6B45;border-color:#0C6B45;color:#fff;font-weight:800}
+.fw-mus button:disabled{opacity:.42;cursor:default}
+.fw-hint{font-size:11px;color:#a2988b;line-height:1.6}
+.fw-acts{display:flex;gap:8px;margin-top:4px}
+.fw-acts button{min-height:42px;border:0;border-radius:11px;font:inherit;font-size:13px;font-weight:800;cursor:pointer;-webkit-appearance:none;appearance:none}
+.fw-back{flex:1;background:#F1EDE6;color:#6d6255}
+.fw-next{flex:2;background:#0C6B45;color:#fff}
+.fw-next:disabled{opacity:.45}
+.fw-acts button:active{transform:scale(.98)}
+/* ---- 拍剪备忘 ---- */
+.sh-status{flex:none;padding:3px 9px;border-radius:999px;background:#F1EDE6;color:#6d6255;font-size:11px;font-weight:800;line-height:1.6;white-space:nowrap;border:0;font-family:inherit;cursor:pointer;-webkit-appearance:none;appearance:none}
+.sh-status[data-s="已拍"]{background:#EAF2EC;color:#0C6B45}
+.sh-status[data-s="粗剪"]{background:#FBF3EA;color:#A2543A}
+.sh-status[data-s="精剪"]{background:#EFF1F8;color:#4A5680}
+.sh-status[data-s="已发"]{background:#0C6B45;color:#fff}
+.witem .sh-note{display:block;width:100%;min-width:0;margin-top:6px;padding:8px 10px;border:1px solid #E3E9DF;border-radius:10px;background:#fff;color:#3B3B3B;font:inherit;font-size:12.5px;font-family:inherit;-webkit-appearance:none;appearance:none}
+/* ---- 汇报统计 ---- */
+.rp-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:12px}
+.rp-stat{padding:10px 12px;border-radius:12px;background:#F7F5F1;border:1px solid #EAE5DC}
+.rp-stat b{display:block;font-size:20px;font-weight:800;color:#161A16;line-height:1.3}
+.rp-stat span{font-size:11px;color:#8b8175}
+.rp-form{display:flex;flex-direction:column;gap:9px}
+.rp-field{display:flex;flex-direction:column;gap:5px}
+.rp-field span{font-size:12px;font-weight:800;color:#57503F}
+.rp-field textarea{width:100%;min-width:0;padding:10px 12px;border:1px solid #DDD3C4;border-radius:12px;background:#fff;color:#3B3B3B;font:inherit;font-size:13px;line-height:1.7;resize:vertical;-webkit-appearance:none;appearance:none}
+.rp-out{margin-top:12px;padding:12px 14px;border-radius:14px;background:#F7F5F1;border:1px solid #EAE5DC;white-space:pre-wrap;font-size:12.5px;line-height:1.9;color:#3B3B3B}
+.rp-bar{display:flex;gap:8px;margin-top:12px}
+.rp-bar .wbtn{flex:1;min-height:44px}
 .fttpl-gap{font-style:normal;color:#A2543A;font-weight:800}
 .ftswap.is-lack{opacity:.66}
 .trf-lack{display:inline-block;padding:1px 7px;border-radius:6px;background:#FBEEE2;color:#A2543A;font-style:normal;font-size:10.5px;font-weight:800;line-height:1.6;white-space:nowrap}
