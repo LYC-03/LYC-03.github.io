@@ -1068,7 +1068,7 @@ html.ios-standalone body{padding-top:max(env(safe-area-inset-top),44px)}
    部署脚本 _sync_deploy.js 会在发布时把 BUILD 改成时间戳并同步写 version.json，两边自动一致。
    注意：首次仍需手动刷新一次（旧页面里还没有这段代码），之后就能自己发现更新。 */
 (function(){
-  var BUILD='20261214_0026';
+  var BUILD='20261214_0039';
   window.__RJ_BUILD=BUILD;
   var bar=function(){return document.getElementById('verBar');};
   /* 版本号写进设置页（2026-11-06）：原来关于页写死「V1.3 2026-09-23 构建」，
@@ -3997,6 +3997,17 @@ html[data-skin="ink"] i{background:#eef0ee;background-image:radial-gradient(56px
       <p class="plan-budget-note" id="planBudgetNote"></p>
       <div class="plan-bar" id="planBar"></div>
       <div class="plan-dow" id="planDow" data-page-node-id="PBGiljlw6MOVvPS33782I5"></div>
+      <div class="pa-batch" id="paBatch" hidden>
+        <div class="pab-top"><b id="paBatchCount">已选 0 个动作</b><button type="button" data-paball="1">全选</button><button type="button" data-pabnone="1">取消选择</button></div>
+        <div class="pab-grid">
+          <label>组数<input type="number" inputmode="numeric" min="1" max="20" step="1" data-pab="sets" placeholder="不改"></label>
+          <label>次数<input type="number" inputmode="numeric" min="1" max="100" step="1" data-pab="reps" placeholder="不改"></label>
+          <label>重量<input type="number" inputmode="decimal" min="0" step="0.5" data-pab="weight" placeholder="不改"></label>
+          <label>休息<input type="number" inputmode="numeric" min="0" max="600" step="15" data-pab="rest" placeholder="不改"></label>
+          <label>时长秒<input type="number" inputmode="numeric" min="0" max="600" step="15" data-pab="durationSec" placeholder="不改"></label>
+        </div>
+        <button class="pab-apply" type="button" data-act="paBatchApply">应用到选中动作</button>
+      </div>
       <div id="planDayBody" data-page-node-id="wfGZIDmbIRftQ12VEeN7xd"></div>
       <div class="sheet-actions" data-page-node-id="xQyYfSmbml8Zc0vHZM69fB"><button class="btn ghost" data-action="close-plan-sheet" type="button" data-page-node-id="8DaQfoLbG2IoOSxrKdykmK">取消</button><button class="btn primary" data-act="planSave" type="button" data-page-node-id="xyBz1vtOxSL0GBRoExTYhl">保存计划</button></div>
     </section>
@@ -11062,6 +11073,13 @@ html[data-skin="ink"] i{background:#eef0ee;background-image:radial-gradient(56px
     if(e.target.hasAttribute&&e.target.hasAttribute('data-fwmin')){ftWiz.minutes=Number(e.target.value)||45;return;}
     if(e.target.hasAttribute&&e.target.hasAttribute('data-fwplace')){ftWiz.place=e.target.value||'home';return;}
     if(e.target.closest&&e.target.closest('#planBudget'))planBudgetNote();
+    const sel=e.target.closest&&e.target.closest('[data-pasel]');
+    if(sel){
+      const k=sel.dataset.pasel;
+      if(sel.checked)paSel.add(k);else paSel.delete(k);
+      const row=sel.closest('.plan-act');if(row)row.classList.toggle('pa-on',sel.checked);
+      paBatchCount();return;
+    }
   });
   document.getElementById('ftLibFile').addEventListener('change',e=>{
     const f=e.target.files&&e.target.files[0];if(!f)return;
@@ -11381,9 +11399,16 @@ html[data-skin="ink"] i{background:#eef0ee;background-image:radial-gradient(56px
     const heroAct=event.target.closest('#fitHeroAct');
     if(heroAct){ftApplySuggest(heroAct.getAttribute('data-muscle')||'',!!heroAct.getAttribute('data-light'));return;}
     if(event.target.closest('[data-action="close-plan-sheet"]')){document.getElementById('planSheet').hidden=true;return;}
+    if(event.target.closest('[data-act="paBatchApply"]')){paBatchApply();return;}
+    if(event.target.closest('[data-act="paCopyLast"]')){paCopyLast();return;}
+    if(event.target.closest('[data-paball]')){
+      (planDay()||[]).forEach((p,pi)=>{(p.actions||[]).forEach((a,ai)=>paSel.add(pi+','+ai));});
+      renderPlanDay();return;
+    }
+    if(event.target.closest('[data-pabnone]')){paSel.clear();renderPlanDay();return;}
     if(event.target.closest('[data-act="planSave"]')){savePlanDraft();return;}
     const pdowBtn=event.target.closest('[data-pdow]');
-    if(pdowBtn){syncPlanDraft();planEditDow=pdowBtn.dataset.pdow;renderPlanDow();renderPlanDay();return;}
+    if(pdowBtn){syncPlanDraft();paSel.clear();planEditDow=pdowBtn.dataset.pdow;renderPlanDow();renderPlanDay();return;}
     const paddBtn=event.target.closest('[data-padd]');
     if(paddBtn){
       syncPlanDraft();
@@ -11542,7 +11567,7 @@ html[data-skin="ink"] i{background:#eef0ee;background-image:radial-gradient(56px
     document.body.appendChild(mask);
   }
 
-  let trSecTimer=null,planEditDow=null,planDraft=null;
+  let trSecTimer=null,planEditDow=null,planDraft=null,paSel=new Set();
   const PDOW=['日','一','二','三','四','五','六'];
   function trCurTarget(){
     const st=ftTodayState(),sched=st.sched;if(!sched)return null;
@@ -12131,6 +12156,7 @@ html[data-skin="ink"] i{background:#eef0ee;background-image:radial-gradient(56px
     if(!state.fitTrain.schedule||typeof state.fitTrain.schedule!=='object')state.fitTrain.schedule={};
     planDraft=JSON.parse(JSON.stringify(state.fitTrain.schedule));
     planEditDow=String(new Date().getDay());
+    paSel.clear();
     const p=ftActivePlan(),b=ftPlanBudget(p);
     const bd=document.getElementById('pbDays'),bm=document.getElementById('pbMin'),bp=document.getElementById('pbPlace'),bn=document.getElementById('pbName');
     if(bd)bd.value=b.days;if(bm)bm.value=String(b.minutes);if(bp)bp.value=b.place;if(bn)bn.value=p.name||'';
@@ -12217,8 +12243,9 @@ html[data-skin="ink"] i{background:#eef0ee;background-image:radial-gradient(56px
     const lack=(meta&&!ftCanDo(meta))?('缺 '+ftLackName(meta)):'';
     const fav=ftFavs().indexOf(a.aid)>-1;
     const gif=meta&&meta.gif?('<span class="pa-thumb">'+ftImgHTML(meta.gif,'',' loading="lazy"')+'</span>'):'';
-    return '<div class="plan-act" data-part="'+pi+'" data-ai="'+ai+'">'+
-      '<div class="pa-top">'+gif+'<button type="button" class="pa-name" data-pfaid="'+escapeHtml(a.aid)+'" data-planact="'+pi+','+ai+'">'+
+    const selKey=pi+','+ai,sel=paSel.has(selKey);
+    return '<div class="plan-act'+(sel?' pa-on':'')+'" data-part="'+pi+'" data-ai="'+ai+'">'+
+      '<div class="pa-top"><label class="pa-sel" title="选中批量编辑"><input type="checkbox" data-pasel="'+selKey+'"'+(sel?' checked':'')+' aria-label="选中这个动作"></label>'+gif+'<button type="button" class="pa-name" data-pfaid="'+escapeHtml(a.aid)+'" data-planact="'+pi+','+ai+'">'+
         '<span>'+escapeHtml(nm)+'</span>'+(fav?'<em>★</em>':'')+(lack?'<i>'+escapeHtml(lack)+'</i>':'')+'<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>'+
       '</button>'+
       '<button type="button" class="pa-x" data-pdel="action" data-part="'+pi+'" data-ai="'+ai+'" aria-label="移除这个动作"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>'+
@@ -12241,16 +12268,26 @@ html[data-skin="ink"] i{background:#eef0ee;background-image:radial-gradient(56px
     else el.textContent=tips.join(' · ');
     el.classList.toggle('is-warn',tips.length>0);
   }
+  function paBatchCount(){
+    const n=paSel.size,bar=document.getElementById('paBatch'),cnt=document.getElementById('paBatchCount');
+    if(cnt)cnt.textContent=n?('已选 '+n+' 个动作'):'勾选动作批量改 · 或一键全选';
+    if(bar)bar.hidden=!(planDay()&&planDay().some(p=>(p.actions||[]).length));
+  }
   function renderPlanDay(){
     const box=document.getElementById('planDayBody');if(!box)return;
     planBudgetNote();
     const day=planDay()||[],lib=ftLib(),dowName=FT_DAYS[Number(planEditDow)];
+    /* 选择只对当前这天的有效索引负责，切天/重绘后剔除失效 key */
+    const valid=new Set();day.forEach((p,pi)=>{(p.actions||[]).forEach((a,ai)=>valid.add(pi+','+ai));});
+    Array.from(paSel).forEach(k=>{if(!valid.has(k))paSel.delete(k);});
+    const copyBtn='<button class="pl-copylast" type="button" data-act="paCopyLast">从训练日志复制上次'+escapeHtml(dowName)+'的训练</button>';
     if(!day.length){
       box.innerHTML='<div class="pl-empty"><b>'+escapeHtml(dowName)+' · 空计划</b><p>这天还没安排。点下面加部位，再从动作库挑动作；不想练就留空。</p></div>'+
-        '<button class="pl-addpart" type="button" data-padd="part">＋ 添加部位</button>';
+        copyBtn+'<button class="pl-addpart" type="button" data-padd="part">＋ 添加部位</button>';
+      paBatchCount();
       return;
     }
-    box.innerHTML=day.map((p,pi)=>'<section class="plan-part pl-part" data-part="'+pi+'">'+
+    box.innerHTML=copyBtn+day.map((p,pi)=>'<section class="plan-part pl-part" data-part="'+pi+'">'+
         '<div class="pl-phead"><input class="pl-muscle" data-pf="muscle" data-part="'+pi+'" placeholder="部位名，如 胸" value="'+escapeHtml(p.muscle||'')+'"><button type="button" class="pl-pdel" data-pdel="part" data-part="'+pi+'">删除</button></div>'+
         '<div class="pl-acts">'+(p.actions||[]).map((a,ai)=>planActRow(a,pi,ai,lib)).join('')+'</div>'+
         '<button class="pl-addbtn" type="button" data-act="actPick" data-part="'+pi+'">＋ 添加动作</button>'+
@@ -12258,6 +12295,54 @@ html[data-skin="ink"] i{background:#eef0ee;background-image:radial-gradient(56px
       '<button class="pl-addpart" type="button" data-padd="part">＋ 添加部位</button>'+
       '<button class="pl-clearday" type="button" data-padd="clearday">清空'+escapeHtml(dowName)+'的全部安排</button>'+
       (ftPlansEnsure().length>1?('<button class="pl-delplan" type="button" data-plandel="1">删除「'+escapeHtml(ftActivePlan().name)+'」这套计划</button>'):'');
+    paBatchCount();
+  }
+  function paBatchApply(){
+    if(!paSel.size){toast('先勾选要改的动作');return;}
+    syncPlanDraft();
+    const fields={};document.querySelectorAll('#paBatch [data-pab]').forEach(el=>{const v=el.value.trim();if(v!=='')fields[el.dataset.pab]=v;});
+    if(!Object.keys(fields).length){toast('填一个要统一改的值，没填的保持不变');return;}
+    let n=0;
+    paSel.forEach(k=>{
+      const v=k.split(','),p=(planDay()||[])[Number(v[0])],a=p&&(p.actions||[])[Number(v[1])];if(!a)return;
+      Object.keys(fields).forEach(f=>{
+        const num=Number(fields[f]);
+        if(f==='weight')a.weight=Math.max(0,Math.round(num*100)/100);
+        else if(f==='sets')a.sets=Math.min(20,Math.max(1,Math.round(num)));
+        else if(f==='reps')a.reps=Math.min(100,Math.max(1,Math.round(num)));
+        else a[f]=Math.min(600,Math.max(0,Math.round(num)));
+      });
+      n++;
+    });
+    renderPlanDay();
+    toast('已统一修改 '+n+' 个动作，记得点保存');
+  }
+  function paCopyLast(){
+    syncPlanDraft();
+    const dow=Number(planEditDow),today=new Date();today.setHours(0,0,0,0);
+    /* 找最近一次同一星期几的训练记录，优先上周（7-13 天内），再放宽到 60 天 */
+    const cands=ftLogAll().filter(r=>{
+      if(!r.date)return false;
+      const d=new Date(r.date+'T00:00:00');if(isNaN(d.getTime())||d.getDay()!==dow||d>=today)return false;
+      return (today-d)/86400000<=60;
+    }).sort((a,b)=>(b.startedAt||0)-(a.startedAt||0));
+    if(!cands.length){toast('最近没找到周'+dow+'的训练记录，先去训练或手动加动作');return;}
+    const r=cands[0],parts=[];
+    (r.parts||[]).forEach(p=>{
+      const acts=[];
+      (p.actions||[]).forEach(a=>{
+        const ds=a.doneSets||[],lastSet=ds.length?ds[ds.length-1]:null;
+        acts.push({aid:a.aid||'',sets:Math.max(1,ds.length||Number(a.sets)||3),reps:Math.max(1,Number(lastSet&&lastSet.reps)||Number(a.reps)||10),weight:Math.max(0,Number(lastSet&&lastSet.weight)||Number(a.weight)||0),rest:Math.max(0,Number(a.rest)||60),durationSec:Number(a.durationSec)||0,note:String(a.note||'').slice(0,40)});
+      });
+      if(acts.length)parts.push({muscle:p.muscle||'',actions:acts});
+    });
+    if(!parts.length){toast('那天的记录没有可用动作');return;}
+    if(!planDraft)planDraft={};
+    const old=(planDraft[planEditDow]||{}).parts||[];
+    if(old.length&&!confirm('这天已有安排，复制会替换掉当前内容。继续？'))return;
+    planDraft[planEditDow]={parts:parts};
+    paSel.clear();renderPlanDay();
+    toast('已复制 '+r.date+' 的训练到'+FT_DAYS[dow]+'，记得点保存');
   }
   function syncPlanDraft(){
     const parts=planDay();if(!parts)return;
@@ -13918,6 +14003,21 @@ html[data-skin="ink"] i{background:#eef0ee;background-image:radial-gradient(56px
 #planSheet .plan-tpl.on{display:flex}
 #planSheet .plan-tpl button{flex:none;min-height:34px;padding:0 12px;border-radius:10px;border:1px solid #e2d7c7;background:#fff;font:inherit;font-size:12.5px;color:#5c5145;cursor:pointer;white-space:nowrap}
 #planSheet .pl-delplan{margin:16px auto 2px;display:block;background:none;border:0;color:#b0453a;font:inherit;font-size:12.5px;text-decoration:underline;cursor:pointer}
+#planSheet .pa-batch{padding:10px 14px 12px;background:#f2ede4;border-bottom:1px solid rgba(31,26,22,.07);flex:0 0 auto}
+#planSheet .pab-top{display:flex;align-items:center;gap:12px;margin-bottom:9px}
+#planSheet .pab-top b{font-size:12.5px;color:var(--plum);font-weight:700;flex:1}
+#planSheet .pab-top button{min-height:32px;padding:0 10px;border:0;border-radius:8px;background:#fff;color:#7d7164;font:inherit;font-size:11.5px;cursor:pointer}
+#planSheet .pab-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+#planSheet .pab-grid label{display:flex;flex-direction:column;gap:4px;font-size:10.5px;color:#9a8d7c;text-align:center}
+#planSheet .pab-grid input{width:100%;min-width:0;min-height:38px;border:1px solid var(--line);border-radius:9px;background:#fff;color:var(--ink);font:inherit;font-size:13px;text-align:center;padding:0 2px}
+#planSheet .pab-grid input::placeholder{color:#b9ad9e}
+#planSheet .pab-apply{display:block;width:100%;min-height:40px;margin-top:9px;border:0;border-radius:10px;background:var(--plum);color:#fff;font:inherit;font-size:13px;font-weight:700;cursor:pointer}
+#planSheet .pab-apply:active{transform:scale(.98)}
+#planDayBody .pa-sel{flex:none;display:flex;align-items:center;justify-content:center;width:22px;height:36px;cursor:pointer}
+#planDayBody .pa-sel input{width:18px;height:18px;accent-color:var(--plum);cursor:pointer;margin:0}
+#planDayBody .pa-top{padding-left:4px}
+#planDayBody .plan-act.pa-on{box-shadow:inset 3px 0 0 var(--plum)}
+#planDayBody .pl-copylast{display:block;width:100%;min-height:40px;margin:6px 0 12px;border:1px dashed #c7b6a3;border-radius:10px;background:transparent;color:#7d6f60;font:inherit;font-size:12.5px;cursor:pointer}
 #planSheet .plan-dow{margin:0;padding:13px 14px 12px;flex:0 0 auto;display:grid;grid-template-columns:repeat(7,1fr);gap:4px;background:#fbf7f0;border-bottom:1px solid rgba(31,26,22,.06)}
 #planSheet .plan-dow button{min-height:38px;border:0;border-radius:10px;background:transparent;color:#9a8d7c;font:inherit;font-size:12.5px;font-weight:700;cursor:pointer;transition:background .14s,color .14s,transform .14s}
 #planSheet .plan-dow button:active{transform:scale(.94)}
