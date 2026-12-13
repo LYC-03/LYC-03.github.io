@@ -1068,7 +1068,7 @@ html.ios-standalone body{padding-top:max(env(safe-area-inset-top),44px)}
    部署脚本 _sync_deploy.js 会在发布时把 BUILD 改成时间戳并同步写 version.json，两边自动一致。
    注意：首次仍需手动刷新一次（旧页面里还没有这段代码），之后就能自己发现更新。 */
 (function(){
-  var BUILD='20261213_2012';
+  var BUILD='20261213_2120';
   window.__RJ_BUILD=BUILD;
   var bar=function(){return document.getElementById('verBar');};
   /* 版本号写进设置页（2026-11-06）：原来关于页写死「V1.3 2026-09-23 构建」，
@@ -1698,6 +1698,11 @@ html.ios-standalone body{padding-top:max(env(safe-area-inset-top),44px)}
             #view-fitness .fc-rec-row i.mid{background:#C9A227}
             #view-fitness .fc-rec-row i.low{background:#C05A45}
             #view-fitness .fc-rec-row b{margin-left:auto;color:var(--fc-ink);font-size:14px;font-variant-numeric:tabular-nums}
+            /* 有力植入：逐肌群恢复列表（可点跳动作库） */
+            #view-fitness .fc-rec-mus-list{margin-top:8px;padding-top:6px;border-top:1px dashed var(--fc-line)}
+            #view-fitness .fc-rec-row.fc-mus{width:100%;border:0;background:none;font-family:inherit;text-align:left;padding:0;-webkit-appearance:none;appearance:none;cursor:pointer;min-height:34px}
+            #view-fitness .fc-rec-row.fc-mus:active{opacity:.6}
+            #view-fitness .fc-rec-row.fc-mus b{font-size:12.5px;font-weight:600;color:var(--fc-sub)}
             /* 周条 */
             #view-fitness .ft-weekrow{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;margin:0}
             #view-fitness .ft-weekrow>*{border-radius:11px}
@@ -7111,7 +7116,14 @@ html[data-skin="ink"] i{background:#eef0ee;background-image:radial-gradient(56px
     if(!keys.length){box.innerHTML='<div class="fc-rec-row"><i></i><span>还没有训练记录</span><b>0</b></div>';return;}
     let ok=0,mid=0,low=0;
     keys.forEach(k=>{const days=Math.floor((today-lastM[k])/86400000);if(days<3)ok++;else if(days<7)mid++;else low++;});
-    box.innerHTML='<div class="fc-rec-row"><i class="ok"></i><span>较充分</span><b>'+ok+'</b></div><div class="fc-rec-row"><i class="mid"></i><span>恢复中</span><b>'+mid+'</b></div><div class="fc-rec-row"><i class="low"></i><span>需恢复</span><b>'+low+'</b></div>';
+    /* 有力版恢复列表植入：逐肌群一行，点一下去动作库筛这个部位 */
+    const musRows=keys.map(function(k){
+      const days=Math.floor((today-lastM[k])/86400000);
+      const cls=days<3?'ok':(days<7?'mid':'low');
+      const tx=days===0?'今天练过':(days+' 天前练过'+(days<3?' · 已恢复':(days<7?' · 恢复中':' · 该练了')));
+      return '<button type="button" class="fc-rec-row fc-mus" data-fmmus="'+escapeHtml(k)+'"><i class="'+cls+'"></i><span>'+escapeHtml(k)+'</span><b>'+escapeHtml(tx)+'</b></button>';
+    }).join('');
+    box.innerHTML='<div class="fc-rec-row"><i class="ok"></i><span>较充分</span><b>'+ok+'</b></div><div class="fc-rec-row"><i class="mid"></i><span>恢复中</span><b>'+mid+'</b></div><div class="fc-rec-row"><i class="low"></i><span>需恢复</span><b>'+low+'</b></div>'+(musRows?'<div class="fc-rec-mus-list">'+musRows+'</div>':'');
     const nt=document.getElementById('fcRecNote');if(nt)nt.textContent=keys.length+' 处肌群有估算'+sleepTx;
   }
   function ftQuickLib(){let lib=null;try{const raw=localStorage.getItem('wb_workoutLib');if(raw)lib=JSON.parse(raw);}catch(e){}if(Array.isArray(lib)&&lib.length)return lib;const f=state.fitTrain;if(f&&Array.isArray(f.lib)&&f.lib.length)return f.lib;return FT_LIB_DEFAULT;}
