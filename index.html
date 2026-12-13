@@ -1068,7 +1068,7 @@ html.ios-standalone body{padding-top:max(env(safe-area-inset-top),44px)}
    部署脚本 _sync_deploy.js 会在发布时把 BUILD 改成时间戳并同步写 version.json，两边自动一致。
    注意：首次仍需手动刷新一次（旧页面里还没有这段代码），之后就能自己发现更新。 */
 (function(){
-  var BUILD='20261213_2120';
+  var BUILD='20261213_2141';
   window.__RJ_BUILD=BUILD;
   var bar=function(){return document.getElementById('verBar');};
   /* 版本号写进设置页（2026-11-06）：原来关于页写死「V1.3 2026-09-23 构建」，
@@ -1703,6 +1703,12 @@ html.ios-standalone body{padding-top:max(env(safe-area-inset-top),44px)}
             #view-fitness .fc-rec-row.fc-mus{width:100%;border:0;background:none;font-family:inherit;text-align:left;padding:0;-webkit-appearance:none;appearance:none;cursor:pointer;min-height:34px}
             #view-fitness .fc-rec-row.fc-mus:active{opacity:.6}
             #view-fitness .fc-rec-row.fc-mus b{font-size:12.5px;font-weight:600;color:var(--fc-sub)}
+            /* 有力版式：今日安排部位明细行 */
+            #view-fitness .fct-lines{margin:2px 0 14px}
+            #view-fitness .fct-line{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid var(--fc-line);font-size:13.5px}
+            #view-fitness .fct-line:last-child{border-bottom:0}
+            #view-fitness .fct-line b{flex:none;color:var(--fc-ink);font-weight:700}
+            #view-fitness .fct-line span{min-width:0;text-align:right;color:var(--fc-sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
             /* 周条 */
             #view-fitness .ft-weekrow{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;margin:0}
             #view-fitness .ft-weekrow>*{border-radius:11px}
@@ -1814,12 +1820,13 @@ html.ios-standalone body{padding-top:max(env(safe-area-inset-top),44px)}
                 <span class="fc-plan-tx" data-page-node-id="uEXoz4J1lfGL3Oy1E0BAZi"><b id="fcPlanTitle" data-page-node-id="IT83oAxGOA8GBECepBQjLx">今日训练计划</b><small data-page-node-id="TlP2lWikUWbTRdGb3W2aM5">按计划练，练完打勾</small></span>
                 <span class="fc-plan-tag" data-page-node-id="0VuK5zBFqP4Ozx47KsojhX">计划</span>
               </div>
-              <div class="fc-meta" data-page-node-id="JwdHviWbHcaeHRTVLuyP0H"><span data-page-node-id="JbXcNQ3OuvFCbpR4yAJTbH">预估消耗 <b id="fcKcal" data-page-node-id="8neCXGtdupC6TIIt8g0Kd6">—</b> kcal</span><span data-page-node-id="fszW30n0WP95CLxtUiSoQ6">按今天的计划估算</span></div>
               <div class="fc-sec-h" data-page-node-id="KRrJubGNdK4IH7KH86RmNp"><b data-page-node-id="os61QsARrXie8HP3gXtLwu">今天练什么</b><span id="ftTodayNote" data-page-node-id="BKsRuLjfkfLsFovij9NePl">休息日</span></div>
               <div id="ftTodayCtrl" data-page-node-id="kY4aMi3IDdfkwszV15hTF5"></div>
               <div id="ftRestBar" hidden data-page-node-id="by0Rfgp88Y65KynYfsqrkG"></div>
               <div class="wbranch" id="ftTodayList" data-page-node-id="jpMHMCZR9BAgtrEGi58ZFT"></div>
-              <div class="fc-sec-h" data-page-node-id="E3czU4M8PvVAdbOyvmNXv6"><b data-page-node-id="5TFlbnvESixiW87S6qqYg3">今天练了</b><span id="ftQCount" data-page-node-id="hQufwvfqm5o3vtBZXJKYQ3">0 条</span></div>
+            </article>
+            <article class="fit-card">
+              <div class="fc-sec-h"><b>今天练了</b><span id="ftQCount" data-page-node-id="hQufwvfqm5o3vtBZXJKYQ3">0 条</span></div>
               <div class="fc-form" data-page-node-id="Gt7okdXXdLpvqgLrOW0teU">
                 <select id="ftQName" aria-label="选动作" data-page-node-id="xAkrHMc4yKBi3ZeY2ppfiT"><option value="" data-page-node-id="F3FwWcjTTpujkE8jb95PD7">请选择动作</option></select>
                 <div class="fc-form-r" data-page-node-id="jwH7JhwgpCtvZvUMQWJX3C">
@@ -7020,8 +7027,13 @@ html[data-skin="ink"] i{background:#eef0ee;background-image:radial-gradient(56px
     const muscles=sched.parts.map(p=>p.muscle).filter(Boolean).join(' · ')||'未分组';
     const estMin=Math.max(15,Math.round(totalSets*2.2));
     if(!today.startedAt){
-      ctrl.innerHTML='<div class="fct-ov"><div class="fct-ov-hd"><b>'+escapeHtml(muscles)+'</b><span>'+actCnt+' 个动作</span></div>'+
-        '<div class="fct-ov-nums"><div><b>'+totalSets+'</b><span>总组数</span></div><div><b>'+actCnt+'</b><span>动作</span></div><div><b>~'+estMin+'</b><span>分钟</span></div></div>'+
+      /* 有力版式：部位明细行（部位 → 动作名列表），比纯数字概览直观 */
+      const exLines=sched.parts.map(p=>{
+        const names=(p.actions||[]).map(a=>{const m2=ftActById(a.aid);return (m2&&m2.name)||a.aid;});
+        return '<div class="fct-line"><b>'+escapeHtml(p.muscle||'训练')+'</b><span>'+escapeHtml(names.join(' · ')||'还没选动作')+'</span></div>';
+      }).join('');
+      ctrl.innerHTML='<div class="fct-ov"><div class="fct-ov-hd"><b>'+escapeHtml(muscles)+'</b><span>'+actCnt+' 个动作 · '+totalSets+' 组 · ~'+estMin+' 分钟</span></div>'+
+        '<div class="fct-lines">'+exLines+'</div>'+
         '<button class="fct-start" data-act="ftStart" type="button">开始训练</button>'+
         '<button class="fct-edit" data-act="ftPlanEdit" type="button">调整今天的计划</button></div>';
       list.innerHTML='';list.hidden=true;
