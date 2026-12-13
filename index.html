@@ -1068,7 +1068,7 @@ html.ios-standalone body{padding-top:max(env(safe-area-inset-top),44px)}
    部署脚本 _sync_deploy.js 会在发布时把 BUILD 改成时间戳并同步写 version.json，两边自动一致。
    注意：首次仍需手动刷新一次（旧页面里还没有这段代码），之后就能自己发现更新。 */
 (function(){
-  var BUILD='20261214_0053';
+  var BUILD='20261214_0157';
   window.__RJ_BUILD=BUILD;
   var bar=function(){return document.getElementById('verBar');};
   /* 版本号写进设置页（2026-11-06）：原来关于页写死「V1.3 2026-09-23 构建」，
@@ -7741,6 +7741,35 @@ html[data-skin="ink"] i{background:#eef0ee;background-image:radial-gradient(56px
       case 'debt_exclude':{const hits=state.records.filter(r=>r.type==='money'&&r.data.flow==='expense'&&/欠款$/.test(String(r.data.note||'')));return {label:'把欠款移出支出',detail:hits.length?('把 '+hits.length+' 笔「欠款」改为负债，不计入本月支出，总欠款不变'):'当前没有记为支出的欠款，无需调整',view:'money',exec:()=>{if(!hits.length){toast('没有需要调整的记录');return false;}hits.forEach(r=>{r.data.flow='debt';});saveState(true);renderAll();return true;}};}
       case 'money_fix':{const last=state.records.filter(r=>r.type==='money').sort((a,b)=>(Number(b.createdAt)||0)-(Number(a.createdAt)||0))[0];if(!last)return null;const amtN=Number(d.amount)||0;const catHit=String(d.text||'').match(/吃饭|交通|购物|娱乐|房租|看病|学习|其他|工资|奖金|兼职|理财/);const parts=[];if(amtN)parts.push('金额 '+money(last.data.amount)+' 改为 '+money(amtN));if(catHit)parts.push('分类 '+(last.data.category||'其他')+' 改为 '+catHit[0]);if(!parts.length)return null;return {label:'修改最近一笔记账',detail:parts.join('，')+' · 记录日期 '+last.date,view:'money',exec:()=>{if(amtN)last.data.amount=amtN;if(catHit)last.data.category=catHit[0];saveState(true);renderAll();return true;}};}
       case 'money_remove':{const last=state.records.filter(r=>r.type==='money').sort((a,b)=>(Number(b.createdAt)||0)-(Number(a.createdAt)||0))[0];if(!last)return null;return {label:'删除最近一笔记账',detail:money(Number(last.data.amount)||0)+' · '+(last.data.category||'其他')+(last.data.note?' · '+last.data.note:'')+' · '+last.date,view:'money',exec:()=>{state.records=state.records.filter(r=>r.id!==last.id);saveState(true);renderAll();return true;}};}
+      case 'debt_bulk':{
+        const raw=Array.isArray(d.items)?d.items:[];
+        const list=raw.map(function(x){return {name:String(x.name||'').slice(0,20),amount:Math.max(0,Math.round((Number(x.amount)||0)*100)/100)};}).filter(function(x){return x.name;});
+        if(!list.length)return null;
+        const fin0=loadFin();
+        const rows=list.map(function(x){
+          const hit=fin0.debts.find(function(y){return y.name===x.name||y.name.indexOf(x.name)>-1||x.name.indexOf(y.name)>-1;});
+          return {name:hit?hit.name:x.name,amount:x.amount,old:hit?(Number(hit.amount)||0):null};
+        });
+        const total=rows.reduce(function(a,x){return a+x.amount;},0);
+        const tx=rows.map(function(x){return x.name+' '+(x.amount?money(x.amount):'清零')+(x.old!=null&&Math.abs(x.old-x.amount)>0.005?('（原 '+money(x.old)+'）'):'');});
+        let tip='';
+        if(d.total!=null&&Math.abs(Number(d.total)-total)>0.5)tip='你报的合计 '+money(Number(d.total))+'，按明细算 '+money(total)+'，差 '+money(Math.abs(Number(d.total)-total))+'。';
+        return {label:'负债台账重设 · '+rows.length+' 个平台',detail:tx.join(' · ')+' · 合计 '+money(total)+(tip?(' · '+tip):''),view:'money',exec:function(){
+          const f=loadFin();
+          rows.forEach(function(x){
+            const hit=f.debts.find(function(y){return y.name===x.name||y.name.indexOf(x.name)>-1||x.name.indexOf(y.name)>-1;});
+            if(x.amount>0){
+              if(hit){hit.amount=x.amount;hit.updatedAt=Date.now();}
+              else f.debts.push({id:uid(),name:x.name,amount:x.amount,createdAt:Date.now()});
+            }else if(hit){f.debts=f.debts.filter(function(y){return y!==hit;});}
+            const rec=state.records.filter(function(r){return r.type==='money'&&/欠款$/.test(String(r.data.note||''))&&String(r.data.note||'').indexOf(x.name)>-1;}).sort(function(a,b){return (Number(b.createdAt)||0)-(Number(a.createdAt)||0);})[0];
+            if(rec){if(x.amount>0)rec.data.amount=x.amount;else rec.data.flow='debt';}
+          });
+          saveFin(f);saveState(true);renderAll();renderFinanceCard();
+          if(tip)toast(tip);
+          return true;
+        }};
+      }
       case 'debt_set':{const amt=Number(d.amount)||0;if(!amt)return null;const nm=String(d.name||'').slice(0,20);const fin=loadFin();const hit=fin.debts.find(x=>!nm||x.name===nm||x.name.indexOf(nm)>-1||nm.indexOf(x.name)>-1);if(!hit)return {label:'负债金额校准',detail:'负债清单里没有「'+(nm||'该平台')+'」，先在设置页或对 AI 说欠款登记',view:'money',exec:()=>{toast('负债清单里没有「'+(nm||'该平台')+'」');return false;}};const old=Number(hit.amount)||0;return {label:'负债金额校准',detail:hit.name+' '+money(old)+' 改为 '+money(amt)+'，不计入本月支出',view:'money',exec:()=>{hit.amount=amt;hit.updatedAt=Date.now();saveFin(fin);const rec=state.records.filter(r=>r.type==='money'&&/欠款$/.test(String(r.data.note||''))&&String(r.data.note||'').indexOf(hit.name)>-1).sort((a,b)=>(Number(b.createdAt)||0)-(Number(a.createdAt)||0))[0];if(rec)rec.data.amount=amt;saveState(true);renderAll();return true;}};}
       case 'text_extract':{const txt=String(d.text||'').trim();if(!txt)return null;return {label:'图片文字提取',detail:txt.slice(0,300),copy:txt,view:'archive',exec:()=>addRecord('vision',today,{kind:'text',text:txt.slice(0,600)})};}
       case 'describe':{const txt=String(d.text||'').trim();if(!txt)return null;return {label:'图片识别',detail:txt.slice(0,300),copy:txt,view:'archive',exec:()=>addRecord('vision',today,{kind:'desc',text:txt.slice(0,600)})};}
@@ -7814,9 +7843,70 @@ html[data-skin="ink"] i{background:#eef0ee;background-image:radial-gradient(56px
     }
     return out;
   }
+  /* 多平台负债整段解析（2026-12-14）
+     用户会一口气报「花呗总待还506.83，网商贷已还清，美团月付已还清，美团借钱总待还902.64…」
+     原来的解析器只认「XX 改成 N」的单平台句式，所以一直回「平台和新金额没给全」。
+     这里改成：按逗号/顿号/换行切段，每段抓平台名 + 金额或「已还清」，一次把所有平台对齐。 */
+  const DEBT_ALIAS=[
+    ['美团月付',/美团\s*月付/],
+    ['美团借钱',/美团\s*(?:借钱|借款|借呗)/],
+    ['抖音月付',/抖音\s*月付|放心借/],
+    ['网商贷',/网商贷|网商银行/],
+    ['花呗',/花呗/],
+    ['借呗',/借呗/],
+    ['信用卡',/信用卡|招行|招商银行|中信银行|工商银行|建设银行|交通银行|广发银行|浦发银行/],
+    ['白条',/白条|京东/],
+    ['微粒贷',/微粒贷/],
+    ['分期乐',/分期乐/],
+    ['度小满',/度小满/],
+    ['备用金',/备用金/]
+  ];
+  function debtNameOf(seg){
+    for(let i=0;i<DEBT_ALIAS.length;i++){if(DEBT_ALIAS[i][1].test(seg))return DEBT_ALIAS[i][0];}
+    const g=seg.match(/([\u4e00-\u9fa5A-Za-z]{2,8})(?:的)?(?:总?待还|待还款|欠款|负债|借款|账单)/);
+    if(!g)return '';
+    const nm=g[1];
+    if(/^(总|合计|总共|一共|总欠款|总负债|这个|那个|还有|剩下|已经|目前)$/.test(nm))return '';
+    return nm;
+  }
+  function parseDebtBulk(t){
+    const raw=String(t||'');
+    if(!/待还|欠|还清|结清|清零|清空|月付|负债|账单|白条|借呗|花呗|网商?贷|信用卡/.test(raw))return null;
+    const segs=raw.split(/[，,、;；。\n]+/).map(function(x){return x.trim();}).filter(Boolean);
+    const items=[],idx={},pending=[];let explicitCount=0;
+    segs.forEach(function(seg){
+      /* 「还了花呗 500」是还款，不归这里；交回 debt_pay */
+      if(/还了|还款|还掉|还进去|再还/.test(seg)&&!/待还|欠/.test(seg))return;
+      const nm=debtNameOf(seg);if(!nm)return;
+      const clear=/(已还清|还清了?|已结清|结清了?|清零|清空|还完了?|不欠了?|不用还|没欠|已经还完)/.test(seg);
+      const explicit=clear||/(总待还|待还|待还款|总欠款|欠款总额|账单|余额|还剩|应还|待还金额)/.test(seg);
+      const num=seg.replace(/(\d),(?=\d{3})/g,'$1').match(/(\d+(?:\.\d+)?)/);
+      let amount=null;
+      if(num)amount=Number(num[1]);
+      else if(clear)amount=0;
+      if(amount==null){pending.push(nm);return;}
+      if(!isFinite(amount)||amount<0)return;
+      if(explicit)explicitCount++;
+      if(idx[nm]){if(amount>0)items[idx[nm]-1].amount=amount;return;}
+      idx[nm]=items.length+1;
+      items.push({name:nm,amount:Math.round(amount*100)/100,explicit:explicit});
+    });
+    /* 「网商贷、美团月付、抖音月付三笔清零」这种：前两个平台单独成段只有名字，
+       整句带总括清零词时把它们一起置 0，不再漏掉 */
+    if(/(清零|清空|已还清|结清|都还|全部还清|全部结清|三笔|两笔|几笔)/.test(raw)){
+      pending.forEach(function(nm){if(!idx[nm]){idx[nm]=items.length+1;items.push({name:nm,amount:0,explicit:true});explicitCount++;}});
+    }
+    if(!items.length)return null;
+    /* 单个平台且只是「欠了 X」，仍走原来的欠款累加，不覆盖 */
+    if(items.length===1&&!explicitCount)return null;
+    const tm=raw.replace(/(\d),(?=\d{3})/g,'$1').match(/(?:总欠款|总负债|合计|总共|一共)[^0-9]{0,6}(\d+(?:\.\d+)?)/);
+    return {items:items.map(function(x){return {name:x.name,amount:x.amount};}),total:tm?Number(tm[1]):null};
+  }
   function localParse(text){
     const t=String(text||'').trim(),today=isoDate();
     const m=t.match(/(\d+(?:\.\d+)?)/),amt=m?Number(m[1]):null;
+    const dbl=parseDebtBulk(t);
+    if(dbl&&dbl.items.length){return{intent:'debt_bulk',reply:'按你说的重设负债台账：',draft:{items:dbl.items,total:dbl.total}};}
     if(/^(你好|您好|嗨|hi|hello|哈喽|在吗|在不在|早上好|晚上好|早|早啊)[!！。~,.，\s]*$/i.test(t))return{intent:'chat',reply:'在。没配 Key 也能干这些：说「午饭 30」直接记账、「本月花了多少」看账、「欠了花呗 500」记欠款、「体重 68」记体重、「明天 9 点开会」排日程、「打卡 早睡」记习惯。想让我听懂随便怎么说，去设置页配个 DeepSeek Key。',draft:{}};
     if(/^(记一笔账?|记个账|我要记账|打开账本|记一笔)[:：!！。\s]*$/.test(t))return{intent:'money_open',reply:'打开记账面板：',draft:{}};
     if(/^(记个问题|记一个问题|记条问题|问题|bug)[:：]/.test(t)||(/(有迹|首页|这个页|页面|按钮|弹窗|小组件|卡片|导航|侧栏|底导|记账页|健身页|更多页|设置页|手环页)/.test(t)&&/(不好用|别扭|卡住|卡死|点不动|点不了|打不开|错位|重叠|挡住|显示不对|显示错|乱|慢|报错|bug|问题|不顺|难用|会跳|抖|闪)/i.test(t)))return{intent:'issue_note',reply:'记进问题记录：',draft:{text:t.replace(/^(记个问题|记一个问题|记条问题|问题|bug)[:：]\s*/i,'').slice(0,300)}};
@@ -7828,10 +7918,10 @@ html[data-skin="ink"] i{background:#eef0ee;background-image:radial-gradient(56px
     if(/(改成|改为|调整为|更正为|调整成)/.test(t)&&amt!=null&&/(欠|负债|月付|花呗|贷|借|账单)/.test(t)){const nm0=(t.match(/([\u4e00-\u9fa5A-Za-z]{2,10}?)(?:的)?(?:欠款|负债|月付|账单)?(?:改成|改为|调整为|更正为|调整成)/)||[])[1]||'';return{intent:'debt_set',reply:'按新金额校准负债：',draft:{name:nm0,amount:amt}};}
     if(/(改|修改|调整|更正|纠正|记错)/.test(t)&&/(记账|这笔|那笔|刚才|刚记|上一笔|金额|分类|备注)/.test(t))return{intent:'money_fix',reply:'修改最近一笔记账：',draft:{amount:amt,text:t.slice(0,40)}};
     if(/(删掉|删除|去掉|撤销|作废)/.test(t)&&/(记账|这笔|那笔|一笔|记录|支出|收入)/.test(t))return{intent:'money_remove',reply:'删除最近一笔记账：',draft:{}};
-    if(/还了|还掉|还款/.test(t)&&amt!=null)return{intent:'debt_pay',reply:'登记还款：',draft:{name:'欠款',amount:amt}};
+    if(/还了|还掉|还款/.test(t)&&amt!=null)return{intent:'debt_pay',reply:'登记还款：',draft:{name:debtNameOf(t)||'欠款',amount:amt}};
     if(/余额|身上|手头|手里|手上|还剩/.test(t)&&amt!=null)return{intent:'balance_update',reply:'校准余额：',draft:{amount:amt}};
     if(amt!=null&&/(工资|发薪|到账)/.test(t)&&/预计|下个?月|下月|多少号|几号/.test(t))return{intent:'income_expected',reply:'登记预期收入：',draft:{amount:amt,date:shiftDate(30),label:'工资'}};
-    if(/欠|月付|还差/.test(t)&&amt!=null)return{intent:'debt_update',reply:'登记欠款（计入总欠款并记账）：',draft:{name:'欠款',amount:amt}};
+    if(/欠|月付|还差/.test(t)&&amt!=null)return{intent:'debt_update',reply:'登记欠款（计入总欠款并记账）：',draft:{name:debtNameOf(t)||'欠款',amount:amt}};
     const multi=moneyItems(t);
     if(multi.length>1)return{intent:'money_expense',reply:'一句话里有 '+multi.length+' 笔，拆开记：',draft:{items:multi,date:today}};
     if(amt!=null&&/花了|花掉|用了|付了|支付|消费|买了|开销|吃|喝|点了|充了|充值|交了|交|缴|打车|打的|坐了|快递|理发|剪头|买|挂号|看病|开药|药|寄|看/.test(t)){const cat=moneyCatOf(t);return{intent:'money_expense',reply:'记一笔支出：',draft:{amount:amt,category:cat,note:t.slice(0,24),date:today}};}
@@ -7862,6 +7952,7 @@ html[data-skin="ink"] i{background:#eef0ee;background-image:radial-gradient(56px
     debt_update:{name:'登记欠款',need:'平台和金额',ex:'抖音月付欠了 484.59'},
     debt_pay:{name:'登记还款',need:'平台和金额',ex:'还了花呗 500'},
     debt_set:{name:'校准负债金额',need:'平台和新金额',ex:'花呗欠款改成 2000'},
+    debt_bulk:{name:'重设负债台账',need:'平台和金额',ex:'花呗 506.83、网商贷已还清'},
     debt_exclude:{name:'把欠款移出支出',need:'一句话确认',ex:'负债不计入本月支出'},
     balance_update:{name:'校准余额',need:'金额',ex:'手上还有 2900'},
     income_expected:{name:'登记预期收入',need:'金额和到账日',ex:'下月 15 号发 6325'},
@@ -7991,6 +8082,9 @@ html[data-skin="ink"] i{background:#eef0ee;background-image:radial-gradient(56px
     const inp=document.getElementById('aiInput');if(!inp)return;
     const text=(inp.value||'').trim();if(!text)return;
     inp.value='';aiAppendMsg('user',text);
+    /* 多平台负债整段报数优先本地解析：这类任务结构化、口径明确，本地比模型稳，不逼用户改写 */
+    const dblPre=parseDebtBulk(text);
+    if(dblPre&&dblPre.items.length){const outPre={intent:'debt_bulk',reply:'按你说的重设负债台账：',draft:{items:dblPre.items,total:dblPre.total}};aiAfter(outPre,false);aiRemember(text,outPre);return;}
     const key=aiKeyGet();
     if(!key){const lr=localParse(text);aiAfter(lr,true);aiRemember(text,lr);return;}
     const thinking=aiAppendMsg('bot','正在想…');
