@@ -67,7 +67,8 @@
 .mp-badge.mp-hot .v{color:var(--terra)}.toast{position:fixed;left:50%;bottom:28px;z-index:130;max-width:calc(100vw - 32px);padding:11px 17px;border-radius:12px;background:#27231f;color:white;box-shadow:0 10px 30px rgba(0,0,0,.18);font-size:12px;opacity:0;transform:translate(-50%,12px);pointer-events:none;transition:.25s}.toast.show{opacity:1;transform:translate(-50%,0)}.confetti{position:fixed;inset:0;z-index:99;pointer-events:none;overflow:hidden}.confetti i{position:absolute;left:var(--x);top:45%;width:7px;height:12px;border-radius:3px;background:var(--c);animation:burst .85s ease-out forwards}@keyframes burst{to{transform:translate(var(--dx),var(--dy)) rotate(280deg);opacity:0}}
 @media(max-width:1280px){.split-grid{grid-template-columns:1fr}}
 @media(max-width:1180px){.main-content{padding-left:26px;padding-right:26px}.dashboard-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.quick-panel{grid-column:span 1}.quick-grid{grid-template-columns:repeat(2,1fr)}.stat-card:last-of-type{grid-column:span 2}.module-layout{grid-template-columns:310px minmax(0,1fr)}.daily-habits{grid-template-columns:repeat(3,1fr)}}
-@media(max-width:860px){:root{--sidebar:0px}html,body{overflow-x:hidden}.sidebar{display:none}.main-content{margin-left:0;padding:0 16px calc(92px + env(safe-area-inset-bottom))}.topbar{min-height:88px;padding-top:18px;align-items:center;flex-wrap:wrap}.topbar .top-actions{width:auto;min-width:0;display:flex;align-items:center;gap:8px;justify-content:flex-end}.topbar>div:first-child{flex:1;min-width:150px}.topbar h1{font-size:24px}.top-actions{width:100%;min-width:0;display:grid;grid-template-columns:48px minmax(0,1fr) minmax(0,1.35fr)}.top-actions .save-state{display:none}.top-actions:has(#clearSamplesBtn[hidden]){grid-template-columns:minmax(0,1fr) minmax(0,1.35fr)}.top-actions .btn{width:100%;min-width:0;min-height:46px;padding:0 8px;white-space:nowrap}.top-actions #clearSamplesBtn span{display:none}.dashboard-grid{display:flex;flex-direction:column}.hero-card{min-height:190px}.quick-grid{grid-template-columns:repeat(4,minmax(0,1fr))}.quick-action{min-height:96px;padding:14px 10px}.quick-action span small{display:none}.module-layout{display:flex;flex-direction:column}.form-panel,.sticky-stack{position:static;width:100%}.module-main{width:100%}[data-memo-add]{margin-right:58px}.mobile-nav{position:fixed;display:grid;grid-template-columns:repeat(5,1fr);left:10px;right:10px;bottom:calc(8px + env(safe-area-inset-bottom));z-index:40;height:66px;padding:6px;border:1px solid rgba(85,69,55,.14);border-radius:20px;background:rgba(255,252,247,.94);box-shadow:0 14px 35px rgba(53,41,31,.16);backdrop-filter:blur(14px)}.mobile-nav button{min-width:0;padding:0 2px;border:0;border-radius:14px;background:transparent;color:#847a70;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:11px;line-height:1}.mobile-nav button svg{width:21px;height:21px}.mobile-nav button.active{background:var(--plum);color:var(--white)}.daily-habits{grid-template-columns:repeat(2,1fr)}.archive-head{align-items:flex-start;flex-direction:column}.archive-record{grid-template-columns:72px 1fr}.archive-record>span:last-child{display:none}.delete-btn,.habit-card-delete,.plan-delete{opacity:1}.section-actions{justify-content:flex-start;overflow-x:auto}.media-toolbar{align-items:flex-start;flex-direction:column}.media-controls{width:100%;justify-content:flex-start;overflow-x:auto;flex-wrap:nowrap;padding-bottom:3px}.media-controls>*{flex:0 0 auto}.media-delete{opacity:1}.section-actions .btn{min-height:46px;white-space:nowrap}.system-alert{align-items:flex-start}.system-alert .btn{white-space:nowrap}.week-strip{overflow-x:auto;grid-template-columns:repeat(7,78px)}}
+@media(max-width:860px){:root{--sidebar:0px}html,body{overflow-x:hidden}.sidebar{display:none}.main-content{margin-left:0;padding:0 16px calc(92px + env(safe-area-inset-bottom))}.topbar{min-height:88px;padding-top:18px;align-items:center;flex-wrap:wrap}
+body:has(.view.active:not(#view-dashboard)) .topbar{display:none}.topbar .top-actions{width:auto;min-width:0;display:flex;align-items:center;gap:8px;justify-content:flex-end}.topbar>div:first-child{flex:1;min-width:150px}.topbar h1{font-size:24px}.top-actions{width:100%;min-width:0;display:grid;grid-template-columns:48px minmax(0,1fr) minmax(0,1.35fr)}.top-actions .save-state{display:none}.top-actions:has(#clearSamplesBtn[hidden]){grid-template-columns:minmax(0,1fr) minmax(0,1.35fr)}.top-actions .btn{width:100%;min-width:0;min-height:46px;padding:0 8px;white-space:nowrap}.top-actions #clearSamplesBtn span{display:none}.dashboard-grid{display:flex;flex-direction:column}.hero-card{min-height:190px}.quick-grid{grid-template-columns:repeat(4,minmax(0,1fr))}.quick-action{min-height:96px;padding:14px 10px}.quick-action span small{display:none}.module-layout{display:flex;flex-direction:column}.form-panel,.sticky-stack{position:static;width:100%}.module-main{width:100%}[data-memo-add]{margin-right:58px}.mobile-nav{position:fixed;display:grid;grid-template-columns:repeat(5,1fr);left:10px;right:10px;bottom:calc(8px + env(safe-area-inset-bottom));z-index:40;height:66px;padding:6px;border:1px solid rgba(85,69,55,.14);border-radius:20px;background:rgba(255,252,247,.94);box-shadow:0 14px 35px rgba(53,41,31,.16);backdrop-filter:blur(14px)}.mobile-nav button{min-width:0;padding:0 2px;border:0;border-radius:14px;background:transparent;color:#847a70;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:11px;line-height:1}.mobile-nav button svg{width:21px;height:21px}.mobile-nav button.active{background:var(--plum);color:var(--white)}.daily-habits{grid-template-columns:repeat(2,1fr)}.archive-head{align-items:flex-start;flex-direction:column}.archive-record{grid-template-columns:72px 1fr}.archive-record>span:last-child{display:none}.delete-btn,.habit-card-delete,.plan-delete{opacity:1}.section-actions{justify-content:flex-start;overflow-x:auto}.media-toolbar{align-items:flex-start;flex-direction:column}.media-controls{width:100%;justify-content:flex-start;overflow-x:auto;flex-wrap:nowrap;padding-bottom:3px}.media-controls>*{flex:0 0 auto}.media-delete{opacity:1}.section-actions .btn{min-height:46px;white-space:nowrap}.system-alert{align-items:flex-start}.system-alert .btn{white-space:nowrap}.week-strip{overflow-x:auto;grid-template-columns:repeat(7,78px)}}
 @media(max-width:560px){body{font-size:14px}.main-content{padding-left:12px;padding-right:12px}.topbar{gap:8px}.topbar h1{font-size:22px}.panel{padding:18px;border-radius:19px}.quick-panel{padding:17px}.quick-grid{gap:7px}.quick-action{min-height:84px;padding:12px 8px}.quick-action>svg{width:19px}.quick-action span strong{font-size:11px;white-space:nowrap}.quick-action i{font-size:15px;right:8px;top:8px}.hero-card{padding:24px}.hero-card h2{font-size:54px}.metric-row{gap:7px}.metric{min-height:88px;padding:14px 12px}.metric strong{font-size:18px}.form-row{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:9px}.field input[type=date],.field input[type=time],.field input[type=datetime-local]{padding:0 7px;font-size:13px}.daily-habits{grid-template-columns:1fr}.daily-habit{min-height:122px}.habit-action{grid-template-columns:70px minmax(0,1fr)}.theme-swatches{grid-template-columns:repeat(2,1fr)}.media-wall{grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 13px}.rating-distribution{gap:7px}.settings-sheet{padding:20px}.weekly-plan{grid-template-columns:1fr}.record-row{grid-template-columns:38px 1fr auto 30px;gap:8px}.record-row .record-main small{max-width:140px}.filter-chips{width:100%;overflow:auto;flex-wrap:nowrap;padding-bottom:3px}.filter-chips button{flex:0 0 auto;min-height:38px}.panel-head:has(.filter-chips){flex-direction:column}.compare-card{align-items:flex-start;flex-direction:column}.system-alert{flex-direction:column}.system-alert .btn{width:100%;min-height:46px}.shopping-row{grid-template-columns:28px 1fr auto 30px}.archive-head h2{font-size:24px}.legend-inline{display:none}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
 .lang-switch{position:fixed;right:18px;bottom:18px;z-index:90;display:flex;align-items:center;gap:5px;padding:5px 7px;border:1px solid rgba(85,69,55,.14);border-radius:999px;background:rgba(255,253,250,.94);box-shadow:0 8px 24px rgba(53,41,31,.12);backdrop-filter:blur(12px)}.lang-switch button{min-width:34px;height:28px;padding:0 8px;border:0;border-radius:999px;background:transparent;color:var(--muted);font-size:11px;font-weight:700}.lang-switch button.active{background:var(--plum);color:var(--white)}.lang-switch span{color:#b2a89d;font-size:11px}.lang-switch button:focus-visible{outline:2px solid var(--terra);outline-offset:2px}@media(max-width:860px){.lang-switch{right:14px;bottom:calc(82px + env(safe-area-inset-bottom))}}
@@ -1065,7 +1066,7 @@ html.ios-standalone body{padding-top:max(env(safe-area-inset-top),44px)}
    部署脚本 _sync_deploy.js 会在发布时把 BUILD 改成时间戳并同步写 version.json，两边自动一致。
    注意：首次仍需手动刷新一次（旧页面里还没有这段代码），之后就能自己发现更新。 */
 (function(){
-  var BUILD='20261213_1735';
+  var BUILD='20261213_1755';
   window.__RJ_BUILD=BUILD;
   var bar=function(){return document.getElementById('verBar');};
   /* 版本号写进设置页（2026-11-06）：原来关于页写死「V1.3 2026-09-23 构建」，
@@ -1388,25 +1389,40 @@ html.ios-standalone body{padding-top:max(env(safe-area-inset-top),44px)}
   <div class="pad" id="pad"></div>
 </div>
 <div class="sheet" id="recSheet">
-  <div class="sheet-hd" style="grid-template-columns:72px 1fr 72px">
-    <button class="cancel" id="recCancel" style="text-align:left">取消</button>
-    <b id="recTitle" style="text-align:center;font-size:15px">编辑这笔</b>
-    <button class="cancel" id="recDel" style="text-align:right;color:var(--terra)">删除</button>
-  </div>
-  <div class="cats" style="padding:14px 16px 4px">
-    <label class="af-l" style="margin-top:0">金额</label>
-    <input class="af-i" id="recAmount" inputmode="decimal" placeholder="0.00">
-    <label class="af-l">分类</label>
-    <select class="af-i" id="recCat"></select>
-    <label class="af-l">备注</label>
-    <input class="af-i" id="recNote" maxlength="20" placeholder="写一句">
-    <div style="display:flex;gap:10px">
-      <div style="flex:1"><label class="af-l">日期</label><input class="af-i" type="date" id="recDate"></div>
-      <div style="flex:1"><label class="af-l">时间</label><input class="af-i" type="time" id="recTime"></div>
+  <div class="rec-card">
+    <div class="sheet-hd" style="grid-template-columns:64px 1fr 64px">
+      <button class="cancel" id="recCancel" style="text-align:left">取消</button>
+      <b id="recTitle" style="text-align:center;font-size:15px">编辑这笔</b>
+      <button class="cancel" id="recDel" style="text-align:right;color:var(--terra)">删除</button>
+    </div>
+    <div class="cats" style="padding:6px 18px 4px">
+      <label class="af-l" style="margin-top:6px">金额</label>
+      <input class="af-i" id="recAmount" inputmode="decimal" placeholder="0.00">
+      <label class="af-l">分类</label>
+      <select class="af-i" id="recCat"></select>
+      <label class="af-l">备注</label>
+      <input class="af-i" id="recNote" maxlength="20" placeholder="写一句">
+      <div style="display:flex;gap:10px">
+        <div style="flex:1"><label class="af-l">日期</label><input class="af-i" type="date" id="recDate"></div>
+        <div style="flex:1"><label class="af-l">时间</label><input class="af-i" type="time" id="recTime"></div>
+      </div>
+    </div>
+    <div style="padding:12px 18px 4px">
+      <button class="addacc" id="recSave">保存修改</button>
     </div>
   </div>
-  <div style="padding:14px 16px calc(18px + env(safe-area-inset-bottom,0px))">
-    <button class="addacc" id="recSave">保存修改</button>
+</div>
+<div class="sheet" id="dateSheet">
+  <div class="rec-card" style="padding:18px 18px 16px">
+    <b style="display:block;font-size:15px;margin-bottom:10px">选日期和时间</b>
+    <label class="af-l" style="margin-top:0">日期</label>
+    <input class="af-i" type="date" id="dPick">
+    <label class="af-l">时间（不填就是没记时间）</label>
+    <input class="af-i" type="time" id="tPick">
+    <div style="display:flex;gap:10px;margin-top:16px">
+      <button class="addacc" id="dToday" style="flex:1;background:#f1eae1;color:var(--ink)">回到今天</button>
+      <button class="addacc" id="dOk" style="flex:1.4;background:var(--plum);color:#fff">确定</button>
+    </div>
   </div>
 </div>
 <div class="sheet" id="accSheet">
@@ -3992,7 +4008,7 @@ html[data-skin="ink"] i{background:#eef0ee;background-image:radial-gradient(56px
       <div class="sheet-actions" data-page-node-id="h8LYHgGXWrdOAOFjZbJ6Sb"><button class="btn ghost" data-act="exdConfirmClose" type="button" data-page-node-id="pyLxBxuOdP7ppUTF2qrnlv">再挑挑</button><button class="btn primary" data-act="exdConfirmGo" type="button" data-page-node-id="W7kYar71y8EhDbWwSqDJtg">确认加入</button></div>
     </section>
   </div>
-  <nav aria-label="手机导航" class="mobile-nav" data-page-node-id="Xa2Ax1qkBA9zEV5kV9wkNM"><button class="active" data-nav="dashboard" data-page-node-id="XfgesAzlEgUNDESnEYiArE"><svg data-page-node-id="M147aHGPU4rCtgwOb6my9P"><use href="#i-home" data-page-node-id="3FwGclYacyXsa7VZhExFMx"/></svg><span data-page-node-id="EDizAudNNcihKegtoibjYH">今天</span></button><button data-nav="work" data-page-node-id="xUAHGER1CVI0DwB11jty6U"><svg data-page-node-id="O917paFnenpFVgiyZnx15U"><use href="#i-briefcase" data-page-node-id="Idm9bYAQRiADF7bw4olq2W"/></svg><span data-page-node-id="tjJcKKSowYZLQ8Ai4nrHwT">工作</span></button><button data-nav="fitness" data-page-node-id="2StdAzHazi5Qw1StMIH6rm"><svg data-page-node-id="iVVPbtx9tisMNoqHBZf2Ne"><use href="#i-fitness" data-page-node-id="jhdvcFmhupqEaaYnXavAvC"/></svg><span data-page-node-id="vp3dcAdfP2ycxyBFTr4k0x">健身</span></button><button data-nav="money" data-page-node-id="hYLCH07p5TVB6Ktw3yMiSF"><svg data-page-node-id="QHtGYxaE0laVPLkwFcaens"><use href="#i-wallet" data-page-node-id="K3CTn5PuaC3HKbBXHbDAME"/></svg><span data-page-node-id="9oIW0zOeaMFG4Cr0kiD4r9">账本</span></button><button data-nav="more" data-page-node-id="YlVsuxyCe3NNFcegtQHPsW"><svg data-page-node-id="nAqp1PH6FwEciwFNxRB6IN"><use href="#i-grid" data-page-node-id="GciCvu54iTGQ7I1lwTg3gb"/></svg><span data-page-node-id="ESoVRYUtiwE7uQRearC0p8">更多</span></button></nav>
+  <nav aria-label="手机导航" class="mobile-nav" data-page-node-id="Xa2Ax1qkBA9zEV5kV9wkNM"><button class="active" data-nav="dashboard" data-page-node-id="XfgesAzlEgUNDESnEYiArE"><svg data-page-node-id="M147aHGPU4rCtgwOb6my9P"><use href="#i-home" data-page-node-id="3FwGclYacyXsa7VZhExFMx"/></svg><span data-page-node-id="EDizAudNNcihKegtoibjYH">首页</span></button><button data-nav="work" data-page-node-id="xUAHGER1CVI0DwB11jty6U"><svg data-page-node-id="O917paFnenpFVgiyZnx15U"><use href="#i-briefcase" data-page-node-id="Idm9bYAQRiADF7bw4olq2W"/></svg><span data-page-node-id="tjJcKKSowYZLQ8Ai4nrHwT">工作</span></button><button data-nav="fitness" data-page-node-id="2StdAzHazi5Qw1StMIH6rm"><svg data-page-node-id="iVVPbtx9tisMNoqHBZf2Ne"><use href="#i-fitness" data-page-node-id="jhdvcFmhupqEaaYnXavAvC"/></svg><span data-page-node-id="vp3dcAdfP2ycxyBFTr4k0x">健身</span></button><button data-nav="money" data-page-node-id="hYLCH07p5TVB6Ktw3yMiSF"><svg data-page-node-id="QHtGYxaE0laVPLkwFcaens"><use href="#i-wallet" data-page-node-id="K3CTn5PuaC3HKbBXHbDAME"/></svg><span data-page-node-id="9oIW0zOeaMFG4Cr0kiD4r9">账本</span></button><button data-nav="more" data-page-node-id="YlVsuxyCe3NNFcegtQHPsW"><svg data-page-node-id="nAqp1PH6FwEciwFNxRB6IN"><use href="#i-grid" data-page-node-id="GciCvu54iTGQ7I1lwTg3gb"/></svg><span data-page-node-id="ESoVRYUtiwE7uQRearC0p8">更多</span></button></nav>
   <div data-page-node-id="js3J8Y3JqDrvK2yBB598Ai" class="settings-backdrop" hidden id="habitSettings">
     <section data-page-node-id="D57Ulsf6tcUgFTTb74jcih" aria-labelledby="habitSettingsTitle" aria-modal="true" class="settings-sheet" role="dialog">
       <div data-page-node-id="nDILYj088zuc7xABmSADuB" class="settings-head"><div data-page-node-id="9nfo0HZ2NwHxAnHVz2Fu7F"><p data-page-node-id="dYpgPO2SPa06oZVvz4je2x" class="eyebrow">习惯设置</p><h2 data-page-node-id="m7jtl0ikgALmr900V6OPjs" id="habitSettingsTitle">新增自己的习惯</h2></div><button data-page-node-id="4bTV9PMMgriPsCrAEhApwp" aria-label="关闭" class="sheet-close" data-action="close-habit-settings">×</button></div>
@@ -10650,7 +10666,8 @@ html[data-skin="ink"] i{background:#eef0ee;background-image:radial-gradient(56px
       },wait);
     }
     petMood();
-    petWanderTimer=setTimeout(petStep,4200);
+    /* 2026-12-13 用户要求：不再自己乱走，原地待着，免得滑动页面时它忽然挪位置 */
+    petStep=function(){};
     petTalkLoop();
     document.addEventListener('visibilitychange',()=>{if(document.hidden)petHide();});
 
@@ -14032,7 +14049,11 @@ body:has(#view-dashboard.active) .topbar h1{font-size:26px;line-height:1.25}
   color:#fff;font-size:13px;font-weight:700;line-height:34px}
 #lgRoot .lg-page[hidden]{display:none}
 .lg-hidden-input{position:fixed;left:-30px;top:0;width:1px;height:1px;opacity:0;border:0;padding:0}
-#recSheet .cats{flex:0 0 auto;padding-bottom:6px}
+#recSheet,#dateSheet{background:rgba(31,26,22,.42);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+#lgRoot #recSheet.on,#lgRoot #dateSheet.on{display:grid;place-items:center;padding:20px;overflow:visible}
+#recSheet .rec-card,#dateSheet .rec-card{width:min(420px,100%);max-height:calc(100dvh - 40px);overflow:auto;background:var(--card);border:1px solid rgba(255,255,255,.6);border-radius:22px;box-shadow:0 24px 60px rgba(36,26,22,.26);padding-bottom:10px}
+#recSheet .sheet-hd{position:static;background:transparent;padding:14px 18px 4px}
+#recSheet .cats{flex:none;padding-bottom:2px}
 #recSheet #recSave{background:var(--plum);color:#fff;border-color:var(--plum)}
 #recSheet .sheet-hd{background:var(--card)}
 #chart svg text{stroke:none!important;fill:#9c9184!important;font-weight:500;letter-spacing:0}
@@ -14267,12 +14288,14 @@ body:has(#view-dashboard.active) .topbar h1{font-size:26px;line-height:1.25}
     c.classList.toggle('hasdate',whenDate!==todayStr()||!!whenTime);
   }
   (function(){
-    var c=$('#dateChip'),dp=$('#datePick'),tp=$('#timePick');
-    if(!c||!dp||!tp)return;
-    var openEl=function(el){el.value=el.value||'';try{el.showPicker();}catch(e){el.focus();el.click();}};
-    c.addEventListener('click',function(){dp.value=whenDate;openEl(dp);});
-    dp.addEventListener('change',function(){whenDate=this.value||todayStr();chipPaint();tp.value=whenTime;if(!whenTime)openEl(tp);});
-    tp.addEventListener('change',function(){whenTime=this.value||'';chipPaint();});
+    var c=$('#dateChip');if(!c)return;
+    var ds=$('#dateSheet'),dp=$('#dPick'),tp=$('#tPick');
+    if(!ds||!dp||!tp)return;
+    var closeD=function(){ds.classList.remove('on');};
+    c.addEventListener('click',function(){dp.value=whenDate;tp.value=whenTime;ds.classList.add('on');});
+    $('#dOk').addEventListener('click',function(){whenDate=dp.value||todayStr();whenTime=tp.value||'';chipPaint();closeD();});
+    $('#dToday').addEventListener('click',function(){whenDate=todayStr();whenTime='';chipPaint();closeD();});
+    ds.addEventListener('click',function(e){if(e.target===ds)closeD();});
   })();
   var OPS='+-*/';
   var pretty=function(s){return s.replace(/\*/g,'×').replace(/\//g,'÷').replace(/-/g,'−');};
