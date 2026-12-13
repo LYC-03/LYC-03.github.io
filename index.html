@@ -1068,7 +1068,7 @@ html.ios-standalone body{padding-top:max(env(safe-area-inset-top),44px)}
    部署脚本 _sync_deploy.js 会在发布时把 BUILD 改成时间戳并同步写 version.json，两边自动一致。
    注意：首次仍需手动刷新一次（旧页面里还没有这段代码），之后就能自己发现更新。 */
 (function(){
-  var BUILD='20261213_1956';
+  var BUILD='20261213_2012';
   window.__RJ_BUILD=BUILD;
   var bar=function(){return document.getElementById('verBar');};
   /* 版本号写进设置页（2026-11-06）：原来关于页写死「V1.3 2026-09-23 构建」，
@@ -13929,6 +13929,12 @@ html[data-skin="ink"] i{background:#eef0ee;background-image:radial-gradient(56px
 .fvw-ok{flex:2;min-height:38px;border:0;border-radius:11px;background:#0C6B45;color:#fff;font:inherit;font-size:13px;font-weight:800;cursor:pointer;-webkit-appearance:none;appearance:none}
 .fvw-no{flex:1;min-height:38px;border:1px solid #E3E9DF;border-radius:11px;background:#fff;color:#6D776D;font:inherit;font-size:13px;font-weight:700;cursor:pointer;-webkit-appearance:none;appearance:none}
 .fvw-ok:active,.fvw-no:active{transform:scale(.98)}
+/* 切 tab 宽度抖动：PC 端竖向滚动条出现/消失导致视口宽度变化，预留槽位杜绝 */
+html{scrollbar-gutter:stable}
+@supports not (scrollbar-gutter:stable){html{overflow-y:scroll}}
+/* 工作顶栏 tab：不压缩按钮宽，超宽走横滑，杜绝挤成两行 */
+#workTabs button{flex:0 0 auto}
+#workTabs{padding-right:20px}
 /* ---- 分步建计划向导 ---- */
 #ftWizBody{display:flex;flex-direction:column;gap:12px;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:4px 2px}
 .fw-step{font-size:11px;font-weight:800;color:#a2988b;letter-spacing:.4px}
