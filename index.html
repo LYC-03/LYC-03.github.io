@@ -264,9 +264,35 @@
 .ai-fab.act-look::before{animation:petLook 1.6s ease-in-out}
 .ai-fab.act-jump::before{animation:petJump2 .95s cubic-bezier(.3,1.3,.5,1)}
 .ai-fab.act-stretch::before{animation:petStretch 1.7s ease-in-out}
+/* 动作库（2026-12-13 二版）：重心在底部，带挤压拉伸，不是整体平移 */
+.ai-fab::before{transform-origin:50% 100%}
+@keyframes petSway{0%,100%{transform:rotate(0)}25%{transform:rotate(-4.5deg)}58%{transform:rotate(4.5deg)}82%{transform:rotate(-2deg)}}
+@keyframes petLook{0%,100%{transform:translateX(0) skewX(0)}30%{transform:translateX(-8px) skewX(-3deg)}72%{transform:translateX(8px) skewX(3deg)}}
+@keyframes petJump2{0%{transform:translateY(0) scale(1,1)}16%{transform:translateY(2px) scale(1.1,.88)}44%{transform:translateY(-15px) scale(.94,1.08)}68%{transform:translateY(0) scale(1.08,.9)}84%{transform:translateY(-4px) scale(.99,1.02)}100%{transform:translateY(0) scale(1,1)}}
+@keyframes petStretch{0%,100%{transform:scale(1,1) translateY(0)}34%{transform:scale(.9,1.13) translateY(-4px)}62%{transform:scale(1.05,.95) translateY(1px)}}
+@keyframes petSquat{0%,100%{transform:scale(1,1)}38%{transform:scale(1.07,.85) translateY(3px)}72%{transform:scale(.97,1.04)}}
+@keyframes petShake{0%,100%{transform:rotate(0)}14%{transform:rotate(-3.5deg)}28%{transform:rotate(3.5deg)}42%{transform:rotate(-2.8deg)}57%{transform:rotate(2.8deg)}74%{transform:rotate(-1.2deg)}}
+@keyframes petTilt{0%,100%{transform:rotate(0)}42%{transform:rotate(-7deg) translateY(1px)}72%{transform:rotate(-5.5deg)}}
+@keyframes petNod{0%,100%{transform:translateY(0) scale(1,1)}38%{transform:translateY(4px) scale(1.04,.93)}66%{transform:translateY(0) scale(.99,1.01)}}
+@keyframes petFlip{0%,100%{transform:scaleX(1) translateX(0)}38%{transform:scaleX(.8) translateX(-2px)}70%{transform:scaleX(-.92) translateX(2px)}}
+@keyframes petWave{0%,100%{transform:rotate(0) scale(1,1)}20%{transform:rotate(-6deg) scale(1.02,.98)}40%{transform:rotate(5deg) scale(.99,1.02)}60%{transform:rotate(-3deg)}80%{transform:rotate(2deg)}}
+.ai-fab.act-sway::before{animation:petSway 1.4s ease-in-out}
+.ai-fab.act-look::before{animation:petLook 1.3s ease-in-out}
+.ai-fab.act-jump::before{animation:petJump2 1s cubic-bezier(.3,1.2,.5,1)}
+.ai-fab.act-stretch::before{animation:petStretch 1.5s cubic-bezier(.4,0,.4,1)}
+.ai-fab.act-squat::before{animation:petSquat .9s ease-in-out}
+.ai-fab.act-shake::before{animation:petShake 1.1s ease-in-out}
+.ai-fab.act-tilt::before{animation:petTilt 1.6s ease-in-out}
+.ai-fab.act-nod::before{animation:petNod .9s ease-in-out}
+.ai-fab.act-flip::before{animation:petFlip 1.2s ease-in-out}
+.ai-fab.act-wave::before{animation:petWave 1.7s ease-in-out}
+/* 脚下阴影：#50 高度变化时缩放，才有落地感 */
+.ai-fab::after{content:"";position:absolute;left:15%;right:15%;bottom:0;height:8px;border-radius:50%;background:radial-gradient(closest-side,rgba(41,37,31,.26),rgba(41,37,31,0));opacity:.55;pointer-events:none}
+.ai-fab.act-jump::after{animation:petShadow 1s ease-in-out}
+@keyframes petShadow{0%,100%{transform:scale(1);opacity:.5}44%{transform:scale(.68);opacity:.26}}
 .ai-fab.is-nap{opacity:.7}
 .ai-fab.is-nap::before{animation:fishBreath 6.4s ease-in-out infinite;filter:grayscale(.35)}
-@media (prefers-reduced-motion:reduce){.ai-fab.act-sway::before,.ai-fab.act-look::before,.ai-fab.act-jump::before,.ai-fab.act-stretch::before{animation:none}}
+@media (prefers-reduced-motion:reduce){.ai-fab::before,.ai-fab::after{animation:none!important}}
 .pet-bubble{position:fixed;z-index:61;max-width:210px;padding:8px 12px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:13px;line-height:1.5;box-shadow:0 8px 20px rgba(41,37,31,.14);pointer-events:none;opacity:0;transition:opacity .18s ease,transform .18s ease}
 .pet-bubble.on{opacity:1}
 .pet-bubble::after{content:"";position:absolute;left:50%;bottom:-6px;width:10px;height:10px;margin-left:-5px;background:var(--card);border-right:1px solid var(--line);border-bottom:1px solid var(--line);transform:rotate(45deg)}
@@ -1034,7 +1060,7 @@ html.ios-standalone body{padding-top:max(env(safe-area-inset-top),44px)}
    部署脚本 _sync_deploy.js 会在发布时把 BUILD 改成时间戳并同步写 version.json，两边自动一致。
    注意：首次仍需手动刷新一次（旧页面里还没有这段代码），之后就能自己发现更新。 */
 (function(){
-  var BUILD='20261213_1650';
+  var BUILD='20261213_1700';
   window.__RJ_BUILD=BUILD;
   var bar=function(){return document.getElementById('verBar');};
   /* 版本号写进设置页（2026-11-06）：原来关于页写死「V1.3 2026-09-23 构建」，
@@ -10461,7 +10487,7 @@ html[data-skin="ink"] i{background:#eef0ee;background-image:radial-gradient(56px
         const dx=(petMx-70)-r.left,dy=(petMy+12)-r.top;
         const d=Math.hypot(dx,dy);
         if(d<52){petChasing=false;fab.classList.remove('is-walk');return;}
-        const mv=Math.min(d,0.1*dt);
+        const mv=Math.min(d,0.062*dt);
         const q=petClamp(r.left+dx/d*mv,r.top+dy/d*mv);
         fab.style.transition='none';
         fab.style.left=q.x+'px';fab.style.top=q.y+'px';
@@ -10527,16 +10553,22 @@ html[data-skin="ink"] i{background:#eef0ee;background-image:radial-gradient(56px
     }
 
     /* 自己的小动作：摆尾 / 左右看 / 原地跳 / 伸懒腰 / 睡一会（闲下来才演） */
-    const PET_ACTS=['act-sway','act-look','act-jump','act-stretch'];
-    let petActTimer=0,petLastTouch=Date.now(),petNap=false;
+    const PET_ACTS=['act-sway','act-look','act-jump','act-stretch','act-squat','act-shake','act-tilt','act-nod','act-flip','act-wave'];
+    let petActTimer=0,petActSeq=0,petLastTouch=Date.now(),petNap=false;
     function petIdle(){
       if(!petBusy()&&!dragging&&!petChasing&&!petNap){
-        const act=PET_ACTS[Math.floor(Math.random()*PET_ACTS.length)];
+        let act=PET_ACTS[Math.floor(Math.random()*PET_ACTS.length)];
+        if(act===petActLast)act=PET_ACTS[(PET_ACTS.indexOf(act)+1)%PET_ACTS.length];
+        petActLast=act;
+        const seq=++petActSeq;
+        fab.classList.remove.apply(fab.classList,PET_ACTS);
+        void fab.offsetWidth;
         fab.classList.add(act);
-        setTimeout(()=>fab.classList.remove(act),1700);
+        setTimeout(()=>{if(seq===petActSeq)fab.classList.remove(act);},1500);
       }
-      petActTimer=setTimeout(petIdle,3200+Math.random()*4200);
+      petActTimer=setTimeout(petIdle,900+Math.random()*1500);
     }
+    let petActLast='';
     petIdle();
     function petWake(){
       petLastTouch=Date.now();
