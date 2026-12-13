@@ -1068,7 +1068,7 @@ html.ios-standalone body{padding-top:max(env(safe-area-inset-top),44px)}
    部署脚本 _sync_deploy.js 会在发布时把 BUILD 改成时间戳并同步写 version.json，两边自动一致。
    注意：首次仍需手动刷新一次（旧页面里还没有这段代码），之后就能自己发现更新。 */
 (function(){
-  var BUILD='20261213_2154';
+  var BUILD='20261213_2252';
   window.__RJ_BUILD=BUILD;
   var bar=function(){return document.getElementById('verBar');};
   /* 版本号写进设置页（2026-11-06）：原来关于页写死「V1.3 2026-09-23 构建」，
@@ -1853,6 +1853,11 @@ html.ios-standalone body{padding-top:max(env(safe-area-inset-top),44px)}
             </article>
           </div>
           <div class="fit-sec" id="fsec-plan" data-page-node-id="5B92uFJRW2xH7NdP2BJoNa">
+            <article class="fit-card" id="planLibraryCard">
+              <div class="fit-card-head"><div><p class="fit-eyebrow">我的计划</p><h2>计划库</h2><span class="fit-note" id="planLibNote"></span></div><button class="fp-hbtn" type="button" data-act="planNewWiz">＋ 新建计划</button></div>
+              <div id="planLibrary"></div>
+              <p class="fit-tip">点卡片启用 · 可复制一份再改，不破坏正在用的计划。</p>
+            </article>
             <article class="fit-card" id="ftCycleCard" data-page-node-id="UsAnnrDBr0amHDSaMScPle">
               <div class="fit-card-head" data-page-node-id="0Xb3T3WPFts4YFW1MSwviv"><div data-page-node-id="Gc5hDq23xkJwlEBUyWN3om"><p class="fit-eyebrow" data-page-node-id="BQwaX6ogDzCEsLpx81o6R8">计划模式</p><h2 data-page-node-id="ejxbmKO0B9gr6TIyzDVJAm">分化循环</h2><span class="fit-note" id="ftCycleNote" data-page-node-id="O6qBKwyCj3YxvDHsXUJxlH">按星期固定</span></div></div>
               <div class="fcmode" id="ftCycleMode" data-page-node-id="tqjj35NzFwfeSOxCUOz4mB"><button type="button" data-cymode="week" class="on" data-page-node-id="mkbYhb8xJgPJErKsFNWOOC">按星期</button><button type="button" data-cymode="cycle" data-page-node-id="YwmPMGbnDc2g6OsMZhHRPA">循环</button></div>
@@ -2838,6 +2843,19 @@ html.ios-standalone body{padding-top:max(env(safe-area-inset-top),44px)}
   .trd-ai p{margin:0 0 5px;font-size:13px;line-height:1.6;color:#4a423a}
   .trd-ai p:last-child{margin-bottom:0}
   .trd-ai .trd-next{margin-top:8px;padding-top:8px;border-top:1px dashed #e6dccd;color:#4d3045;font-weight:600}
+  .trd-fb{margin:0 0 14px;padding:12px 14px;border:1px solid #e6dccd;border-radius:14px;background:#fffdf9;text-align:left}
+  .trd-fb>b{display:block;font-size:12px;color:#a3947f;margin-bottom:8px}
+  .trd-fbrow{display:flex;align-items:center;gap:5px;margin-bottom:7px;flex-wrap:wrap}
+  .trd-fbrow>span{width:34px;flex:none;font-size:11.5px;color:#9a8b7c}
+  .trd-fbrow button{min-height:30px;padding:0 9px;border:1px solid var(--line);border-radius:999px;background:#fff;color:#746d63;font:inherit;font-size:11.5px;cursor:pointer}
+  .trd-fbrow button.on{background:#4d3045;border-color:#4d3045;color:#fff}
+  .trd-fbhint{font-size:11px;color:#a3947f;margin:4px 0 0}
+  .trd-judge{margin-top:10px;padding:10px 12px;border-radius:12px;background:#f4eee6;text-align:left}
+  .trd-judge>b{display:block;font-size:13px;color:#4d3045;margin-bottom:5px}
+  .trd-judge p{font-size:11.5px;line-height:1.6;color:#746d63;margin:2px 0}
+  .wblog-ai{margin-bottom:10px;padding:9px 11px;border-radius:10px;background:#f4eee6;display:flex;flex-direction:column;gap:3px}
+  .wblog-ai b{font-size:12px;color:#4d3045}
+  .wblog-ai span{font-size:11px;color:#8a7d6e}
   .train-done-card{width:min(360px,100%);padding:26px;border-radius:24px;background:var(--card);text-align:center}
   .train-done-card h2{margin:4px 0 12px}
   .train-done-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 16px;text-align:left}
@@ -3991,6 +4009,12 @@ html[data-skin="ink"] i{background:#eef0ee;background-image:radial-gradient(56px
   <div class="settings-backdrop" hidden id="planSheet" role="dialog" aria-modal="true" aria-labelledby="planSheetTitle" data-page-node-id="B4pMwXrGp09NbUB0erOFyB">
     <section class="settings-sheet" data-page-node-id="l4EKsPI3OoB5M8Aiwf6CX7">
       <div class="settings-head" data-page-node-id="ICqdTY6elHOTAnZW6Sg3YP"><div data-page-node-id="RIYGkO8iFux0aFbtoDu5Ob"><p class="eyebrow" data-page-node-id="4rwrRbiosADNdC2PMOjpnQ">训练计划</p><h2 id="planSheetTitle" data-page-node-id="WmO7kLJrMLNf5A9ngOVT4B">编辑周计划</h2></div><button class="sheet-close" data-action="close-plan-sheet" aria-label="关闭" data-page-node-id="b8DPfhjMReKNwEJyDr9ccF">×</button></div>
+      <div class="plan-budget" id="planBudget">
+        <label>每周天数<input type="number" id="pbDays" inputmode="numeric" min="1" max="6" step="1" value="3"></label>
+        <label>每次分钟<select id="pbMin"><option>30</option><option selected>45</option><option>60</option><option>90</option></select></label>
+        <label>场地<select id="pbPlace"><option value="home">宿舍/家</option><option value="gym">健身房</option><option value="out">户外</option></select></label>
+      </div>
+      <p class="plan-budget-note" id="planBudgetNote"></p>
       <div class="plan-bar" id="planBar"></div>
       <div class="plan-tpl" id="planTpl">
         <button type="button" data-plankit="p3">三分化 推/拉/腿</button>
@@ -4046,7 +4070,8 @@ html[data-skin="ink"] i{background:#eef0ee;background-image:radial-gradient(56px
         <input type="text" id="exdSearch" placeholder="搜索动作名" data-page-node-id="dIABzvGoxG4LS7NZ4bhujn">
         <select id="exdMuscle" class="wsel" data-page-node-id="xHDyI58ypb0khC8jQu9m2I"><option value="" data-page-node-id="FRbnP5EQigJ0Evrhz1PHf1">全部肌群</option></select>
         <select id="exdEquip" class="wsel" data-page-node-id="QsQPZCrWTje6ztkA7gV4Gx"><option value="" data-page-node-id="s61bc880I5pfIkZO4AkgHN">全部器械</option></select>
-        <label class="ex-giftoggle" data-page-node-id="60HFC1xISqLmk6iEMALh8G"><input type="checkbox" id="exdGif" data-page-node-id="A5sjVICSrWlcxm26FGX4rs"><span data-page-node-id="IQrOr1Pn5RjpppamM5Xn5t">有图优先</span></label>
+        <label class="ex-giftoggle"><input type="checkbox" id="exdGif" data-page-node-id="A5sjVICSrWlcxm26FGX4rs"><span data-page-node-id="IQrOr1Pn5RjpppamM5Xn5t">有图优先</span></label>
+        <label class="ex-giftoggle"><input type="checkbox" id="exdCan"><span>只显示能做的</span></label>
       </div>
       <div class="exd-body ex-grid" id="exdGrid" data-page-node-id="nzMzOKIguEVkUA2KTXWEM9"></div>
       <div class="exd-foot" id="exdFoot" data-page-node-id="D5ZDHfFHtEkWVJFAxgtLzi"><button class="btn ghost" data-action="close-ex-drawer" type="button" data-page-node-id="FX3Ds9bx8OJFWfNCO9Y0Io">取消</button><button class="btn primary" data-act="exdConfirm" type="button" id="exdConfirmBtn" data-page-node-id="lsFRSHX2twj02hrbC5LPbm">加入 0 个动作</button></div>
@@ -7007,6 +7032,7 @@ html[data-skin="ink"] i{background:#eef0ee;background-image:radial-gradient(56px
     if(!didSets){rec.noSets=true;rec.partial=true;}
     if(!state.fitTrain||typeof state.fitTrain!=='object')state.fitTrain={};
     if(!Array.isArray(state.fitTrain.log))state.fitTrain.log=[];
+    rec.activeDone=true;
     state.fitTrain.log.push(rec);
     state.fitTrain.today={date:isoDate(),startedAt:0,done:{},adj:{}};
     if(ftRestTimer){clearInterval(ftRestTimer);ftRestTimer=null;ftRestUntil=0;}
@@ -7162,7 +7188,7 @@ html[data-skin="ink"] i{background:#eef0ee;background-image:radial-gradient(56px
   function addFtQuick(){const sel=document.getElementById('ftQName'),name=((sel&&sel.value)||'').trim();if(!name){toast('请先选动作');return;}const w=Number(document.getElementById('ftQWeight').value),s=Number(document.getElementById('ftQSets').value);if(!Number.isFinite(w)||w<0){toast('重量请填数字');return;}if(!Number.isInteger(s)||s<1){toast('组数至少 1');return;}const d=new Date(),hh=String(d.getHours()).padStart(2,'0'),mm=String(d.getMinutes()).padStart(2,'0');ftQuickStore().quickLogs.unshift({date:isoDate(),time:hh+':'+mm,name:name,weight:w,sets:s});saveState();ftQuickPersist();renderFtQuickList();toast('记下了');}
   function renderFitTrain(){
     ftPlanSync();
-    renderFtWeekRow();renderFtRecovery();renderFtReview();renderFtTotals();renderFtCycle();renderFtGear();renderFtPref();renderFtPlanGap();renderFtFavWeek();
+    renderFtWeekRow();renderFtRecovery();renderFtReview();renderFtTotals();renderFtCycle();renderFtGear();renderFtPref();renderFtPlanGap();renderFtFavWeek();renderPlanLibrary();
     const planEl=document.getElementById('ftPlanList');if(!planEl)return;
     const tst0=ftTodayState();
     const dow=String(tst0.planKey),hasSched=state.fitTrain&&state.fitTrain.schedule&&Object.keys(state.fitTrain.schedule).length;
@@ -7350,7 +7376,7 @@ html[data-skin="ink"] i{background:#eef0ee;background-image:radial-gradient(56px
   }
   function ftLogDetailHTML(r){
     if(!r||!Array.isArray(r.parts))return '<p class="wempty">旧格式记录 · 无法展开明细</p>';
-    return r.parts.map(p=>'<div class="wb-row"><span class="wb-name">'+escapeHtml(p.muscle||'')+'</span><div class="wb-nodes">'+(p.actions||[]).map(a=>{
+    return (r.aiNote?'<div class="wblog-ai"><b>'+escapeHtml(r.aiNote.verdict||'训练判断')+'</b>'+(r.aiNote.next?'<span>下次：'+escapeHtml(r.aiNote.next)+'</span>':'')+(r.feedback?'<span>反馈：'+escapeHtml([r.feedback.rpe,r.feedback.feel,r.feedback.discomfort].filter(Boolean).join(' · '))+'</span>':'')+'</div>':'')+r.parts.map(p=>'<div class="wb-row"><span class="wb-name">'+escapeHtml(p.muscle||'')+'</span><div class="wb-nodes">'+(p.actions||[]).map(a=>{
       const sets=(a.doneSets||[]).map(s=>((s.weight>0?s.weight+'kg×':'')+s.reps+'次')).join(' / ');
       return '<span class="wnode" data-s="1">'+escapeHtml(a.name||ftActById(a.aid).name)+' '+escapeHtml(sets||'无完成组')+'</span>';
     }).join('')+'</div></div>').join('');
@@ -11074,6 +11100,12 @@ html[data-skin="ink"] i{background:#eef0ee;background-image:radial-gradient(56px
   document.getElementById('exdMuscle').addEventListener('change',renderExdGrid);
   document.getElementById('exdEquip').addEventListener('change',renderExdGrid);
   document.getElementById('exdGif').addEventListener('change',renderExdGrid);
+  document.getElementById('exdCan').addEventListener('change',renderExdGrid);
+  document.addEventListener('change',function(e){
+    if(e.target.hasAttribute&&e.target.hasAttribute('data-fwmin')){ftWiz.minutes=Number(e.target.value)||45;return;}
+    if(e.target.hasAttribute&&e.target.hasAttribute('data-fwplace')){ftWiz.place=e.target.value||'home';return;}
+    if(e.target.closest&&e.target.closest('#planBudget'))planBudgetNote();
+  });
   document.getElementById('ftLibFile').addEventListener('change',e=>{
     const f=e.target.files&&e.target.files[0];if(!f)return;
     const rd=new FileReader();
@@ -11367,6 +11399,8 @@ html[data-skin="ink"] i{background:#eef0ee;background-image:radial-gradient(56px
     if(event.target.classList&&event.target.classList.contains('ftcf')){closeFtFinish();return;}
     if(event.target.closest('[data-act="trEnd"]')){openFtFinish();return;}
     if(event.target.closest('[data-act="trClose"]')){closeTrainSheet();return;}
+    const fbBtn=event.target.closest('[data-fbset]');
+    if(fbBtn){ftSetFeedback(fbBtn.dataset.fbset,fbBtn.dataset.fbv);return;}
     if(event.target.closest('[data-act="ftRestSkip"]')){if(ftRestTimer){clearInterval(ftRestTimer);ftRestTimer=null;}ftRestUntil=0;['ftRestBar','trRest'].forEach(id=>{const b=document.getElementById(id);if(b){b.hidden=true;b.innerHTML='';}});toast('休息跳过');return;}
     if(event.target.closest('[data-act="ftRestAdd"]')){ftRestBump(15);toast('加 15 秒');return;}
     if(event.target.closest('[data-act="ftRestSub"]')){ftRestBump(-15);toast('减 15 秒');return;}
@@ -11398,6 +11432,17 @@ html[data-skin="ink"] i{background:#eef0ee;background-image:radial-gradient(56px
     if(event.target.closest('[data-act="ftPlanEdit"]')){openPlanSheet();return;}
     if(event.target.closest('[data-plantpl]')){var tpl=document.getElementById('planTpl');if(tpl)tpl.classList.toggle('on');return;}
     if(event.target.closest('[data-plansel]')){ftPlanSwitch(event.target.closest('[data-plansel]').dataset.plansel);return;}
+    const plib=event.target.closest('[data-plact]');
+    if(plib){
+      const id=plib.dataset.id,act=plib.dataset.plact;
+      if(act==='use')ftPlanSwitch(id);
+      else if(act==='edit'){ftPlanSwitch(id);openPlanSheet();}
+      else if(act==='copy')ftPlanCopy(id);
+      else if(act==='rename')ftPlanRename(id);
+      else if(act==='del')ftPlanRemove(id);
+      return;
+    }
+    if(event.target.closest('[data-act="planNewWiz"]')){ftWizOpen();return;}
     if(event.target.closest('[data-plankit]')){ftPlanAdd(event.target.closest('[data-plankit]').dataset.plankit);return;}
     if(event.target.closest('[data-plandel]')){ftPlanDelete();return;}
     const paBtn=event.target.closest('[data-planact]');
@@ -11915,6 +11960,31 @@ html[data-skin="ink"] i{background:#eef0ee;background-image:radial-gradient(56px
     return '<div class="trd-ai"><b>这次看得出的</b>'+lines.map(function(t){return '<p>'+escapeHtml(t)+'</p>';}).join('')+
       '<p class="trd-next">下次：'+escapeHtml(next)+'</p></div>';
   }
+  /* 练后主观反馈 → 本地规则判断（不接外部 API），写回日志给下次计划用 */
+  function ftJudge(rec,fb){
+    var plan=Number(rec.planSets||rec.totalSets||0),did=Number(rec.totalSets||0);
+    var rate=plan?did/plan:1,reasons=[],next='';
+    var verdict=rate>=0.999?'完成度高，按这个节奏走':(rate>=0.6?'收尾正常，别急着加量':'今天状态一般，先稳住');
+    reasons.push('计划 '+did+'/'+plan+' 组'+(rec.durationMin?' · '+rec.durationMin+' 分钟':''));
+    if(rec.volume>0)reasons.push('容量 '+Math.round(rec.volume)+' kg'+(rec.volumePrev?' · 比上次 '+Math.round((rec.volume-rec.volumePrev)/rec.volumePrev*100)+'%':''));
+    var night=ftBandNight();
+    if(night&&night.score!=null&&night.score<60){reasons.push('昨晚睡眠 '+night.score+' 分，偏低');next='明天降一组，多睡一会儿再上强度';}
+    if(fb.rpe==='吃力'){reasons.push('你自己觉得吃力');next=next||'下次同动作减 1 组或降 1 到 2 kg';}
+    else if(fb.rpe==='轻'&&rate>=0.999){reasons.push('主观强度偏轻');next=next||'下次同动作加 1 组，别一次加太多重量';}
+    if(fb.feel==='找不到'){reasons.push('目标肌群没找到发力');next='先用轻重量做 1 组慢速找感觉，再加重量';}
+    if(fb.feel==='有代偿'){reasons.push('有代偿');next='换一个更稳的动作或降重量，动作质量优先';}
+    if(fb.discomfort&&fb.discomfort!=='没有'){reasons.push(''+fb.discomfort+' 不舒服');next='避开这个部位的动作，不舒服就停，别硬顶';}
+    if(!next)next=rate>=0.999?'下次同一个动作加 1 组，或每组多重 1kg':'把没练完的部位排进下次，不从零开始';
+    return {verdict:verdict,reasons:reasons,next:next};
+  }
+  function ftSetFeedback(k,v){
+    var logs=ftLogAll(),rec=null;
+    for(var i=logs.length-1;i>=0;i--)if(logs[i]&&logs[i].activeDone){rec=logs[i];break;}
+    if(!rec)return;
+    rec.feedback=rec.feedback||{};rec.feedback[k]=v;
+    rec.aiNote=ftJudge(rec,rec.feedback);
+    saveState(true);showTrainDone(rec);renderFitTrain();
+  }
   function showTrainDone(rec){
     const box=document.getElementById('trDone');if(!box)return;
     const sheet=document.getElementById('trainSheet');if(sheet&&sheet.hidden)sheet.hidden=false;
@@ -11933,6 +12003,12 @@ html[data-skin="ink"] i{background:#eef0ee;background-image:radial-gradient(56px
       '<article class="metric"><span>总次数</span><strong>'+(noSets?'—':rec.totalReps+' 次')+'</strong></article>'+
       '<article class="metric"><span>容量</span><strong>'+(rec.volume>0?Math.round(rec.volume)+' kg':'—')+'</strong></article></div>'+
       ftCoach(rec)+
+      '<div class="trd-fb"><b>今天感觉怎么样</b>'+
+      '<div class="trd-fbrow"><span>强度</span>'+['轻','适中','吃力'].map(v=>'<button type="button" data-fbset="rpe" data-fbv="'+v+'"'+((rec.feedback&&rec.feedback.rpe)===v?' class="on"':'')+'>'+v+'</button>').join('')+'</div>'+
+      '<div class="trd-fbrow"><span>发力</span>'+['有感觉','找不到','有代偿'].map(v=>'<button type="button" data-fbset="feel" data-fbv="'+v+'"'+((rec.feedback&&rec.feedback.feel)===v?' class="on"':'')+'>'+v+'</button>').join('')+'</div>'+
+      '<div class="trd-fbrow"><span>不适</span>'+['没有','肩','腰','膝'].map(v=>'<button type="button" data-fbset="discomfort" data-fbv="'+v+'"'+((rec.feedback&&rec.feedback.discomfort)===v?' class="on"':'')+'>'+v+'</button>').join('')+'</div>'+
+      (rec.aiNote?'<div class="trd-judge"><b>'+escapeHtml(rec.aiNote.verdict)+'</b>'+(rec.aiNote.reasons||[]).map(t=>'<p>'+escapeHtml(t)+'</p>').join('')+'<p class="trd-next">下次：'+escapeHtml(rec.aiNote.next||'')+'</p></div>':'<p class="trd-fbhint">选一下，下面会给你一句判断，写进日志，下次排计划会看。</p>')+
+      '</div>'+
       '<button class="wbtn dbtn-solid tr-bigbtn" data-act="trClose">好的</button></div>';
     box.hidden=false;
     ftWakeOff();
@@ -12017,6 +12093,59 @@ html[data-skin="ink"] i{background:#eef0ee;background-image:radial-gradient(56px
       return '<button type="button" class="pl-chip'+(p.id===cur?' on':'')+'" data-plansel="'+escapeHtml(p.id)+'">'+escapeHtml(p.name)+'</button>';
     }).join('')+'<button type="button" class="pl-chip add" data-plantpl="1" aria-label="新建计划">＋ 新建</button>';
   }
+  /* 计划库：一卡一套，启用/复制/改名/删除都在这一处 */
+  function ftPlanBudget(p){
+    const b=(p&&p.budget)||{};
+    return {days:Math.min(6,Math.max(1,Number(b.days)||countPlanDays(p&&p.days))),minutes:Math.min(180,Math.max(15,Number(b.minutes)||45)),place:b.place||'home'};
+  }
+  function countPlanDays(days){let n=0;Object.keys(days||{}).forEach(k=>{const p=days[k];if(p&&Array.isArray(p.parts)&&p.parts.length)n++;});return n||3;}
+  function ftPlanCost(p){
+    let min=0;Object.keys((p&&p.days)||{}).forEach(d=>{
+      const parts=p.days[d].parts||[];parts.forEach(pt=>(pt.actions||[]).forEach(a=>{
+        const sets=Number(a.sets)||3,reps=Number(a.reps)||10,rest=Number(a.rest)||60,dur=Number(a.durationSec)||0;
+        min+=(dur?dur:reps*3+rest)*sets/60;
+      }));
+    });return Math.round(min);
+  }
+  function renderPlanLibrary(){
+    const box=document.getElementById('planLibrary');if(!box)return;
+    const ps=ftPlansEnsure(),cur=state.fitTrain.planId,note=document.getElementById('planLibNote');
+    if(note)note.textContent=ps.length+' 套';
+    box.innerHTML=ps.map(function(p){
+      const b=ftPlanBudget(p),cost=ftPlanCost(p),on=p.id===cur;
+      const parts=Object.keys(p.days||{}).reduce((s,d)=>s+(((p.days[d]||{}).parts||[]).length),0);
+      return '<div class="pllib'+(on?' on':'')+'" data-plib="'+escapeHtml(p.id)+'">'+
+        '<div class="pllib-top"><button type="button" class="pllib-main" data-plact="use" data-id="'+escapeHtml(p.id)+'"><b>'+escapeHtml(p.name)+(on?'<em>使用中</em>':'')+'</b><span>'+b.days+' 天/周 · '+b.minutes+' 分钟/次 · '+(b.place==='gym'?'健身房':b.place==='out'?'户外':'宿舍/家')+'</span></button>'+
+        '<button type="button" class="pllib-btn" data-plact="edit" data-id="'+escapeHtml(p.id)+'" aria-label="编辑">编辑</button></div>'+
+        '<div class="pllib-meta"><span>'+parts+' 个部位 · 约 '+cost+' 分钟</span><span><button type="button" data-plact="copy" data-id="'+escapeHtml(p.id)+'">复制</button><button type="button" data-plact="rename" data-id="'+escapeHtml(p.id)+'">改名</button>'+(ps.length>1?'<button type="button" data-plact="del" data-id="'+escapeHtml(p.id)+'">删除</button>':'')+'</span></div>'+
+        '</div>';
+    }).join('');
+  }
+  function ftPlanById(id){const ps=ftPlansEnsure();for(let i=0;i<ps.length;i++)if(ps[i].id===id)return ps[i];return null;}
+  function ftPlanCopy(id){
+    const p=ftPlanById(id);if(!p)return;
+    ftPlanSync();const ps=ftPlansEnsure();
+    let nm=p.name+' 副本',n=2;while(ps.some(x=>x.name===nm)){nm=p.name+' 副本 '+n++;}
+    const np={id:'pl'+Date.now().toString(36),name:nm,days:JSON.parse(JSON.stringify(p.days||{})),budget:JSON.parse(JSON.stringify(p.budget||{}))};
+    ps.push(np);state.fitTrain.planId=np.id;state.fitTrain.schedule=JSON.parse(JSON.stringify(np.days));planDraft=JSON.parse(JSON.stringify(np.days));
+    saveState(true);renderPlanLibrary();renderPlanBar();renderPlanDow();renderPlanDay();renderFitTrain();toast('已复制为「'+nm+'」');
+  }
+  function ftPlanRename(id){
+    const p=ftPlanById(id);if(!p)return;
+    const v=prompt('给这套计划起个名字',p.name);
+    if(!v||!v.trim())return;
+    p.name=v.trim().slice(0,24);saveState(true);renderPlanLibrary();renderPlanBar();if(typeof renderFitTrain==='function')renderFitTrain();
+  }
+  function ftPlanRemove(id){
+    const ps=ftPlansEnsure();if(ps.length<=1){toast('只剩这一套，保留它');return;}
+    const p=ftPlanById(id);if(!p||!confirm('删掉「'+p.name+'」？这套里的动作会一起没掉。'))return;
+    state.fitTrain.plans=ps.filter(x=>x.id!==id);
+    if(state.fitTrain.planId===id){
+      const next=state.fitTrain.plans[0];state.fitTrain.planId=next.id;
+      state.fitTrain.schedule=JSON.parse(JSON.stringify(next.days||{}));planDraft=JSON.parse(JSON.stringify(next.days||{}));
+    }
+    saveState(true);renderPlanLibrary();renderPlanBar();renderPlanDow();renderPlanDay();renderFitTrain();
+  }
   function ftPlanSwitch(id){
     var ps=ftPlansEnsure(),p=null;
     for(var i=0;i<ps.length;i++)if(ps[i].id===id)p=ps[i];
@@ -12068,6 +12197,9 @@ html[data-skin="ink"] i{background:#eef0ee;background-image:radial-gradient(56px
     if(!state.fitTrain.schedule||typeof state.fitTrain.schedule!=='object')state.fitTrain.schedule={};
     planDraft=JSON.parse(JSON.stringify(state.fitTrain.schedule));
     planEditDow=String(new Date().getDay());
+    const p=ftActivePlan(),b=ftPlanBudget(p);
+    const bd=document.getElementById('pbDays'),bm=document.getElementById('pbMin'),bp=document.getElementById('pbPlace');
+    if(bd)bd.value=b.days;if(bm)bm.value=String(b.minutes);if(bp)bp.value=b.place;
     document.getElementById('planSheet').hidden=false;
     renderPlanBar();renderPlanDow();renderPlanDay();
   }
@@ -12075,10 +12207,10 @@ html[data-skin="ink"] i{background:#eef0ee;background-image:radial-gradient(56px
   const FT_WIZ_MUSCLES=['胸','背','肩','手臂','腿','小腿','核心'];
   const FT_WIZ_DOW={2:[1,4],3:[1,3,5],4:[1,2,4,5],5:[1,2,3,4,5],6:[1,2,3,4,5,6]};
   const FT_WIZ_DN=['日','一','二','三','四','五','六'];
-  let ftWiz={step:1,days:3,mus:[]};
+  let ftWiz={step:1,days:3,mus:[],minutes:45,place:'home'};
   function ftWizMusOk(m){return ftPickActs(m,1).length>0;}
   function ftWizOpen(){
-    ftWiz={step:1,days:3,mus:[]};
+    ftWiz={step:1,days:3,mus:[],minutes:45,place:'home'};
     ftWizPaint();
     document.getElementById('ftWizSheet').hidden=false;
   }
@@ -12087,7 +12219,9 @@ html[data-skin="ink"] i{background:#eef0ee;background-image:radial-gradient(56px
     let h='<p class="fw-step">第 '+ftWiz.step+' 步，共 3 步</p>';
     if(ftWiz.step===1){
       h+='<div class="fw-days">'+[2,3,4,5,6].map(function(d){return '<button type="button" data-fwday="'+d+'"'+(d===ftWiz.days?' class="on"':'')+'>'+d+'</button>';}).join('')+'</div>';
-      h+='<p class="fw-hint">一周想练几天？后面随时还能改。</p>';
+      h+='<p class="fw-hint">一周想练几天？下面定每次时长和场地，排的动作会跟着砍。</p>';
+      h+='<div class="fw-budget"><label>每次分钟<select data-fwmin>'+[30,45,60,90].map(m=>'<option value="'+m+'"'+(m===ftWiz.minutes?' selected':'')+'>'+m+'</option>').join('')+'</select></label>'+
+        '<label>场地<select data-fwplace><option value="home"'+(ftWiz.place==='home'?' selected':'')+'>宿舍/家</option><option value="gym"'+(ftWiz.place==='gym'?' selected':'')+'>健身房</option><option value="out"'+(ftWiz.place==='out'?' selected':'')+'>户外</option></select></label></div>';
       h+='<div class="fw-acts"><button type="button" class="fw-next" data-act="ftWizNext">选好了，下一步</button></div>';
     }else if(ftWiz.step===2){
       h+='<div class="fw-mus">'+FT_WIZ_MUSCLES.map(function(m){
@@ -12120,13 +12254,13 @@ html[data-skin="ink"] i{background:#eef0ee;background-image:radial-gradient(56px
     let nm=name,n=2;while(ps.some(function(p){return p.name===nm;})){nm=name+' '+n;n++;}
     const id='pl'+Date.now().toString(36);
     ftPlanSync();
-    ps.push({id:id,name:nm,days:days});
+    ps.push({id:id,name:nm,days:days,budget:{days:ftWiz.days,minutes:ftWiz.minutes,place:ftWiz.place}});
     state.fitTrain.planId=id;
     state.fitTrain.schedule=JSON.parse(JSON.stringify(days));
     planDraft=JSON.parse(JSON.stringify(days));
     saveState(true);
     document.getElementById('ftWizSheet').hidden=true;
-    renderPlanBar();renderPlanDow();renderPlanDay();
+    renderPlanLibrary();renderPlanBar();renderPlanDow();renderPlanDay();
     if(typeof renderFitTrain==='function')renderFitTrain();
     toast('已新建「'+nm+'」，进编辑可以逐个调');
   }
@@ -12148,17 +12282,34 @@ html[data-skin="ink"] i{background:#eef0ee;background-image:radial-gradient(56px
     const nm=(meta&&meta.name)||a.aid;
     const lack=(meta&&!ftCanDo(meta))?('缺 '+ftLackName(meta)):'';
     const fav=ftFavs().indexOf(a.aid)>-1;
+    const gif=meta&&meta.gif?('<span class="pa-thumb">'+ftImgHTML(meta.gif,'',' loading="lazy"')+'</span>'):'';
     return '<div class="plan-act" data-part="'+pi+'" data-ai="'+ai+'">'+
-      '<div class="pa-top"><button type="button" class="pa-name" data-pfaid="'+escapeHtml(a.aid)+'" data-planact="'+pi+','+ai+'">'+
+      '<div class="pa-top">'+gif+'<button type="button" class="pa-name" data-pfaid="'+escapeHtml(a.aid)+'" data-planact="'+pi+','+ai+'">'+
         '<span>'+escapeHtml(nm)+'</span>'+(fav?'<em>★</em>':'')+(lack?'<i>'+escapeHtml(lack)+'</i>':'')+'<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>'+
       '</button>'+
       '<button type="button" class="pa-x" data-pdel="action" data-part="'+pi+'" data-ai="'+ai+'" aria-label="移除这个动作"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>'+
       '<button type="button" class="pa-grip" data-grip="1" aria-label="按住拖动排序"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M7 9h10M7 12h10M7 15h10"/></svg></button></div>'+
-      '<div class="pa-grid">'+plStep('sets','组数',Number(a.sets||3),1,pi,ai)+plStep('reps','次数',Number(a.reps||10),1,pi,ai)+plStep('weight','重量',Number(a.weight||0),1.25,pi,ai)+plStep('rest','休息',Number(a.rest||60),15,pi,ai)+'</div>'+
+      '<div class="pa-grid">'+plStep('sets','组数',Number(a.sets||3),1,pi,ai)+plStep('reps','次数',Number(a.reps||10),1,pi,ai)+plStep('weight','重量',Number(a.weight||0),1.25,pi,ai)+plStep('rest','休息',Number(a.rest||60),15,pi,ai)+plStep('durationSec','时长秒',Number(a.durationSec||0),15,pi,ai)+'</div>'+
+      '<label class="pa-note"><span>发力/备注</span><input type="text" data-pf="note" data-part="'+pi+'" data-ai="'+ai+'" value="'+escapeHtml(a.note||'')+'" placeholder="如：肩别耸，胸发力" maxlength="40"></label>'+
       '</div>';
+  }
+  function planBudgetNote(){
+    const el=document.getElementById('planBudgetNote');if(!el)return;
+    const b={days:Number((document.getElementById('pbDays')||{}).value)||3,minutes:Number((document.getElementById('pbMin')||{}).value)||45,place:(document.getElementById('pbPlace')||{}).value||'home'};
+    const cost=ftPlanCost({days:planDraft||{}}),weekly=cost*b.days;
+    const tips=[];
+    if(cost>b.minutes+2)tips.push('单次约 '+cost+' 分钟，超出预算 '+(cost-b.minutes)+' 分钟，建议减动作或每组休息');
+    if(b.days>=3&&Object.keys(planDraft||{}).length>b.days+1)tips.push('安排了 '+Object.keys(planDraft).length+' 天，超过你设的 '+b.days+' 天');
+    /* 48h 间隔：相邻两天练同一肌群就提醒 */
+    const byDay={};Object.keys(planDraft||{}).forEach(d=>{((planDraft[d]||{}).parts||[]).forEach(p=>{if(p.muscle)(byDay[p.muscle]=byDay[p.muscle]||[]).push(Number(d));});});
+    Object.keys(byDay).forEach(m=>{const ds=byDay[m];for(let i=0;i<ds.length;i++)for(let j=i+1;j<ds.length;j++){const gap=Math.min(Math.abs(ds[i]-ds[j]),7-Math.abs(ds[i]-ds[j]));if(gap<2){tips.push(m+' 两天内连着练，间隔建议 ≥48 小时');i=ds.length;j=0;break;}}});
+    if(!tips.length)el.textContent='按你的时间预算和场地排好了 · 单次约 '+Math.min(cost,b.minutes)+' 分钟';
+    else el.textContent=tips.join(' · ');
+    el.classList.toggle('is-warn',tips.length>0);
   }
   function renderPlanDay(){
     const box=document.getElementById('planDayBody');if(!box)return;
+    planBudgetNote();
     const day=planDay()||[],lib=ftLib(),dowName=FT_DAYS[Number(planEditDow)];
     if(!day.length){
       box.innerHTML='<div class="pl-empty"><b>周'+dowName+' 还是空的</b><p>先加一个部位（胸、背、腿之类），再从动作库挑动作填进去。</p></div>'+
@@ -12187,7 +12338,9 @@ html[data-skin="ink"] i{background:#eef0ee;background-image:radial-gradient(56px
           sets:Math.max(1,Number((row.querySelector('[data-pf="sets"]')||{}).value)||a.sets||3),
           reps:Math.max(1,Number((row.querySelector('[data-pf="reps"]')||{}).value)||a.reps||10),
           weight:Math.max(0,Number((row.querySelector('[data-pf="weight"]')||{}).value)||0),
-          rest:Math.max(0,Number((row.querySelector('[data-pf="rest"]')||{}).value)||60)};
+          rest:Math.max(0,Number((row.querySelector('[data-pf="rest"]')||{}).value)||60),
+          durationSec:Math.max(0,Number((row.querySelector('[data-pf="durationSec"]')||{}).value)||0),
+          note:String(((row.querySelector('[data-pf="note"]')||{}).value)||'').trim().slice(0,40)};
       });
     });
   }
@@ -12197,8 +12350,10 @@ html[data-skin="ink"] i{background:#eef0ee;background-image:radial-gradient(56px
     Object.keys(planDraft||{}).forEach(d=>{
       const day=planDraft[d];
       const parts=(day&&Array.isArray(day.parts))?day.parts.filter(p=>p&&((p.actions||[]).length||(p.muscle||'').trim())):[];
-      if(parts.length)out[d]={parts:parts.map(p=>({muscle:(p.muscle||'').trim(),actions:(p.actions||[]).map(a=>({aid:a.aid,sets:a.sets,reps:a.reps,weight:a.weight||0,rest:a.rest||60}))}))};
+      if(parts.length)out[d]={parts:parts.map(p=>({muscle:(p.muscle||'').trim(),actions:(p.actions||[]).map(a=>({aid:a.aid,sets:a.sets,reps:a.reps,weight:a.weight||0,rest:a.rest||60,durationSec:Number(a.durationSec)||0,note:a.note||''}))}))};
     });
+    const p=ftActivePlan();
+    if(p){p.budget={days:Math.min(6,Math.max(1,Number((document.getElementById('pbDays')||{}).value)||3)),minutes:Number((document.getElementById('pbMin')||{}).value)||45,place:(document.getElementById('pbPlace')||{}).value||'home'};}
     state.fitTrain.schedule=out;ftPlanSync();saveState(true);renderFitTrain();
     document.getElementById('planSheet').hidden=true;
     toast('周计划已保存');
@@ -12287,7 +12442,7 @@ html[data-skin="ink"] i{background:#eef0ee;background-image:radial-gradient(56px
       equip:document.getElementById('exdEquip').value,
       gifOnly:false,
       gifFirst:document.getElementById('exdGif').checked
-    });
+    }).filter(x=>!document.getElementById('exdCan').checked||ftCanDo(x));
     box.innerHTML=list.length?list.map(x=>exCardHTML(x,'pick',exdMode==='multi'&&!!exdPicked[x.id])).join(''):'<p class="wempty-task">没有匹配的动作</p>';
     /* 首屏 8 张改成立即加载（2026-11-06）：动图单个 100-190KB，全懒加载时打开抽屉一片空白，
        像图坏了。前 8 张先拉，其余仍懒加载，滚到再下。 */
@@ -13795,6 +13950,17 @@ html[data-skin="ink"] i{background:#eef0ee;background-image:radial-gradient(56px
 #planSheet .pa-name em{flex:none;color:#c9a03a;font-style:normal;font-size:12px}
 #planSheet .pa-name i{flex:none;color:#b0453a;font-style:normal;font-size:11px;background:#fdeeec;border-radius:6px;padding:2px 5px}
 #planSheet .pa-name svg{flex:none;width:15px;height:15px;fill:none;stroke:#b3a696;stroke-width:1.8}
+#fsec-plan .pllib{border:1px solid var(--line);border-radius:14px;padding:11px 12px;margin-bottom:8px;background:var(--card)}
+#fsec-plan .pllib.on{border-color:#8f6e86;background:linear-gradient(0deg,rgba(77,48,69,.035),rgba(77,48,69,.035))}
+#fsec-plan .pllib-top{display:flex;align-items:center;gap:8px}
+#fsec-plan .pllib-main{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;border:0;background:none;font:inherit;color:inherit;cursor:pointer;padding:2px 0}
+#fsec-plan .pllib-main b{font-size:14px;color:var(--ink);display:flex;align-items:center;gap:6px}
+#fsec-plan .pllib-main em{font-style:normal;font-size:10px;padding:2px 6px;border-radius:999px;background:#4d3045;color:#fff}
+#fsec-plan .pllib-main span{font-size:11.5px;color:var(--muted)}
+#fsec-plan .pllib-btn{flex:none;min-height:32px;padding:0 10px;border:1px solid var(--line);border-radius:9px;background:transparent;font:inherit;font-size:12px;font-weight:700;color:var(--muted);cursor:pointer}
+#fsec-plan .pllib-meta{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:7px;padding-top:7px;border-top:1px solid var(--line);font-size:11.5px;color:var(--muted)}
+#fsec-plan .pllib-meta button{border:0;background:none;font:inherit;font-size:11.5px;color:var(--muted);padding:5px 6px;min-height:30px;cursor:pointer;text-decoration:underline;text-underline-offset:2px}
+#fsec-plan .pllib-meta button:active{color:#a5533a}
 #planSheet .plan-bar{display:flex;gap:6px;overflow-x:auto;padding:10px 14px 6px;flex:0 0 auto;background:#fbf7f0;-webkit-overflow-scrolling:touch;scrollbar-width:none}
 #planSheet .plan-bar::-webkit-scrollbar{display:none}
 #planSheet #planDayBody{flex:1 1 auto;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch}
@@ -13827,6 +13993,11 @@ html[data-skin="ink"] i{background:#eef0ee;background-image:radial-gradient(56px
   #planDayBody .pl-fl{font-size:10px;margin-bottom:5px}
   #planDayBody .pl-muscle{font-size:20px}
   #planDayBody .pa-top{padding:13px 13px 0}
+#planDayBody .pa-thumb{display:block;width:40px;height:40px;flex:none;border-radius:9px;overflow:hidden;background:#f2ede4}
+#planDayBody .pa-thumb picture,#planDayBody .pa-thumb img{display:block;width:100%;height:100%;object-fit:cover}
+#planDayBody .pa-note{display:flex;align-items:center;gap:8px;padding:0 13px 10px;color:#9a8b7c;font-size:11.5px}
+#planDayBody .pa-note input{flex:1;min-width:0;min-height:32px;border:0;border-bottom:1px solid var(--line);background:transparent;font:inherit;font-size:12.5px;color:var(--ink)}
+#planDayBody .pa-note input::placeholder{color:#b6aa9c}
   #planDayBody .pa-top select{font-size:15.5px;min-height:30px}
   #planDayBody .pl-empty{padding:34px 22px}
 }
@@ -13858,7 +14029,7 @@ html[data-skin="ink"] i{background:#eef0ee;background-image:radial-gradient(56px
 #planDayBody .pa-grip:active{background:var(--plum);color:#fff}
 
 /* 步进器 2×2 */
-#planDayBody .pa-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin:8px 0 0;padding:0 10px 10px}
+#planDayBody .pa-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin:8px 0 0;padding:0 10px 10px}
 #planDayBody .pl-f{min-width:0;padding:5px 4px 6px;border-radius:9px;background:#f7f1e7}
 #planDayBody .pl-fl{display:block;margin:0 0 3px;text-align:center;font-size:9px;font-weight:800;letter-spacing:.03em;color:#a89a86}
 #planDayBody .pl-srow{display:flex;align-items:center;gap:4px;min-width:0}
@@ -13985,6 +14156,14 @@ html{scrollbar-gutter:stable}
 .fw-mus button.on{background:#0C6B45;border-color:#0C6B45;color:#fff;font-weight:800}
 .fw-mus button:disabled{opacity:.42;cursor:default}
 .fw-hint{font-size:11px;color:#a2988b;line-height:1.6}
+.fw-budget{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:8px 0}
+.fw-budget label{display:flex;flex-direction:column;gap:4px;font-size:11.5px;color:#8a7d6e}
+.fw-budget select{min-height:40px;border:1px solid #e3e9df;border-radius:10px;background:#fff;color:var(--ink);font:inherit;font-size:14px;padding:0 8px}
+#planSheet .plan-budget{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:10px 14px 4px;flex:0 0 auto;background:#fbf7f0}
+#planSheet .plan-budget label{display:flex;flex-direction:column;gap:3px;font-size:11px;color:#8a7d6e;min-width:0}
+#planSheet .plan-budget input,#planSheet .plan-budget select{width:100%;min-width:0;min-height:34px;border:1px solid #ddd3c4;border-radius:9px;background:#fff;color:var(--ink);font:inherit;font-size:13px;padding:0 6px}
+#planSheet .plan-budget-note{margin:0;padding:4px 14px 0;background:#fbf7f0;font-size:11px;line-height:1.5;color:#9a8b7c;flex:0 0 auto}
+#planSheet .plan-budget-note.is-warn{color:#a5533a}
 .fw-acts{display:flex;gap:8px;margin-top:4px}
 .fw-acts button{min-height:42px;border:0;border-radius:11px;font:inherit;font-size:13px;font-weight:800;cursor:pointer;-webkit-appearance:none;appearance:none}
 .fw-back{flex:1;background:#F1EDE6;color:#6d6255}
