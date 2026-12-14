@@ -416,11 +416,40 @@ body:has(.view.active:not(#view-dashboard)) .topbar{display:none}.topbar .top-ac
 .ai-cap-no{font-size:10.5px;font-weight:700;white-space:nowrap;color:#9a8f80}
 @media(max-width:359px){.ai-caps{grid-template-columns:minmax(0,1fr)}.key-acts{grid-template-columns:1fr}}
 /* 记账选账户（2026-12-14）：这笔钱从哪个账户出/进，选完自动扣/加余额 */
-.accbar{display:flex;gap:7px;overflow-x:auto;padding:9px 14px 4px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+/* 支付账户条（2026-12-14）：旧写法被 #lgRoot button 的 ID 选择器压掉，选中没有底色，
+   现在整条用 #lgRoot 前缀，选中态=深紫底+白字+对勾；负债账户（花呗/信用卡）只在支出时可选 */
+.paybar{padding:7px 14px 1px}
+.paybar-hd.debt{margin-top:6px;padding-top:6px;border-top:1px dashed rgba(168,97,76,.24)}
+/* 负债账户一行横滑：资产通常天天用（换行全露），负债是偶发选择，横滑即可，别把分类区压没 */
+#lgRoot #accDebtBar{flex-wrap:wrap}
+.paybar-toggle{display:inline-flex;align-items:center;gap:5px;flex:none;min-height:26px;padding:0;border:0;background:none;color:#a8614c;font:inherit;font-size:10.5px;font-weight:800;letter-spacing:.04em;cursor:pointer}
+.paybar-toggle .pb-chev{width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;transition:transform .16s}
+.paybar-toggle[aria-expanded="true"] .pb-chev{transform:rotate(90deg)}
+.paybar-toggle i{font-style:normal;font-weight:600;font-size:9.5px;padding:1px 5px;border-radius:6px;background:rgba(168,97,76,.12);color:#a8614c}
+.paybar-hd.debt>em{color:#b08b7c;text-align:right;font-size:10px}
+.paybar-hd.debt>span{color:#a8614c}
+.paybar-hd.debt>em{color:#b08b7c;text-align:left}
+.paybar-hd{display:flex;align-items:baseline;gap:8px;margin:0 0 5px}
+.paybar-hd>span{flex:none;font-size:10.5px;font-weight:800;letter-spacing:.04em;color:var(--faint)}
+.paybar-hd>em{flex:1;min-width:0;font-style:normal;font-size:10.5px;color:var(--muted);text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.paybar-hd>em.warn{color:#a8614c;font-weight:600}
+.accbar{display:flex;flex-wrap:wrap;gap:6px;padding:0 0 4px}
 .accbar::-webkit-scrollbar{display:none}
-.accbar button{flex:0 0 auto;min-height:34px;padding:0 12px;border:1px solid var(--line);border-radius:17px;background:var(--card);color:#7d6f60;font:inherit;font-size:12.5px;cursor:pointer;white-space:nowrap}
-.accbar button.on{background:var(--plum);border-color:var(--plum);color:#fff;font-weight:700}
-.accbar button .b{opacity:.72;font-size:11px;margin-left:4px}
+#lgRoot .accbar button{flex:0 0 auto;display:inline-flex;align-items:center;gap:5px;min-height:36px;padding:0 11px;border:1px solid var(--line);border-radius:18px;background:var(--card);color:#7d6f60;font:inherit;font-size:12px;font-weight:600;line-height:1;white-space:nowrap;cursor:pointer;transition:background .14s,color .14s,border-color .14s,transform .12s,box-shadow .14s}
+#lgRoot .accbar button:active{transform:scale(.96)}
+#lgRoot .accbar button .pc-b{font-size:10.5px;font-weight:500;color:var(--faint);font-variant-numeric:tabular-nums}
+#lgRoot .accbar button .pc-t{font-style:normal;font-size:9.5px;font-weight:700;padding:1px 4px;border-radius:5px;background:rgba(168,97,76,.12);color:#9a5f4c;letter-spacing:.02em}
+#lgRoot .accbar button .pc-ck{display:none;width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:2.8;stroke-linecap:round;stroke-linejoin:round}
+#lgRoot .accbar button.on{background:var(--plum);border-color:var(--plum);color:#fff;font-weight:800;box-shadow:0 4px 12px rgba(77,48,69,.22)}
+#lgRoot .accbar button.on .pc-b{color:rgba(255,255,255,.76)}
+#lgRoot .accbar button.on .pc-t{background:rgba(255,255,255,.2);color:#fff}
+#lgRoot .accbar button.on .pc-ck{display:block}
+#lgRoot .accbar button.is-debt{border-style:dashed;border-color:#dcbbab;background:#fdf6f2;color:#9a5f4c}
+#lgRoot .accbar button.is-debt .pc-b{color:#b98a76}
+#lgRoot .accbar button.is-debt.on{background:#a8614c;border-color:#a8614c;border-style:solid;color:#fff}
+#lgRoot .accbar button.is-debt.on .pc-b{color:rgba(255,255,255,.8)}
+#lgRoot .accbar button.dis{opacity:.36}
+#lgRoot .accbar-sep{flex:none;align-self:center;width:1px;height:18px;margin:0 1px;background:rgba(41,37,31,.13)}
 .ai-inputbar{display:flex;gap:8px;margin-top:12px;align-items:stretch}
 .ai-inputbar input{flex:1;min-width:0;min-height:44px;padding:10px 14px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:inherit;font-size:16px}
 .ai-inputbar button{min-width:44px;min-height:44px;border:1px solid var(--line);border-radius:12px;background:var(--white);cursor:pointer;display:flex;align-items:center;justify-content:center;color:inherit}
@@ -1132,7 +1161,7 @@ html.ios-standalone body{padding-top:max(env(safe-area-inset-top),44px)}
    部署脚本 _sync_deploy.js 会在发布时把 BUILD 改成时间戳并同步写 version.json，两边自动一致。
    注意：首次仍需手动刷新一次（旧页面里还没有这段代码），之后就能自己发现更新。 */
 (function(){
-  var BUILD='20261214_2055';
+  var BUILD='20261214_2120';
   window.__RJ_BUILD=BUILD;
   var bar=function(){return document.getElementById('verBar');};
   /* 版本号写进设置页（2026-11-06）：原来关于页写死「V1.3 2026-09-23 构建」，
@@ -1452,7 +1481,17 @@ html.ios-standalone body{padding-top:max(env(safe-area-inset-top),44px)}
     </div>
   </div>
   <div class="notebar"><input id="noteInp" maxlength="20" placeholder="备注：点击填写备注"></div>
-  <div class="accbar" id="accBar" aria-label="这笔钱从哪个账户进出"></div>
+  <div class="paybar">
+    <div class="paybar-hd"><span>支付账户</span><em id="accPayHint">只记账，不动余额和欠款</em></div>
+    <div class="accbar" id="accBar" aria-label="从哪个资产账户进出"></div>
+    <div class="paybar-hd debt" id="accDebtHd" hidden>
+      <button type="button" class="paybar-toggle" id="accDebtToggle" aria-expanded="false" aria-controls="accDebtBar">
+        <svg class="pb-chev" aria-hidden="true" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg><b>负债记账</b><i id="accDebtCount"></i>
+      </button>
+      <em id="accDebtHint">用花呗/信用卡付，加进欠款</em>
+    </div>
+    <div class="accbar" id="accDebtBar" role="group" aria-label="用哪个负债账户支付" hidden></div>
+  </div>
   <div class="pad" id="pad"></div>
 </div>
 <div class="sheet" id="recSheet">
@@ -15283,18 +15322,41 @@ body:has(#view-dashboard.active) .topbar h1{font-size:26px;line-height:1.25}
     });
   }
   function addMoney(flow,cat,amount,note,accId,when){
-    var fin=B.loadFin();
-    var acc=(fin.accounts||[]).filter(function(a){return a.id===accId;})[0]||null;
-    var payload={flow:flow==='in'?'income':'expense',amount:Math.round(amount*100)/100,
-      category:cat,note:note||''};
-    if(acc){
-      payload.account=acc.id;payload.accountName=acc.name;
-      /* 选账户就同步余额：支出扣、收入加，资产页立刻能看到钱去哪了 */
-      var amt2=Math.round(amount*100)/100;
-      var base=Number(acc.amount)||0;
-      acc.amount=Math.max(0,Math.round((base+(flow==='in'?amt2:-amt2))*100)/100);
-      acc.updatedAt=Date.now();
-      B.saveFin(fin);
+    var fin=B.loadFin(),amt2=Math.round(amount*100)/100;
+    var payload={flow:flow==='in'?'income':'expense',amount:amt2,category:cat,note:note||''};
+    var key=String(accId||'');if(key&&key.indexOf(':')<0)key='a:'+key;
+    var id=key.slice(2);
+    if(key.indexOf('d:')===0){
+      /* 直接选负债台账里的平台：这笔加进它的欠款，资产余额不动 */
+      var d=(fin.debts||[]).filter(function(x){return x.id===id;})[0]||null;
+      if(!d){B.toast('这个负债账户找不到了，按「不指定」记');}
+      else if(flow==='in'){B.toast('收入不能记进负债');return false;}
+      else{
+        d.amount=Math.round(((Number(d.amount)||0)+amt2)*100)/100;d.updatedAt=Date.now();
+        payload.accountName=d.name;payload.debtId=d.id;payload.debtPay=1;
+        B.saveFin(fin);
+      }
+    }else if(key){
+      var acc=(fin.accounts||[]).filter(function(a){return a.id===id;})[0]||null;
+      if(acc&&isCredit(acc.kind)){
+        /* 信用卡/花呗这类账户本身不是钱：支出加进挂着的欠款，不动它的余额 */
+        if(flow==='in'){B.toast('收入不能记进负债');return false;}
+        var d2=(fin.debts||[]).filter(function(x){return x.accId===acc.id||(!x.accId&&x.name===acc.name);})[0]||null;
+        if(!d2){
+          d2={id:(B.uid?B.uid():('d'+Date.now().toString(36))),name:acc.name,amount:0,kind:acc.kind,accId:acc.id,createdAt:Date.now()};
+          fin.debts=fin.debts||[];fin.debts.push(d2);
+        }
+        d2.amount=Math.round(((Number(d2.amount)||0)+amt2)*100)/100;d2.updatedAt=Date.now();
+        payload.accountName=acc.name;payload.debtId=d2.id;payload.debtPay=1;
+        B.saveFin(fin);
+      }else if(acc){
+        payload.account=acc.id;payload.accountName=acc.name;
+        /* 资产账户：支出扣、收入加，资产页立刻能看到钱去哪了 */
+        var base=Number(acc.amount)||0;
+        acc.amount=Math.max(0,Math.round((base+(flow==='in'?amt2:-amt2))*100)/100);
+        acc.updatedAt=Date.now();
+        B.saveFin(fin);
+      }
     }
     if(when&&when.time)payload.time=when.time;
     return B.addRecord('money',(when&&when.date)||dateVal(),payload,true);
@@ -15516,7 +15578,7 @@ body:has(#view-dashboard.active) .topbar h1{font-size:26px;line-height:1.25}
       return '<button class="cell'+(c===cat?' on':'')+'" data-cat="'+esc(c)+'"><i>'+catIcon(c)+'</i><span>'+esc(c)+'</span></button>';
     }).join('');
     grid.querySelectorAll('[data-cat]').forEach(function(b){
-      b.addEventListener('click',function(){cat=b.dataset.cat;drawGrid();});
+      b.addEventListener('click',function(){cat=b.dataset.cat;drawGrid();payGuard();});
     });
   }
   function drawPad(){
@@ -15533,6 +15595,7 @@ body:has(#view-dashboard.active) .topbar h1{font-size:26px;line-height:1.25}
     $('#exTxt').textContent=expr?pretty(expr).replace(/([+×÷−])/g,' $1 '):'';
     var v=calc(expr);
     $('#amountTxt').textContent=(v<0?'-':'')+Math.abs(v).toFixed(2);
+    payHintPaint();
   }
   function press(k){
     if(k==='ok'){commit();return;}
@@ -15544,29 +15607,109 @@ body:has(#view-dashboard.active) .topbar h1{font-size:26px;line-height:1.25}
     expr=last2==='0'?(expr.slice(0,-1)+k):(expr+k);
     paint();
   }
-  /* ---------- 记账账户（2026-12-14）：选中的账户随记账扣/加余额 ---------- */
+  /* ---------- 记账账户（2026-12-14 重做）
+     资产账户 = 从余额扣；负债（信用卡/花呗/欠款台账）= 记进欠款。
+     负债只在「支出」可选：收入要进资产，还款从资产扣、负债自然减少。不接任何外部平台，条件写在这条上。 ---------- */
+  var debtOpen=false;
   function payAccKey(){return 'richangji-pay-acc';}
   function payAccGet(){try{return localStorage.getItem(payAccKey())||'';}catch(e){return '';}}
   function payAccSet(id){try{localStorage.setItem(payAccKey(),id||'');}catch(e){}}
-  function renderAccBar(){
-    var bar=document.getElementById('accBar');if(!bar)return;
-    var list=accounts(),cur=payAccGet();
-    if(cur&&!list.some(function(a){return a.id===cur;})){cur='';payAccSet('');}
-    var chips=[{id:'',name:'不指定',amount:null}].concat(list);
-    bar.innerHTML=chips.map(function(a){
-      return '<button type="button" data-payacc="'+esc(a.id)+'" class="'+(a.id===cur?'on':'')+'">'+esc(a.name)+
-        (a.id?('<span class="b">'+fmt(a.amount)+'</span>'):'')+'</button>';
-    }).join('');
-    Array.prototype.forEach.call(bar.querySelectorAll('[data-payacc]'),function(b){
-      b.addEventListener('click',function(){payAccSet(b.dataset.payacc);renderAccBar();});
+  function payOpts(){
+    var fin=B.loadFin(),accs=fin.accounts||[],dbs=fin.debts||[],used={};
+    var assets=[],loans=[];
+    accs.forEach(function(a){
+      if(!isCredit(a.kind)){assets.push({key:'a:'+a.id,name:a.name,amount:Number(a.amount)||0,kind:'asset'});return;}
+      var d=dbs.filter(function(x){return x.accId===a.id||(!x.accId&&x.name===a.name);})[0]||null;
+      if(d)used[d.id]=1;
+      loans.push({key:'a:'+a.id,name:a.name,amount:d?Number(d.amount)||0:0,kind:'debt',debtId:d?d.id:''});
     });
+    dbs.forEach(function(d){
+      if(used[d.id])return;
+      if(accs.some(function(a){return a.id===d.accId||(isCredit(a.kind)&&a.name===d.name);}))return;
+      loans.push({key:'d:'+d.id,name:d.name,amount:Number(d.amount)||0,kind:'debt',debtId:d.id});
+    });
+    return {assets:assets,loans:loans};
+  }
+  function payCur(){
+    var v=payAccGet();
+    if(!v)return null;
+    if(v.indexOf(':')<0){v='a:'+v;payAccSet(v);}
+    var o=payOpts(),all=o.assets.concat(o.loans);
+    for(var i=0;i<all.length;i++)if(all[i].key===v)return all[i];
+    payAccSet('');return null;
+  }
+  function payBlocked(){return flow==='in'||cat==='还款';}
+  function payBlockMsg(){return flow==='in'?'收入要进资产账户，负债记不了收入':'还款从资产账户扣，负债会相应减少';}
+  function payHintPaint(){
+    var el=document.getElementById('accPayHint');if(!el)return;
+    var cur=payCur(),amt=Math.abs(Math.round((calc(expr)||0)*100)/100);
+    el.classList.toggle('warn',!!(cur&&cur.kind==='debt'));
+    if(!cur){
+      el.textContent=payBlocked()?('只记账 · 负债账户在'+ (flow==='in'?'收入':'还款') +'时不可选'):'只记账，不动余额和欠款';
+      return;
+    }
+    if(cur.kind==='debt'){
+      el.textContent='记入 '+cur.name+' 欠款 +'+fmt(amt)+' → 共 '+fmt((Number(cur.amount)||0)+amt);
+      return;
+    }
+    var after=flow==='in'?Number(cur.amount)+amt:Math.max(0,Number(cur.amount)-amt);
+    el.textContent=(flow==='in'?'进 ':'从 ')+cur.name+(flow==='in'?' +':' 扣 ')+fmt(amt)+' → 余 '+fmt(after);
+  }
+  function renderAccBar(){
+    var bar=document.getElementById('accBar'),dbar=document.getElementById('accDebtBar');
+    if(!bar||!dbar)return;
+    var o=payOpts(),cur=payCur(),blocked=payBlocked();
+    function chip(a,isDebt){
+      var on=cur?cur.key===a.key:!a.key;
+      return '<button type="button" data-payacc="'+esc(a.key)+'" data-dis="'+(isDebt&&blocked?'1':'0')+'"'+
+        ' aria-pressed="'+(on?'true':'false')+'"'+
+        ' class="'+(on?'on':'')+(isDebt?' is-debt':'')+(isDebt&&blocked?' dis':'')+'"'+
+        (isDebt&&blocked?' title="'+esc(payBlockMsg())+'"':'')+'>'+
+        '<span class="pc-n">'+esc(a.name)+'</span>'+
+        (a.key?'<span class="pc-b">'+fmt(a.amount)+'</span>':'')+
+        '<svg class="pc-ck" aria-hidden="true" viewBox="0 0 24 24"><path d="M4 12.6l5.2 5.2L20 7"/></svg></button>';
+    }
+    bar.innerHTML=chip({key:'',name:'不指定',amount:0},false)+o.assets.map(function(a){return chip(a,false);}).join('');
+    var hd=document.getElementById('accDebtHd'),tg=document.getElementById('accDebtToggle'),cnt=document.getElementById('accDebtCount'),dh=document.getElementById('accDebtHint');
+    if(o.loans.length){
+      if(hd)hd.hidden=false;
+      if(cnt)cnt.textContent=o.loans.length+' 个';
+      if(tg)tg.setAttribute('aria-expanded',debtOpen?'true':'false');
+      if(dh)dh.textContent=blocked?'收入和还款不能选负债':'用花呗/信用卡付，加进欠款';
+      dbar.hidden=!debtOpen;
+      dbar.innerHTML=debtOpen?o.loans.map(function(a){return chip(a,true);}).join(''):'';
+    }else{
+      if(hd)hd.hidden=true;
+      dbar.hidden=true;dbar.innerHTML='';
+    }
+    if(tg&&!tg.dataset.bound){
+      tg.dataset.bound='1';
+      tg.addEventListener('click',function(){debtOpen=!debtOpen;renderAccBar();});
+    }
+    Array.prototype.forEach.call(document.querySelectorAll('#accBar [data-payacc],#accDebtBar [data-payacc]'),function(b){
+      b.addEventListener('click',function(){
+        if(b.getAttribute('data-dis')==='1'){B.toast(payBlockMsg());return;}
+        payAccSet(b.getAttribute('data-payacc'));
+        if(b.closest('#accDebtBar'))debtOpen=true;
+        renderAccBar();
+      });
+    });
+    payHintPaint();
+  }
+  /* 分类/收支切换后，负债选择失效就退回「不指定」，别让界面显示一套、记账又是另一套 */
+  function payGuard(){
+    var cur=payCur();
+    if(cur&&cur.kind==='debt'&&payBlocked()){payAccSet('');B.toast(payBlockMsg()+'，已切回不指定');}
+    renderAccBar();
   }
   function openSheet(f){
     flow=f||'out';cat=CATS[flow][0];expr='';
     whenDate=todayStr();chipPaint();
     $('#noteInp').value='';
     $$('.sheet-hd [data-flow]').forEach(function(b){b.classList.toggle('on',b.dataset.flow===flow);});
-    drawGrid();drawPad();paint();renderAccBar();
+    drawGrid();drawPad();paint();
+    var c0=payCur();debtOpen=!!(c0&&c0.kind==='debt');
+    renderAccBar();payGuard();
     var d=$('#lgDate');if(d&&!d.value)d.value=todayStr();
     $('#sheet').classList.add('on');
     lockScroll();
@@ -15581,9 +15724,10 @@ body:has(#view-dashboard.active) .topbar h1{font-size:26px;line-height:1.25}
     var typed=$('#noteInp').value.trim();
     var hasOp=/[+\-*/]/.test(expr);
     var note=typed||(hasOp?pretty(expr).replace(/([+×÷−])/g,' $1 '):'');
-    var accId=payAccGet();
+    var accId=payAccGet(),pay=payCur();
     if(addMoney(flow,cat,Math.abs(v),note,accId,{date:whenDate})){
       closeSheet();setPage('list');lgRender();
+      if(pay&&pay.kind==='debt')B.toast('已记 '+fmt(Math.abs(v))+'，加进「'+pay.name+'」欠款，资产余额没动');
     }
   }
   $('#closeSheet').addEventListener('click',closeSheet);
