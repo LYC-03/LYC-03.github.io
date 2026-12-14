@@ -362,6 +362,12 @@ body:has(.view.active:not(#view-dashboard)) .topbar{display:none}.topbar .top-ac
 .ai-cap-ok{font-size:10.5px;font-weight:700;white-space:nowrap;color:var(--green)}
 .ai-cap-no{font-size:10.5px;font-weight:700;white-space:nowrap;color:#9a8f80}
 @media(max-width:359px){.ai-caps{grid-template-columns:minmax(0,1fr)}.key-acts{grid-template-columns:1fr}}
+/* 记账选账户（2026-12-14）：这笔钱从哪个账户出/进，选完自动扣/加余额 */
+.accbar{display:flex;gap:7px;overflow-x:auto;padding:9px 14px 4px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.accbar::-webkit-scrollbar{display:none}
+.accbar button{flex:0 0 auto;min-height:34px;padding:0 12px;border:1px solid var(--line);border-radius:17px;background:var(--card);color:#7d6f60;font:inherit;font-size:12.5px;cursor:pointer;white-space:nowrap}
+.accbar button.on{background:var(--plum);border-color:var(--plum);color:#fff;font-weight:700}
+.accbar button .b{opacity:.72;font-size:11px;margin-left:4px}
 .ai-inputbar{display:flex;gap:8px;margin-top:12px;align-items:stretch}
 .ai-inputbar input{flex:1;min-width:0;min-height:44px;padding:10px 14px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:inherit;font-size:16px}
 .ai-inputbar button{min-width:44px;min-height:44px;border:1px solid var(--line);border-radius:12px;background:var(--white);cursor:pointer;display:flex;align-items:center;justify-content:center;color:inherit}
@@ -1073,7 +1079,7 @@ html.ios-standalone body{padding-top:max(env(safe-area-inset-top),44px)}
    部署脚本 _sync_deploy.js 会在发布时把 BUILD 改成时间戳并同步写 version.json，两边自动一致。
    注意：首次仍需手动刷新一次（旧页面里还没有这段代码），之后就能自己发现更新。 */
 (function(){
-  var BUILD='20261214_0240';
+  var BUILD='20261214_1211';
   window.__RJ_BUILD=BUILD;
   var bar=function(){return document.getElementById('verBar');};
   /* 版本号写进设置页（2026-11-06）：原来关于页写死「V1.3 2026-09-23 构建」，
@@ -1363,6 +1369,7 @@ html.ios-standalone body{padding-top:max(env(safe-area-inset-top),44px)}
         </div>
         <div class="acc-acts">
           <button class="addacc" id="addAccBtn">+ 添加账户</button>
+          <button class="addacc ghost" id="addDebtBtn">+ 负债</button>
           <button class="addacc ghost" id="openTransfer">转账</button>
         </div>
         <h2 style="margin-top:16px" id="donutTitle">当前资产状况</h2>
@@ -1392,6 +1399,7 @@ html.ios-standalone body{padding-top:max(env(safe-area-inset-top),44px)}
     </div>
   </div>
   <div class="notebar"><input id="noteInp" maxlength="20" placeholder="备注：点击填写备注"></div>
+  <div class="accbar" id="accBar" aria-label="这笔钱从哪个账户进出"></div>
   <div class="pad" id="pad"></div>
 </div>
 <div class="sheet" id="recSheet">
@@ -7721,6 +7729,30 @@ html[data-skin="ink"] i{background:#eef0ee;background-image:radial-gradient(56px
         }};
       }
       case 'money_open':{return {label:'打开记账面板',detail:'切到账本，直接打开「记一笔」，金额和分类在面板里填',view:'money',exec:()=>{switchView('money');setTimeout(()=>{const b=document.getElementById('lgAdd');if(b)b.click();},240);return true;}};}
+      case 'money_batch':{
+        const groups=Array.isArray(d.groups)?d.groups:[];
+        const flat=[];
+        groups.forEach(function(g){
+          (g.items||[]).forEach(function(it){
+            const amt=Math.round((Number(it.amount)||0)*100)/100;
+            if(amt>0)flat.push({amount:amt,note:(it.repay?'还款':String(it.note||'').slice(0,20)),repay:!!it.repay,date:g.date||today});
+          });
+        });
+        if(!flat.length)return null;
+        const total=flat.reduce(function(a,x){return a+x.amount;},0);
+        const detail=groups.filter(function(g){return (g.items||[]).length;}).map(function(g){
+          const dd=String(g.date||'').slice(5).split('-');
+          return (dd.length===2?(Number(dd[0])+'月'+Number(dd[1])+'日'):String(g.date||''))+'：'+
+            g.items.map(function(it){return money(Number(it.amount)||0)+(it.note?('（'+String(it.note).slice(0,12)+'）'):'');}).join('、');
+        }).join('；')+' · 合计 '+money(total);
+        return {label:'记账 · '+flat.length+' 笔 / '+groups.filter(function(g){return (g.items||[]).length;}).length+' 天',detail:detail,view:'money',exec:function(){
+          flat.forEach(function(it){
+            const cat=it.repay?'还款':(moneyCatOf(it.note)||'其他');
+            addRecord('money',it.date,{flow:'expense',amount:it.amount,category:cat,note:it.note||''});
+          });
+          return true;
+        }};
+      }
       case 'money_expense':{
         if(Array.isArray(d.items)&&d.items.length>1){
           const list=d.items.map(x=>({amount:Number(x.amount)||0,category:x.category||'其他',note:String(x.note||'').slice(0,30)})).filter(x=>x.amount>0);
@@ -7787,7 +7819,7 @@ html[data-skin="ink"] i{background:#eef0ee;background-image:radial-gradient(56px
       default:return null;
     }
   }
-  const AI_ADDONLY=/^(money_expense|money_income|shopping|planner|task|fitness|reminder|health_issue|health_history|mood|debt_update|text_extract|describe)$/;
+  const AI_ADDONLY=/^(money_expense|money_batch|money_income|shopping|planner|task|fitness|reminder|health_issue|health_history|mood|debt_update|text_extract|describe)$/;
   function aiAutoExecOn(){try{return localStorage.getItem(AI_AUTOEXEC_KEY)==='1';}catch(e){return false;}}
   function aiDraftCard(card){
     const log=document.getElementById('aiLog');if(!log)return;
@@ -7912,6 +7944,54 @@ html[data-skin="ink"] i{background:#eef0ee;background-image:radial-gradient(56px
       return !!(fam&&debtFam(y.name)===fam);
     });
   }
+  /* 一句话多笔 + 日期 + 括号备注（2026-12-14）
+     用户原话：「上周四支出131.79+20(定投)+191.36，上周五支出1262.59+481.88+469.65+1597.95(还款…)」
+     以前的解析器只拿第一个数字，剩下的当作没看见。这里按「日期 + 支出 + a+b+c(备注)」整段拆开。 */
+  function weekDayDate(which,ch){
+    const map={'一':1,'二':2,'三':3,'四':4,'五':5,'六':6,'日':0,'天':0};
+    const target=map[ch];if(target==null)return null;
+    const now=new Date();now.setHours(0,0,0,0);
+    const base=new Date(now);
+    base.setDate(now.getDate()+((target-now.getDay()+7)%7));
+    if(/上(周|星期)/.test(which))base.setDate(base.getDate()-7);
+    return base.getFullYear()+'-'+String(base.getMonth()+1).padStart(2,'0')+'-'+String(base.getDate()).padStart(2,'0');
+  }
+  function relDateOf(t){
+    const now=new Date();now.setHours(0,0,0,0);
+    const off=/大前天/.test(t)?-3:/前天/.test(t)?-2:/昨天/.test(t)?-1:/今天/.test(t)?0:null;
+    if(off==null)return null;
+    now.setDate(now.getDate()+off);
+    return now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0')+'-'+String(now.getDate()).padStart(2,'0');
+  }
+  function parseMoneyBatch(t){
+    const raw=String(t||'');
+    if(!/\+/.test(raw))return null;
+    /* 括号里可能有逗号（「还款，数额已更新」），先换成占位符再切段，避免把一笔拆坏 */
+    const hold=[];
+    const safe=raw.replace(/[（(][^（）()]*[）)]/g,function(m){hold.push(m);return '〔'+(hold.length-1)+'〕';});
+    const segs=safe.split(/[，,、;；。\n]+/).map(function(x){return x.trim();}).filter(Boolean);
+    const groups=[];
+    segs.forEach(function(seg0){
+      const seg=seg0.replace(/〔(\d+)〕/g,function(_,i){return hold[Number(i)]||'';});
+      let date=null;
+      const wm=seg.match(/(上|本|这)(?:周|星期)([一二三四五六日天])/);
+      if(wm)date=weekDayDate(wm[1]+(wm[0].indexOf('星期')>-1?'星期':'周'),wm[2]);
+      if(!date)date=relDateOf(seg);
+      const part=seg.replace(/^.*?(支出|花了|消费|用了|付了|支付|花掉)/,'');
+      if(!/\+/.test(part))return;
+      const items=[];
+      part.split('+').forEach(function(p){
+        const mm=p.match(/(\d+(?:\.\d+)?)/);if(!mm)return;
+        const amt=Number(mm[1]);if(!(amt>0))return;
+        const note=(p.match(/[（(]([^（）()]*)[）)]/)||['',''])[1].trim();
+        items.push({amount:Math.round(amt*100)/100,note:note.slice(0,30),repay:/还款|还了|还掉|还清/.test(note)});
+      });
+      if(items.length)groups.push({date:date||isoDate(),items:items});
+    });
+    const total=groups.reduce(function(a,g){return a+g.items.length;},0);
+    if(total<2)return null;
+    return {groups:groups};
+  }
   function parseDebtBulk(t){
     const raw=String(t||'');
     if(!/待还|欠|还清|结清|清零|清空|月付|负债|账单|白条|借呗|花呗|网商?贷|信用卡/.test(raw))return null;
@@ -7948,6 +8028,8 @@ html[data-skin="ink"] i{background:#eef0ee;background-image:radial-gradient(56px
   function localParse(text){
     const t=String(text||'').trim(),today=isoDate();
     const m=t.match(/(\d+(?:\.\d+)?)/),amt=m?Number(m[1]):null;
+    const mb=parseMoneyBatch(t);
+    if(mb){return{intent:'money_batch',reply:'按你说的分开记这几笔：',draft:{groups:mb.groups}};}
     const dbl=parseDebtBulk(t);
     if(dbl&&dbl.items.length){return{intent:'debt_bulk',reply:'按你说的重设负债台账：',draft:{items:dbl.items,total:dbl.total}};}
     if(/^(你好|您好|嗨|hi|hello|哈喽|在吗|在不在|早上好|晚上好|早|早啊)[!！。~,.，\s]*$/i.test(t))return{intent:'chat',reply:'在。没配 Key 也能干这些：说「午饭 30」直接记账、「本月花了多少」看账、「欠了花呗 500」记欠款、「体重 68」记体重、「明天 9 点开会」排日程、「打卡 早睡」记习惯。想让我听懂随便怎么说，去设置页配个 DeepSeek Key。',draft:{}};
@@ -7983,6 +8065,7 @@ html[data-skin="ink"] i{background:#eef0ee;background-image:radial-gradient(56px
   const AI_INTENT_META={
     money_open:{name:'打开记账面板',need:'一句话确认',ex:'记一笔账'},
     money_expense:{name:'记一笔支出',need:'金额',ex:'吃饭花了 38'},
+    money_batch:{name:'一次记多笔支出',need:'日期和每笔金额',ex:'上周四支出131.79+20(定投)+191.36'},
     money_income:{name:'记一笔收入',need:'金额',ex:'工资到账 6325'},
     shopping:{name:'加待买',need:'东西的名字',ex:'待买 洗衣液'},
     planner:{name:'排日程',need:'做什么、几点',ex:'明天下午三点开会'},
@@ -8128,6 +8211,8 @@ html[data-skin="ink"] i{background:#eef0ee;background-image:radial-gradient(56px
     if(inp.tagName==='TEXTAREA'){inp.style.height='44px';}
     aiAppendMsg('user',text);
     /* 多平台负债整段报数优先本地解析：这类任务结构化、口径明确，本地比模型稳，不逼用户改写 */
+    const mbPre=parseMoneyBatch(text);
+    if(mbPre){const outMb={intent:'money_batch',reply:'按你说的分开记这几笔：',draft:{groups:mbPre.groups}};aiAfter(outMb,false);aiRemember(text,outMb);return;}
     const dblPre=parseDebtBulk(text);
     if(dblPre&&dblPre.items.length){const outPre={intent:'debt_bulk',reply:'按你说的重设负债台账：',draft:{items:dblPre.items,total:dblPre.total}};aiAfter(outPre,false);aiRemember(text,outPre);return;}
     const key=aiKeyGet();
@@ -14898,7 +14983,8 @@ body:has(#view-dashboard.active) .topbar h1{font-size:26px;line-height:1.25}
 #lgRoot .acc-empty{text-align:center;padding:30px 10px 24px}
 #lgRoot .acc-empty svg{width:86px;height:86px;color:#cec1ad;display:block;margin:0 auto 12px}
 #lgRoot .acc-empty p{margin:0;color:var(--muted);font-size:13px}
-#lgRoot .acc-acts{display:grid;grid-template-columns:1fr auto;gap:10px;margin-top:14px}
+#lgRoot .acc-acts{display:grid;grid-template-columns:1fr auto auto;gap:8px;margin-top:14px}
+.acc-row.is-debt{border:0;background:none;font:inherit;color:inherit;width:100%;text-align:left;cursor:pointer}
 #lgRoot .addacc{display:block;width:100%;height:52px;border-radius:var(--r14);margin-top:14px;
   background:#efe7da;color:var(--plum);font-size:15px;font-weight:700}
 #lgRoot .acc-acts .addacc{margin-top:0}
@@ -15048,7 +15134,15 @@ body:has(#view-dashboard.active) .topbar h1{font-size:26px;line-height:1.25}
     var acc=(fin.accounts||[]).filter(function(a){return a.id===accId;})[0]||null;
     var payload={flow:flow==='in'?'income':'expense',amount:Math.round(amount*100)/100,
       category:cat,note:note||''};
-    if(acc){payload.account=acc.id;payload.accountName=acc.name;}
+    if(acc){
+      payload.account=acc.id;payload.accountName=acc.name;
+      /* 选账户就同步余额：支出扣、收入加，资产页立刻能看到钱去哪了 */
+      var amt2=Math.round(amount*100)/100;
+      var base=Number(acc.amount)||0;
+      acc.amount=Math.max(0,Math.round((base+(flow==='in'?amt2:-amt2))*100)/100);
+      acc.updatedAt=Date.now();
+      B.saveFin(fin);
+    }
     if(when&&when.time)payload.time=when.time;
     return B.addRecord('money',(when&&when.date)||dateVal(),payload,true);
   }
@@ -15297,12 +15391,29 @@ body:has(#view-dashboard.active) .topbar h1{font-size:26px;line-height:1.25}
     expr=last2==='0'?(expr.slice(0,-1)+k):(expr+k);
     paint();
   }
+  /* ---------- 记账账户（2026-12-14）：选中的账户随记账扣/加余额 ---------- */
+  function payAccKey(){return 'richangji-pay-acc';}
+  function payAccGet(){try{return localStorage.getItem(payAccKey())||'';}catch(e){return '';}}
+  function payAccSet(id){try{localStorage.setItem(payAccKey(),id||'');}catch(e){}}
+  function renderAccBar(){
+    var bar=document.getElementById('accBar');if(!bar)return;
+    var list=accounts(),cur=payAccGet();
+    if(cur&&!list.some(function(a){return a.id===cur;})){cur='';payAccSet('');}
+    var chips=[{id:'',name:'不指定',amount:null}].concat(list);
+    bar.innerHTML=chips.map(function(a){
+      return '<button type="button" data-payacc="'+esc(a.id)+'" class="'+(a.id===cur?'on':'')+'">'+esc(a.name)+
+        (a.id?('<span class="b">'+fmt(a.amount)+'</span>'):'')+'</button>';
+    }).join('');
+    Array.prototype.forEach.call(bar.querySelectorAll('[data-payacc]'),function(b){
+      b.addEventListener('click',function(){payAccSet(b.dataset.payacc);renderAccBar();});
+    });
+  }
   function openSheet(f){
     flow=f||'out';cat=CATS[flow][0];expr='';
     whenDate=todayStr();chipPaint();
     $('#noteInp').value='';
     $$('.sheet-hd [data-flow]').forEach(function(b){b.classList.toggle('on',b.dataset.flow===flow);});
-    drawGrid();drawPad();paint();
+    drawGrid();drawPad();paint();renderAccBar();
     var d=$('#lgDate');if(d&&!d.value)d.value=todayStr();
     $('#sheet').classList.add('on');
     document.documentElement.style.overflow='hidden';
@@ -15317,7 +15428,7 @@ body:has(#view-dashboard.active) .topbar h1{font-size:26px;line-height:1.25}
     var typed=$('#noteInp').value.trim();
     var hasOp=/[+\-*/]/.test(expr);
     var note=typed||(hasOp?pretty(expr).replace(/([+×÷−])/g,' $1 '):'');
-    var accId='';
+    var accId=payAccGet();
     if(addMoney(flow,cat,Math.abs(v),note,accId,{date:whenDate})){
       closeSheet();setPage('list');lgRender();
     }
@@ -15400,13 +15511,17 @@ body:has(#view-dashboard.active) .topbar h1{font-size:26px;line-height:1.25}
         '<span class="am">'+fmt(a.amount)+'</span>'+
         '<span class="acc-go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="m9 6 6 6-6 6"/></svg></span></button>';
     }).join('')+dbs.map(function(d){
-      return '<div class="acc-row"><span class="acc-ic" style="background:var(--terra)"><svg class="ic"><use href="#a-debt"/></svg></span>'+
-        '<span class="rm"><strong>'+esc(d.name)+'</strong><small>欠款</small></span>'+
-        '<span class="am neg">-'+fmt(d.amount)+'</span><span></span></div>';
+      return '<button type="button" class="acc-row is-debt" data-debt="'+esc(d.id)+'"><span class="acc-ic" style="background:var(--terra)"><svg class="ic"><use href="#a-debt"/></svg></span>'+
+        '<span class="rm"><strong>'+esc(d.name)+'</strong><small>欠款 · 点一下可改金额或删掉</small></span>'+
+        '<span class="am neg">-'+fmt(d.amount)+'</span>'+
+        '<span class="acc-go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="m9 6 6 6-6 6"/></svg></span></button>';
     }).join('');
     card.innerHTML=rows;
     card.querySelectorAll('[data-acc]').forEach(function(b){
       b.addEventListener('click',function(){openAccForm(b.dataset.acc);});
+    });
+    card.querySelectorAll('[data-debt]').forEach(function(b){
+      b.addEventListener('click',function(){openDebtForm(b.dataset.debt);});
     });
     renderAccExtra();
   }
@@ -15469,7 +15584,7 @@ body:has(#view-dashboard.active) .topbar h1{font-size:26px;line-height:1.25}
     {k:'loan',n:'负债',sub:'贷款 / 借入',ic:'a-debt',c:'terra'},
     {k:'other',n:'自定义资产',sub:'',ic:'a-custom',c:'muted'}
   ];
-  var accPick='cash',editingId=null;
+  var accPick='cash',editingId=null,accEditType='asset';
   function openAccSheet(){
     editingId=null;accPick='cash';
     $('#accSheetTitle').textContent='添加账户';
@@ -15487,6 +15602,7 @@ body:has(#view-dashboard.active) .topbar h1{font-size:26px;line-height:1.25}
     document.documentElement.style.overflow='hidden';
   }
   function openAccForm(id){
+    accEditType='asset';
     editingId=id||null;
     var fin=B.loadFin();
     var a=id?(fin.accounts||[]).filter(function(x){return x.id===id;})[0]:null;
@@ -15495,8 +15611,25 @@ body:has(#view-dashboard.active) .topbar h1{font-size:26px;line-height:1.25}
     $('#accTypeWrap').hidden=true;$('#accFormWrap').hidden=false;
     $('#accName').value=a?a.name:'';
     $('#accAmount').value=a?String(a.amount||0):'';
-    $('#accTip').textContent='余额只用于资产统计，不参与记账流水';
+    $('#accTip').textContent='余额用于资产统计；记账时选它，会从余额里扣';
+    $('#accName').placeholder='账户名，如招行卡';
     $('#accDelBtn').hidden=!a;
+    $('#accSheet').classList.add('on');
+    document.documentElement.style.overflow='hidden';
+  }
+  /* 负债也能点开改（2026-12-14）：以前只能让 AI 改，手边改不了 */
+  function openDebtForm(id){
+    accEditType='debt';
+    editingId=id||null;
+    var fin=B.loadFin();
+    var d=id?(fin.debts||[]).filter(function(x){return x.id===id;})[0]:null;
+    $('#accSheetTitle').textContent=d?'编辑负债':'添加负债';
+    $('#accTypeWrap').hidden=true;$('#accFormWrap').hidden=false;
+    $('#accName').value=d?d.name:'';
+    $('#accName').placeholder='平台名，如花呗 / 美团借钱';
+    $('#accAmount').value=d?String(d.amount||0):'';
+    $('#accTip').textContent='负债计入总欠款，不影响本月支出；改金额就是当前还欠多少';
+    $('#accDelBtn').hidden=!d;
     $('#accSheet').classList.add('on');
     document.documentElement.style.overflow='hidden';
   }
@@ -15508,6 +15641,18 @@ body:has(#view-dashboard.active) .topbar h1{font-size:26px;line-height:1.25}
     var name=$('#accName').value.trim()||accKindLabel(accPick);
     var amount=Math.round((Number($('#accAmount').value)||0)*100)/100;
     var fin=B.loadFin();
+    if(accEditType==='debt'){
+      fin.debts=Array.isArray(fin.debts)?fin.debts:[];
+      if(!name){B.toast('先填平台名');return;}
+      if(editingId){
+        var d0=fin.debts.filter(function(x){return x.id===editingId;})[0];
+        if(d0){d0.name=name;d0.amount=amount;d0.updatedAt=Date.now();}
+      }else{
+        fin.debts.push({id:'db-'+Date.now(),name:name,amount:amount,createdAt:Date.now()});
+      }
+      B.saveFin(fin);closeAccSheet();lgRender();B.renderAll();
+      return;
+    }
     fin.accounts=Array.isArray(fin.accounts)?fin.accounts:[];
     if(editingId){
       var a=fin.accounts.filter(function(x){return x.id===editingId;})[0];
@@ -15523,9 +15668,14 @@ body:has(#view-dashboard.active) .topbar h1{font-size:26px;line-height:1.25}
   $('#accDelBtn').addEventListener('click',function(){
     if(!editingId)return;
     var fin=B.loadFin();
-    fin.accounts=(fin.accounts||[]).filter(function(x){return x.id!==editingId;});
-    B.saveFin(fin);closeAccSheet();lgRender();
+    if(accEditType==='debt'){
+      fin.debts=(fin.debts||[]).filter(function(x){return x.id!==editingId;});
+    }else{
+      fin.accounts=(fin.accounts||[]).filter(function(x){return x.id!==editingId;});
+    }
+    B.saveFin(fin);closeAccSheet();lgRender();B.renderAll();
   });
+  $('#addDebtBtn').addEventListener('click',function(){openDebtForm(null);});
 
   /* 转账 */
   function openTransfer(){
