@@ -1161,7 +1161,7 @@ html.ios-standalone body{padding-top:max(env(safe-area-inset-top),44px)}
    部署脚本 _sync_deploy.js 会在发布时把 BUILD 改成时间戳并同步写 version.json，两边自动一致。
    注意：首次仍需手动刷新一次（旧页面里还没有这段代码），之后就能自己发现更新。 */
 (function(){
-  var BUILD='20261214_2214';
+  var BUILD='20261215_0135';
   window.__RJ_BUILD=BUILD;
   var bar=function(){return document.getElementById('verBar');};
   /* 版本号写进设置页（2026-11-06）：原来关于页写死「V1.3 2026-09-23 构建」，
@@ -1444,6 +1444,7 @@ html.ios-standalone body{padding-top:max(env(safe-area-inset-top),44px)}
             <div><span>负债</span><b id="debtVal">¥0.00</b></div>
           </div>
         </div>
+        <div class="cred-alert" id="creditAlert" hidden></div>
         <div class="card" id="accCard" style="padding:2px 12px" hidden></div>
         <div class="acc-empty" id="accEmpty">
           <svg><use href="#a-empty"/></svg>
@@ -1542,6 +1543,11 @@ html.ios-standalone body{padding-top:max(env(safe-area-inset-top),44px)}
     <input class="af-i" id="accAmount" inputmode="decimal" placeholder="0.00">
     <label class="af-l" id="accLimitLab" hidden>额度</label>
     <input class="af-i" id="accLimit" inputmode="decimal" placeholder="如 5000（选填）" hidden>
+    <div class="af-duo" id="accDayWrap" hidden>
+      <label><span>账单日</span><input id="accBillDay" inputmode="numeric" maxlength="2" placeholder="如 5"></label>
+      <label><span>还款日</span><input id="accDueDay" inputmode="numeric" maxlength="2" placeholder="如 20"></label>
+    </div>
+    <p class="af-tip" id="accDayTip" hidden></p>
     <p class="af-tip" id="accTip"></p>
     <button class="addacc" id="accSave" style="margin-top:18px">保存账户</button>
     <button class="addacc" id="accDelBtn" hidden style="background:#f3e3dc;color:var(--terra);margin-top:10px">删除这个账户</button>
@@ -9107,6 +9113,18 @@ html[data-skin="ink"] i{background:#eef0ee;background-image:radial-gradient(56px
     const pb=document.getElementById('finPlanBtn');if(pb)pb.hidden=!!fin.plan;
     set('dashFinNet',bal==null?'--':money(bal-debtTotal));
     set('dashFinNote',bal==null?'示例 · 点进去校准':(fin.debts.length?('总欠款 '+money(debtTotal)+' · '+fin.debts.length+' 笔'):'无负债'));
+    /* 5 天内要还款的，优先顶掉这行说明（2026-12-15） */
+    try{
+      var nEl=document.getElementById('dashFinNote');
+      var ca=(typeof window.__credAlerts==='function')?window.__credAlerts():[];
+      var urgent=ca.filter(function(x){return x.n>=0&&x.n<=5;})[0];
+      if(nEl&&urgent){
+        nEl.textContent=urgent.name+' '+(urgent.kind==='limit'?(urgent.pct>=100?'额度用完了':'额度快用完'):(urgent.kind==='bill'?(urgent.n===1?'明天出账':'今天出账'):(urgent.n<=0?'今天还款':urgent.n+' 天后还款')));
+        nEl.className='is-due';
+      }else if(nEl&&nEl.className==='is-due'){
+        nEl.className='';
+      }
+    }catch(e){}
   }
   const HEALTH_KEY='richangji-health-v1';
   function loadHealth(){try{const v=JSON.parse(localStorage.getItem(HEALTH_KEY)||'{}');return{issues:Array.isArray(v.issues)?v.issues:[],history:Array.isArray(v.history)?v.history:[]};}catch(e){return{issues:[],history:[]};}}
@@ -15300,7 +15318,7 @@ body:has(#view-dashboard.active) .topbar h1{font-size:26px;line-height:1.25}
 #lgRoot .net-row span{display:block;font-size:11.5px;color:rgba(255,255,255,.66)}
 #lgRoot .net-row b{font-size:16px;font-variant-numeric:tabular-nums}
 #lgRoot .acc-row{display:grid;grid-template-columns:40px 1fr auto 14px;gap:10px;align-items:center;
-  min-height:60px;padding:8px 4px;border-bottom:1px solid #efe6d9;width:100%;text-align:left}
+  min-height:62px;padding:10px 4px;border-bottom:1px solid #efe6d9;width:100%;text-align:left}
 #lgRoot .acc-row:last-child{border-bottom:0}
 #lgRoot .acc-ic{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;color:#fff}
 #lgRoot .acc-ic .ic{width:19px;height:19px;stroke:#fff}
@@ -15310,6 +15328,42 @@ body:has(#view-dashboard.active) .topbar h1{font-size:26px;line-height:1.25}
 #lgRoot .acc-row .am{white-space:nowrap;flex:none;font-variant-numeric:tabular-nums}
 #lgRoot .acc-row .am{font-size:15px}
 #lgRoot .acc-row .am.neg{color:var(--terra)}
+/* 首页「净可用」卡：还款临近时这行字变琥珀色 */
+#view-dashboard #dashFinNote.is-due{color:#a8614c;font-weight:600}
+/* 额度使用率条（2026-12-15）：只在有额度的账户/负债上出现，越接近上限越红 */
+#lgRoot .acc-ub{display:block;width:100%;height:3px;margin-top:4px;border-radius:2px;background:#eee5d7;overflow:hidden}
+#lgRoot .acc-ub i{display:block;height:100%;border-radius:2px;background:var(--sage);transition:width .2s}
+#lgRoot .acc-ub.t60 i{background:var(--sand)}
+#lgRoot .acc-ub.t85 i{background:var(--terra)}
+#lgRoot .acc-row .rm .ub-tx{font-variant-numeric:tabular-nums}
+/* 额度/还款提醒区（2026-12-15） */
+#lgRoot .cred-alert{margin:0 0 14px;border-radius:var(--r22);background:#fdf1ea;border:1px solid #f2ddcd;overflow:hidden}
+#lgRoot .cred-alert.quiet{background:var(--card);border-color:var(--line)}
+#lgRoot .ca-hd{display:flex;align-items:baseline;gap:6px;padding:12px 16px 6px}
+#lgRoot .ca-hd b{font-size:12.5px;font-weight:800;color:#a8614c;letter-spacing:.02em}
+#lgRoot .cred-alert.quiet .ca-hd b{color:var(--muted)}
+#lgRoot .ca-hd span{margin-left:auto;font-size:11px;color:#b08b7c}
+#lgRoot .ca-row{display:flex;align-items:center;gap:9px;width:100%;min-height:44px;padding:6px 16px;
+  border:0;border-top:1px solid rgba(168,97,76,.13);background:none;font:inherit;text-align:left;cursor:pointer}
+#lgRoot .cred-alert.quiet .ca-row{border-top-color:rgba(41,37,31,.06)}
+#lgRoot .ca-dot{flex:none;width:6px;height:6px;border-radius:50%;background:#c98a6f}
+#lgRoot .ca-row.w2 .ca-dot{background:#b65f42;box-shadow:0 0 0 3px rgba(182,95,66,.16)}
+#lgRoot .ca-row.w3 .ca-dot{background:#a5533a;box-shadow:0 0 0 3px rgba(165,83,58,.22)}
+#lgRoot .ca-tx{flex:1;min-width:0;font-size:12.5px;color:#6d5f53;line-height:1.45;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#lgRoot .ca-tx b{font-weight:700;color:var(--ink)}
+#lgRoot .ca-row.w2 .ca-tx,.ca-row.w3 .ca-tx{color:#9a5f4c}
+#lgRoot .ca-go{flex:none;width:12px;height:12px;color:#c0ab9d}
+#lgRoot .ca-note{padding:2px 16px 11px;font-size:11px;line-height:1.6;color:#a3887a}
+/* 账单日/还款日双字段 */
+#lgRoot .af-duo{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+#lgRoot .af-duo[hidden]{display:none}
+#lgRoot .af-duo label{display:flex;flex-direction:column;gap:5px;min-width:0}
+#lgRoot .af-duo span{font-size:12px;color:var(--muted)}
+#lgRoot .af-duo input{width:100%;min-width:0;min-height:44px;border:1px solid var(--line);border-radius:10px;
+  background:#fff;font:inherit;font-size:15px;text-align:center;color:var(--ink);padding:0 8px}
+#lgRoot .af-duo input::placeholder{color:#bcb0a1;font-size:12px}
+#lgRoot .af-tip.duo{margin:6px 0 0;font-size:11.5px;line-height:1.6}
 .netcard .nc-v.neg-net{color:#f0c9b6}
 #lgRoot .acc-go{color:#c3b8a9;display:grid;place-items:center}
 #lgRoot .acc-go svg{width:14px;height:14px}
@@ -15825,7 +15879,8 @@ body:has(#view-dashboard.active) .topbar h1{font-size:26px;line-height:1.25}
     if(cur.kind==='debt'){
       var used2=(Number(cur.amount)||0)+amt,lim2=Number(cur.limit)||0;
       el.textContent=lim2>0
-        ?('用 '+cur.name+' 付 '+fmt(amt)+' → 已用 '+fmt(used2)+' / '+fmt(lim2)+'，还能用 '+fmt(Math.max(0,lim2-used2)))
+        ?(used2>lim2?('用 '+cur.name+' 付 '+fmt(amt)+' → 已用 '+fmt(used2)+' / '+fmt(lim2)+'，超额 '+fmt(used2-lim2))
+          :('用 '+cur.name+' 付 '+fmt(amt)+' → 已用 '+fmt(used2)+' / '+fmt(lim2)+'，还能用 '+fmt(lim2-used2)))
         :('记入 '+cur.name+' 欠款 +'+fmt(amt)+' → 共 '+fmt(used2));
       return;
     }
@@ -15964,6 +16019,100 @@ body:has(#view-dashboard.active) .topbar h1{font-size:26px;line-height:1.25}
     }).join(''):'<div class="empty">还没有支出，记一笔再看排行</div>';
   }
 
+  /* ---------- 额度条与还款提醒（2026-12-15） ---------- */
+  function ubHTML(used,lim,tx){
+    used=Number(used)||0;lim=Number(lim)||0;
+    if(!(lim>0))return tx?('<small>'+tx+'</small>'):'';
+    var p=Math.max(0,Math.min(100,Math.round(used/lim*100)));
+    var cls=p>=85?'t85':(p>=60?'t60':'');
+    var f=function(v){return String(Math.round(v*100)/100).replace(/\.00$/,'');};
+    return '<small class="ub-tx">'+esc(tx?tx+' · ':'')+'已用 '+f(used)+'/'+f(lim)+' · '+p+'%</small>'+
+      '<span class="acc-ub '+cls+'"><i style="width:'+Math.max(p,2)+'%"></i></span>';
+  }
+  /* 下一次「每月 N 号」是哪天；31 号在小月自动落到月末 */
+  function monthlyNext(day){
+    var d=Number(day)||0;if(d<1||d>31)return null;
+    var n=new Date();n.setHours(0,0,0,0);
+    function mk(yy,mm){var dim=new Date(yy,mm+1,0).getDate();return new Date(yy,mm,Math.min(d,dim));}
+    var t=mk(n.getFullYear(),n.getMonth());
+    if(t.getTime()<n.getTime())t=mk(n.getFullYear(),n.getMonth()+1);
+    return t;
+  }
+  function daysFromToday(t){
+    var n=new Date();n.setHours(0,0,0,0);
+    return Math.round((t.getTime()-n.getTime())/86400000);
+  }
+  function mdText(t){return (t.getMonth()+1)+'/'+t.getDate();}
+  function dueText(n){
+    if(n<=0)return '今天到期';
+    if(n===1)return '明天到期';
+    return n+' 天后到期';
+  }
+  /* 提醒只做三件：还款日临近、账单日临近、额度快用完。超过 10 天的一律不进列表，避免天天吵 */
+  function credAlerts(){
+    var fin=B.loadFin(),accs=fin.accounts||[],dbs=fin.debts||[],out=[],usedDebt={};
+    function push(o){out.push(o);}
+    accs.forEach(function(a){
+      if(!isCredit(a.kind))return;
+      var dd=dbs.filter(function(x){return x.accId===a.id||(!x.accId&&x.name===a.name);})[0];
+      if(dd)usedDebt[dd.id]=1;
+      var used=dd?Number(dd.amount)||0:0;
+      var lim=Number(a.limit)||Number(dd&&dd.limit)||0;
+      var due=Number((dd&&dd.dueDay)||a.dueDay)||0;
+      var bill=Number((dd&&dd.billDay)||a.billDay)||0;
+      var refund='a:'+a.id;
+      if(used>0&&due){
+        var t=monthlyNext(due),n=daysFromToday(t);
+        if(n<=10)push({k:refund,id:a.id,name:a.name,kind:'due',n:n,w:n<=3?3:2,
+          tx:'<b>'+esc(a.name)+'</b> 还款 '+mdText(t)+' · 欠 '+fmt(used),note:dueText(n)});
+      }
+      if(bill){
+        var tb=monthlyNext(bill),nb=daysFromToday(tb);
+        if(nb<=2)push({k:refund,id:a.id,name:a.name,kind:'bill',n:nb,w:2,
+          tx:'<b>'+esc(a.name)+'</b> 明天出账'+(used>0?(' · 本期 '+fmt(used)):''),note:mdText(tb)});
+      }
+      if(lim>0&&used/lim>=0.8)push({k:refund,id:a.id,name:a.name,kind:'limit',pct:Math.round(used/lim*100),n:-1,w:used>=lim?3:2,
+        tx:'<b>'+esc(a.name)+'</b> '+(used>=lim?'额度已用完':'额度快用完')+' · 剩 '+fmt(Math.max(0,lim-used)),note:Math.round(used/lim*100)+'%'});
+    });
+    dbs.forEach(function(d){
+      if(usedDebt[d.id])return;
+      var used=Number(d.amount)||0,lim=Number(d.limit)||0;
+      var due=Number(d.dueDay)||0,refund='d:'+d.id;
+      if(used>0&&due){
+        var t=monthlyNext(due),n=daysFromToday(t);
+        if(n<=10)push({k:refund,id:d.id,name:d.name,kind:'due',n:n,w:n<=3?3:2,tx:'<b>'+esc(d.name)+'</b> 还款 '+mdText(t)+' · 欠 '+fmt(used),note:dueText(n)});
+      }
+      if(lim>0&&used/lim>=0.8)push({k:refund,id:d.id,name:d.name,kind:'limit',pct:Math.round(used/lim*100),n:-1,w:used>=lim?3:2,
+        tx:'<b>'+esc(d.name)+'</b> '+(used>=lim?'额度已用完':'额度快用完')+' · 剩 '+fmt(Math.max(0,lim-used)),note:Math.round(used/lim*100)+'%'});
+    });
+    out.sort(function(a,b){return a.w!==b.w?b.w-a.w:(a.n-b.n);});
+    return out;
+  }
+  /* 首页那张「净可用」卡在另一个 script 块里，只能通过 window 桥过去 */
+  window.__credAlerts=credAlerts;
+  function renderCreditAlert(){
+    var box=document.getElementById('creditAlert');if(!box)return;
+    var list=credAlerts();
+    if(!list.length){box.hidden=true;box.innerHTML='';return;}
+    box.hidden=false;
+    var worst=list.some(function(x){return x.w>=3;});
+    box.className='cred-alert'+(worst?'':' quiet');
+    var more=list.length>4?('共 '+list.length+' 条 · 先看 4 条'):(list.length+' 条');
+    box.innerHTML='<div class="ca-hd"><b>还款与额度</b><span>'+more+'</span></div>'+
+      list.slice(0,4).map(function(x){
+        return '<button type="button" class="ca-row w'+x.w+'" data-ca="'+esc(x.k)+'" data-caid="'+esc(x.id)+'">'+
+          '<i class="ca-dot"></i><span class="ca-tx">'+x.tx+' · '+esc(x.note)+'</span>'+
+          '<svg class="ca-go" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="m9 6 6 6-6 6"/></svg></button>';
+      }).join('')+
+      (worst?'':'<p class="ca-note">额度用到 80% 或还款日剩 10 天内，这里会提醒。</p>');
+    box.querySelectorAll('[data-ca]').forEach(function(b){
+      b.addEventListener('click',function(){
+        var k=b.getAttribute('data-ca'),id=b.getAttribute('data-caid');
+        if(k.indexOf('d:')===0)openDebtForm(id);else openAccForm(id);
+      });
+    });
+  }
+
   /* ---------- 资产 ---------- */
   function renderAsset(){
     var accs=accounts(),dbs=debts();
@@ -15994,7 +16143,7 @@ body:has(#view-dashboard.active) .topbar h1{font-size:26px;line-height:1.25}
     }).join('')+dbs.filter(function(d){return !creditDebt[d.id];}).map(function(d){
       var lim=Number(d.limit)||0;
       return '<button type="button" class="acc-row is-debt" data-debt="'+esc(d.id)+'"><span class="acc-ic" style="background:var(--terra)"><svg class="ic"><use href="#a-debt"/></svg></span>'+
-        '<span class="rm"><strong>'+esc(d.name)+'</strong><small>欠款'+(lim>0?(' · 额度 '+fmt(lim)+' · 可用 '+fmt(Math.max(0,lim-Number(d.amount||0)))):' · 点一下可改金额或设额度')+'</small></span>'+
+        '<span class="rm"><strong>'+esc(d.name)+'</strong>'+(lim>0?ubHTML(d.amount,lim,''):'<small>点一下可改金额、设额度和还款日</small>')+'</span>'+
         '<span class="am neg">-'+fmt(d.amount)+'</span>'+
         '<span class="acc-go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="m9 6 6 6-6 6"/></svg></span></button>';
     }).join('')+credits.map(function(a){
@@ -16003,7 +16152,7 @@ body:has(#view-dashboard.active) .topbar h1{font-size:26px;line-height:1.25}
       var m=accMeta(a.kind);
       return '<button class="acc-row is-debt" data-acc="'+esc(a.id)+'" data-kind="credit">'+
         '<span class="acc-ic" style="background:var(--terra)"><svg class="ic"><use href="#'+m[0]+'"/></svg></span>'+
-        '<span class="rm"><strong>'+esc(a.name)+'</strong><small>信用卡'+(lim>0?(' · 可用 '+fmt(Math.max(0,lim-used))+' / '+fmt(lim)):' · 点一下设个额度')+'</small></span>'+
+        '<span class="rm"><strong>'+esc(a.name)+'</strong>'+(lim>0?ubHTML(used,lim,'信用卡'):'<small>信用卡 · 点一下设额度</small>')+'</span>'+
         '<span class="am neg">'+(used>0?('-'+fmt(used)):(lim>0?('可 '+fmt(lim)):'—'))+'</span>'+
         '<span class="acc-go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="m9 6 6 6-6 6"/></svg></span></button>';
     }).join('');
@@ -16014,6 +16163,7 @@ body:has(#view-dashboard.active) .topbar h1{font-size:26px;line-height:1.25}
     card.querySelectorAll('[data-debt]').forEach(function(b){
       b.addEventListener('click',function(){openDebtForm(b.dataset.debt);});
     });
+    renderCreditAlert();
     renderAccExtra();
   }
   function accKindLabel(k){
@@ -16082,6 +16232,8 @@ body:has(#view-dashboard.active) .topbar h1{font-size:26px;line-height:1.25}
     $('#accTypeWrap').hidden=false;$('#accFormWrap').hidden=true;
     if($('#accFlowWrap'))$('#accFlowWrap').hidden=true;
     if($('#accLimit'))$('#accLimit').hidden=true;if($('#accLimitLab'))$('#accLimitLab').hidden=true;
+    if($('#accDayWrap'))$('#accDayWrap').hidden=true;
+    if($('#accDayTip')){$('#accDayTip').hidden=true;$('#accDayTip').textContent='';}
     if($('#accAmount'))$('#accAmount').hidden=false;if($('#accAmountLab')){$('#accAmountLab').hidden=false;$('#accAmountLab').textContent='当前余额';}
     $('#typeList').innerHTML=ACC_TYPES.map(function(t){
       return '<button class="type-row" data-type="'+t.k+'">'+
@@ -16111,10 +16263,21 @@ body:has(#view-dashboard.active) .topbar h1{font-size:26px;line-height:1.25}
     if($('#accAmountLab')){$('#accAmountLab').hidden=credit;$('#accAmountLab').textContent='当前余额';}
     if($('#accLimit')){$('#accLimit').hidden=!credit;$('#accLimit').value=(a&&Number(a.limit))?String(a.limit):'';}
     if($('#accLimitLab'))$('#accLimitLab').hidden=!credit;
+    /* 账单日 / 还款日：只对能欠钱的账户有意义 */
+    if($('#accDayWrap'))$('#accDayWrap').hidden=!credit;
+    if($('#accDayTip')){
+      $('#accDayTip').hidden=!credit;
+      $('#accDayTip').className='af-tip duo';
+      $('#accDayTip').textContent='每月这几天提醒你；留空就不提醒';
+    }
+    if($('#accBillDay'))$('#accBillDay').value=(a&&Number(a.billDay))?String(a.billDay):'';
+    if($('#accDueDay'))$('#accDueDay').value=(a&&Number(a.dueDay))?String(a.dueDay):'';
     if(credit){
       var used=(B.loadFin().debts||[]).filter(function(x){return a&&(x.accId===a.id||(!x.accId&&x.name===a.name));}).reduce(function(t,x){return t+(Number(x.amount)||0);},0);
       var lim=Number(a&&a.limit)||0;
-      $('#accTip').textContent=lim>0?('已用 '+fmt(used)+' · 可用 '+fmt(Math.max(0,lim-used))+'；用这笔卡付款会加进欠款，不动余额'):'填个额度，就能看到可用多少；付款会加进欠款，不动余额';
+      $('#accTip').textContent=lim>0
+        ?(used>lim?('已用 '+fmt(used)+' · 超出 '+fmt(used-lim)+'；再刷会继续加进欠款'):('已用 '+fmt(used)+' · 可用 '+fmt(lim-used)+'；用这笔卡付款会加进欠款，不动余额'))
+        :'填个额度，就能看到可用多少；付款会加进欠款，不动余额';
     }else{
       $('#accTip').textContent='余额用于资产统计；记账时选它，会从余额里扣';
     }
@@ -16139,9 +16302,19 @@ body:has(#view-dashboard.active) .topbar h1{font-size:26px;line-height:1.25}
     if($('#accAmountLab')){$('#accAmountLab').hidden=false;$('#accAmountLab').textContent='已欠金额';}
     if($('#accLimit')){$('#accLimit').hidden=false;$('#accLimit').value=(d&&Number(d.limit))?String(d.limit):'';}
     if($('#accLimitLab'))$('#accLimitLab').hidden=false;
+    if($('#accDayWrap'))$('#accDayWrap').hidden=false;
+    if($('#accBillDay'))$('#accBillDay').value=(d&&Number(d.billDay))?String(d.billDay):'';
+    if($('#accDueDay'))$('#accDueDay').value=(d&&Number(d.dueDay))?String(d.dueDay):'';
+    if($('#accDayTip')){
+      $('#accDayTip').hidden=false;
+      $('#accDayTip').className='af-tip duo';
+      $('#accDayTip').textContent='填了还款日，快到的时候首页这里会提醒；账单日可选';
+    }
     if($('#accTip')){
       var lim2=Number(d&&d.limit)||0,used2=Number(d&&d.amount)||0;
-      $('#accTip').textContent=lim2>0?('额度 '+fmt(lim2)+' · 还能用 '+fmt(Math.max(0,lim2-used2))+'；付款会加进已欠'):'负债计入总欠款，不影响本月支出；额度选填，填了能看还能用多少';
+      $('#accTip').textContent=lim2>0
+        ?(used2>lim2?('额度 '+fmt(lim2)+' · 已超 '+fmt(used2-lim2)+'；还款日到了记得先还一部分'):('额度 '+fmt(lim2)+' · 还能用 '+fmt(lim2-used2)+'；付款会加进已欠'))
+        :'负债计入总欠款，不影响本月支出；额度选填，填了能看还能用多少';
     }
     $('#accDelBtn').hidden=!d;
     if($('#accFlowWrap'))$('#accFlowWrap').hidden=true;
@@ -16208,6 +16381,13 @@ body:has(#view-dashboard.active) .topbar h1{font-size:26px;line-height:1.25}
     var limEl=$('#accLimit');
     var hasLim=!!(limEl&&!limEl.hidden);
     var limit=hasLim?Math.max(0,Math.round((Number(limEl.value)||0)*100)/100):0;
+    /* 账单日 / 还款日：只收 1-31，空或非法当「不提醒」 */
+    function dayOf(el){
+      if(!el)return 0;
+      var n=parseInt(String(el.value||'').replace(/[^0-9]/g,''),10);
+      return (n>=1&&n<=31)?n:0;
+    }
+    var billDay=dayOf($('#accBillDay')),dueDay=dayOf($('#accDueDay'));
     var fin=B.loadFin();
     if(accEditType==='debt'){
       var amount=Math.round((Number($('#accAmount').value)||0)*100)/100;
@@ -16215,10 +16395,17 @@ body:has(#view-dashboard.active) .topbar h1{font-size:26px;line-height:1.25}
       if(!name){B.toast('先填平台名');return;}
       if(editingId){
         var d0=fin.debts.filter(function(x){return x.id===editingId;})[0];
-        if(d0){d0.name=name;d0.amount=amount;d0.updatedAt=Date.now();if(limit>0)d0.limit=limit;else delete d0.limit;}
+        if(d0){
+          d0.name=name;d0.amount=amount;d0.updatedAt=Date.now();
+          if(limit>0)d0.limit=limit;else delete d0.limit;
+          if(billDay)d0.billDay=billDay;else delete d0.billDay;
+          if(dueDay)d0.dueDay=dueDay;else delete d0.dueDay;
+        }
       }else{
         var nd={id:'db-'+Date.now(),name:name,amount:amount,createdAt:Date.now()};
         if(limit>0)nd.limit=limit;
+        if(billDay)nd.billDay=billDay;
+        if(dueDay)nd.dueDay=dueDay;
         fin.debts.push(nd);
       }
       B.saveFin(fin);closeAccSheet();lgRender();B.renderAll();
@@ -16231,12 +16418,20 @@ body:has(#view-dashboard.active) .topbar h1{font-size:26px;line-height:1.25}
       if(a){
         a.name=name;a.kind=accPick;
         /* 信用卡这类「可欠款账户」不记余额，只记额度；欠多少看负债台账 */
-        if(isCredit(accPick)){a.amount=0;if(limit>0)a.limit=limit;else delete a.limit;}
-        else{a.amount=amount2;delete a.limit;}
+        if(isCredit(accPick)){
+          a.amount=0;
+          if(limit>0)a.limit=limit;else delete a.limit;
+          if(billDay)a.billDay=billDay;else delete a.billDay;
+          if(dueDay)a.dueDay=dueDay;else delete a.dueDay;
+        }else{a.amount=amount2;delete a.limit;delete a.billDay;delete a.dueDay;}
       }
     }else{
       var na={id:'lg-'+Date.now(),name:name,kind:accPick,amount:isCredit(accPick)?0:amount2};
-      if(isCredit(accPick)&&limit>0)na.limit=limit;
+      if(isCredit(accPick)){
+        if(limit>0)na.limit=limit;
+        if(billDay)na.billDay=billDay;
+        if(dueDay)na.dueDay=dueDay;
+      }
       fin.accounts.push(na);
     }
     /* 额度同步到挂在这张卡上的欠款，支付时才能算「还能用多少」 */
@@ -16244,6 +16439,8 @@ body:has(#view-dashboard.active) .topbar h1{font-size:26px;line-height:1.25}
       fin.debts.forEach(function(dd){
         if(dd.accId===editingId||(!dd.accId&&dd.name===name)){
           if(limit>0)dd.limit=limit;else delete dd.limit;
+          if(billDay)dd.billDay=billDay;
+          if(dueDay)dd.dueDay=dueDay;
           if(!dd.accId)dd.accId=editingId;
         }
       });
