@@ -1161,7 +1161,7 @@ html.ios-standalone body{padding-top:max(env(safe-area-inset-top),44px)}
    部署脚本 _sync_deploy.js 会在发布时把 BUILD 改成时间戳并同步写 version.json，两边自动一致。
    注意：首次仍需手动刷新一次（旧页面里还没有这段代码），之后就能自己发现更新。 */
 (function(){
-  var BUILD='20261214_2120';
+  var BUILD='20261214_2214';
   window.__RJ_BUILD=BUILD;
   var bar=function(){return document.getElementById('verBar');};
   /* 版本号写进设置页（2026-11-06）：原来关于页写死「V1.3 2026-09-23 构建」，
@@ -1538,8 +1538,10 @@ html.ios-standalone body{padding-top:max(env(safe-area-inset-top),44px)}
   <div class="cats" id="accFormWrap" hidden>
     <label class="af-l">账户名称</label>
     <input class="af-i" id="accName" maxlength="12" placeholder="如 招商银行">
-    <label class="af-l">当前余额</label>
+    <label class="af-l" id="accAmountLab">当前余额</label>
     <input class="af-i" id="accAmount" inputmode="decimal" placeholder="0.00">
+    <label class="af-l" id="accLimitLab" hidden>额度</label>
+    <input class="af-i" id="accLimit" inputmode="decimal" placeholder="如 5000（选填）" hidden>
     <p class="af-tip" id="accTip"></p>
     <button class="addacc" id="accSave" style="margin-top:18px">保存账户</button>
     <button class="addacc" id="accDelBtn" hidden style="background:#f3e3dc;color:var(--terra);margin-top:10px">删除这个账户</button>
@@ -1899,7 +1901,7 @@ html.ios-standalone body{padding-top:max(env(safe-area-inset-top),44px)}
             <button data-fsec="data" type="button" data-page-node-id="3PJBzYpOIBSMgbNUk6o8iz">数据</button>
             <button data-fsec="log" type="button" data-page-node-id="WZ6UpPcdNEl4Orus8DAotl">日志</button>
           </nav>
-          <div class="fc-date" data-page-node-id="9BZm9c8zWnFSQuOcmHjUzZ"><h2 id="fitHeroDate" data-page-node-id="x6AXXPslflUdFXBbr8p0b7"></h2></div>
+          <div class="fc-date" data-page-node-id="9BZm9c8zWnFSQuOcmHjUzZ"><h2 id="fitHeroDate" data-page-node-id="x6AXXPslflUdFXBbr8p0b7"></h2><button class="fit-gear" type="button" data-act="ftSetOpen" aria-label="训练设置" id="ftSetBtn"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 15.2a3.2 3.2 0 1 0 0-6.4 3.2 3.2 0 0 0 0 6.4z"/><path d="M19.4 13a7.6 7.6 0 0 0 0-2l2-1.4-2-3.4-2.3 1a7.6 7.6 0 0 0-1.7-1L15 3.6h-4l-.4 2.6a7.6 7.6 0 0 0-1.7 1l-2.3-1-2 3.4L6.6 11a7.6 7.6 0 0 0 0 2l-2 1.4 2 3.4 2.3-1a7.6 7.6 0 0 0 1.7 1l.4 2.6h4l.4-2.6a7.6 7.6 0 0 0 1.7-1l2.3 1 2-3.4z"/></svg></button></div>
           <header class="fit-hero" data-page-node-id="anTkQzQb4dhyzImaGumFT7">
             <div class="fit-hero-top" data-page-node-id="6Co55Lnh3DZCXCEqfapwRZ">
               <p class="fit-eyebrow" data-page-node-id="mHiXc4Bf1yO2mTvKkazlxz">今日建议</p>
@@ -1917,10 +1919,6 @@ html.ios-standalone body{padding-top:max(env(safe-area-inset-top),44px)}
             </div>
           </header>
           <div class="ft-weekrow" id="ftWeekRow" data-page-node-id="5U3r5PbDCa5sdlB4lI05kF"></div>
-          <article class="fc-rec" data-page-node-id="3hAsAceE91AB5Y3kgD7xYC">
-            <div class="fc-rec-head" data-page-node-id="seELP32bZpkCuFoui7YhDO"><b data-page-node-id="xQgRDVVVEcrZD5RBTAvziQ">肌群恢复度</b><span id="fcRecNote" data-page-node-id="p5wJyvWnSrSVCftkMvrtU3">近 30 天</span></div>
-            <div id="fcRecovery" data-page-node-id="WPKEYXKc8QIowXZIASQ1Uo"></div>
-          </article>
           <div data-page-node-id="m50d5EovmStFBFVLv7l2Q9" class="module-alert" id="fitnessAlert" hidden></div>
           <div class="fit-sec on" id="fsec-today" data-page-node-id="6ULlicqPzWrXMQHe70lxKV">
             <article class="fit-card" data-page-node-id="S6Vy7o8TAH2mguchHWoZwB">
@@ -1954,13 +1952,12 @@ html.ios-standalone body{padding-top:max(env(safe-area-inset-top),44px)}
               <div class="fcdays" id="ftGearRow" data-page-node-id="bwjsLJ67K1ELRRQUjtBYHD"></div>
               <p class="fit-tip" id="ftGearTip" data-page-node-id="8k6stBfku8GEMqyn1REcJE">勾上的器械才算你能做。动作库可以只显示能做的动作。</p>
             </article>
-            <article class="fit-card" data-page-node-id="5HfNgq3lh5Q17pQ2zhpn0P">
-              <div class="fit-card-head" data-page-node-id="aCpQEwlIJIqbGaX9HKZqP3"><div data-page-node-id="xf1VE17Q6aD6BoO6MgSuCI"><p class="fit-eyebrow" data-page-node-id="NXX6vEvMaQGDorPv23Usm2">训练设置</p><h2 data-page-node-id="on0i0ikCCr8toiC2lPl8qk">声音与提醒</h2><span class="fit-note" id="ftPrefNote" data-page-node-id="E1irMEkQypGqjMdTWOKjGh">休息结束会响</span></div></div>
-              <div class="ftpref" id="ftPrefRow" data-page-node-id="pn1GnDvvW6y2QGAEVbls5W"></div>
-              <p class="fit-tip" id="ftPrefTip" data-page-node-id="prLVgdnb1fSsAbpVZ5ckJ0">声音由浏览器实时合成，不加载外部音频。震动需要手机系统支持，电脑上没有。</p>
-            </article>
           </div>
           <div class="fit-sec" id="fsec-data" data-page-node-id="HK9kojmusBYwae2KGkr5j9">
+            <article class="fc-rec" data-page-node-id="3hAsAceE91AB5Y3kgD7xYC">
+              <div class="fc-rec-head" data-page-node-id="seELP32bZpkCuFoui7YhDO"><b data-page-node-id="xQgRDVVVEcrZD5RBTAvziQ">肌群恢复度</b><span id="fcRecNote" data-page-node-id="p5wJyvWnSrSVCftkMvrtU3">近 90 天</span></div>
+              <div id="fcRecovery" data-page-node-id="WPKEYXKc8QIowXZIASQ1Uo"></div>
+            </article>
             <article class="fit-card">
               <div class="fit-card-head"><div><p class="fit-eyebrow">全部记录</p><h2>累计训练</h2></div><span class="fit-note" id="ftTotNote"></span></div>
               <div class="ftrev-nums"><div><b id="ftTotCnt">0</b><span>次训练</span></div><div><b id="ftTotSets">0</b><span>累计组数</span></div><div><b id="ftTotVol" class="is-dim">—</b><span>累计容量</span></div></div>
@@ -4148,6 +4145,15 @@ html[data-skin="ink"] i{background:#eef0ee;background-image:radial-gradient(56px
         <label class="fl-field" data-page-node-id="5vldfgjK2gkEQeBVcglXjy"><span data-page-node-id="GyUiiXWoRmVecX0KdlYQYp">备注</span><input type="text" id="ftLogNote" maxlength="60" placeholder="选填，例如 状态不好、动作换过" data-page-node-id="1Z6loaJ1EYrYsAJ6kRbQ9c"></label>
       </div>
       <div class="sheet-actions" data-page-node-id="tGdYvTdFOi8NvY71Hi3FRp"><button class="btn ghost" data-act="ftLogDelHere" type="button" data-page-node-id="b4sJciObwjFS6y5H19zhze">删除这条</button><button class="btn primary" data-act="ftLogSave" type="button" data-page-node-id="0HgKwEpsK0k1UC3HK735XG">保存</button></div>
+    </section>
+  </div>
+  <div class="settings-backdrop" hidden id="fitSetSheet" role="dialog" aria-modal="true" aria-labelledby="fitSetTitle">
+    <section class="settings-sheet fitset-sheet">
+      <div class="settings-head"><div><p class="eyebrow">训练设置</p><h2 id="fitSetTitle">声音与提醒</h2></div><button class="sheet-close" data-act="ftSetClose" type="button" aria-label="关闭">×</button></div>
+      <p class="fitset-lead">提示音在记组、休息结束、练完时响。手机要在页面上点过一下才允许出声，下面可以先试听。</p>
+      <div class="ftpref" id="ftPrefRow"></div>
+      <p class="fit-tip" id="ftPrefTip"></p>
+      <div class="fitset-acts"><button class="btn ghost" type="button" data-act="ftPrefTest">试听提示音</button><button class="btn primary" type="button" data-act="ftSetClose">好了</button></div>
     </section>
   </div>
   <div class="exd-backdrop" hidden id="exDrawer" role="dialog" aria-modal="true" aria-labelledby="exdTitle" data-page-node-id="yycCgEXZW0sbDWYIZDelq4">
@@ -6431,6 +6437,7 @@ html[data-skin="ink"] i{background:#eef0ee;background-image:radial-gradient(56px
   (function(){
     function mark(){
       ftUserActed=true;
+      ftAudioUnlock();
       document.removeEventListener('pointerdown',mark,true);
       document.removeEventListener('keydown',mark,true);
       document.removeEventListener('touchstart',mark,true);
@@ -6461,32 +6468,55 @@ html[data-skin="ink"] i{background:#eef0ee;background-image:radial-gradient(56px
     if(!ftUserActed)return;
     try{if(ftPref().vib&&navigator.vibrate)navigator.vibrate(pattern);}catch(e){}
   }
-  /* 四种提示音：tick 倒数滴答、set 记一组、rest 休息结束、done 训练完成 */
-  function ftBeep(kind){
-    kind=kind||'rest';
-    if(!ftPref().sfx||!ftUserActed){ftHaptic(kind==='rest'?[80,60,80]:(kind==='done'?[60,50,60,50,120]:30));return;}
+  /* 声音解锁：iOS/Safari 只认「用户手势里」创建的 AudioContext。
+     以前第一次响大多发生在计时器里（休息倒数），那时 resume 常被忽略，所以一直没声。
+     这里在第一次点按就建好并播一个空 buffer，之后才真的能出声。 */
+  function ftAudioCtx(){
     try{
-      const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
+      var AC=window.AudioContext||window.webkitAudioContext;if(!AC)return null;
       if(!ftAudio)ftAudio=new AC();
       if(ftAudio.state==='suspended'){try{ftAudio.resume();}catch(e){}}
-      const T=ftAudio.currentTime;
-      let notes=[880,1245],step=0.16,vol=0.22,len=0.15,wave='sine';
-      if(kind==='tick'){notes=[660];vol=0.1;len=0.05;step=0;}
-      else if(kind==='set'){notes=[520,780];vol=0.13;len=0.07;step=0.08;}
-      else if(kind==='start'){notes=[392,523,659];vol=0.13;len=0.1;step=0.1;}
-      else if(kind==='full'){notes=[659,880,1108];vol=0.19;len=0.13;step=0.1;}
-      else if(kind==='rest'){notes=[784,988,1175,988,1175];vol=0.26;len=0.16;step=0.16;}
-      else if(kind==='done'){notes=[523,659,784,1046];vol=0.2;len=0.22;step=0.14;wave='triangle';}
-      notes.forEach(function(f,i){
-        const o=ftAudio.createOscillator(),g=ftAudio.createGain();
-        o.type=wave;o.frequency.value=f;
-        const s=T+i*step;
-        g.gain.setValueAtTime(0.0001,s);
-        g.gain.exponentialRampToValueAtTime(vol,s+0.015);
-        g.gain.exponentialRampToValueAtTime(0.0001,s+len);
-        o.connect(g);g.connect(ftAudio.destination);o.start(s);o.stop(s+len+0.02);
-      });
+      return ftAudio;
+    }catch(e){return null;}
+  }
+  function ftAudioUnlock(){
+    var ac=ftAudioCtx();if(!ac)return;
+    try{
+      var b=ac.createBuffer(1,1,22050),src=ac.createBufferSource();
+      src.buffer=b;src.connect(ac.destination);src.start(0);
     }catch(e){}
+  }
+  /* 五种提示音：tick 倒数滴答、set 记一组、full 动作练满、start 开始、rest 休息结束、done 训练完成 */
+  function ftBeep(kind){
+    kind=kind||'rest';
+    if(!ftPref().sfx||!ftUserActed){
+      ftHaptic(kind==='rest'?[80,60,80]:(kind==='done'?[60,50,60,50,120]:30));
+      return;
+    }
+    var ac=ftAudioCtx();if(!ac)return;
+    function play(){
+      try{
+        var T=ac.currentTime;
+        var notes=[880,1245],step=0.16,vol=0.22,len=0.15,wave='sine';
+        if(kind==='tick'){notes=[660];vol=0.12;len=0.05;step=0;}
+        else if(kind==='set'){notes=[520,780];vol=0.16;len=0.07;step=0.08;}
+        else if(kind==='start'){notes=[392,523,659];vol=0.16;len=0.1;step=0.1;}
+        else if(kind==='full'){notes=[659,880,1108];vol=0.2;len=0.13;step=0.1;}
+        else if(kind==='rest'){notes=[784,988,1175,988,1175];vol=0.28;len=0.17;step=0.16;}
+        else if(kind==='done'){notes=[523,659,784,1046];vol=0.24;len=0.22;step=0.14;wave='triangle';}
+        notes.forEach(function(f,i){
+          var o=ac.createOscillator(),g=ac.createGain();
+          o.type=wave;o.frequency.value=f;
+          var st=T+i*step;
+          g.gain.setValueAtTime(0.0001,st);
+          g.gain.exponentialRampToValueAtTime(vol,st+0.015);
+          g.gain.exponentialRampToValueAtTime(0.0001,st+len);
+          o.connect(g);g.connect(ac.destination);o.start(st);o.stop(st+len+0.02);
+        });
+      }catch(e){}
+    }
+    if(ac.state==='suspended'){try{ac.resume().then(play).catch(function(){});}catch(e){}}
+    else play();
     if(kind==='rest')ftHaptic([90,70,90,70,90]);
     else if(kind==='done')ftHaptic([60,50,60,50,120]);
     else if(kind==='full')ftHaptic([40,40,80]);
@@ -7251,11 +7281,24 @@ html[data-skin="ink"] i{background:#eef0ee;background-image:radial-gradient(56px
   }
   function renderFtRecovery(){
     const box=document.getElementById('fcRecovery');if(!box)return;
-    const today=new Date(),from90=new Date();from90.setDate(from90.getDate()-90);
+    const today=new Date();today.setHours(0,0,0,0);
+    const from90=new Date(today);from90.setDate(from90.getDate()-90);
     const lastM={};
-    ftLogAll().forEach(r=>{if(!r.date)return;const d=new Date(r.date+'T00:00:00');if(isNaN(d.getTime())||d<from90)return;(r.parts||[]).forEach(p=>{let sets=0;(p.actions||[]).forEach(a=>{sets+=(a.doneSets||[]).length;});if(sets>0){const k=p.muscle||'未分组';const old=lastM[k];if(!old||d>old)lastM[k]=d;}});});
+    /* 只看还存在的日志：删掉记录，这里必须立刻跟着消失（数组就是 state 本身） */
+    ftLogAll().forEach(r=>{
+      if(!r||!r.date)return;
+      const d=new Date(String(r.date)+'T00:00:00');
+      if(isNaN(d.getTime())||d>today||d<from90)return;
+      (r.parts||[]).forEach(p=>{
+        let sets=0;(p.actions||[]).forEach(a=>{sets+=(a.doneSets||[]).length;});
+        if(sets>0){
+          const k=(p.muscle||'').trim()||'未分组';
+          const old=lastM[k];if(!old||d>old)lastM[k]=d;
+        }
+      });
+    });
     const keys=Object.keys(lastM);
-    const night=ftBandNight(),sleepTx=(night&&night.score!=null)?(' · 昨晚 '+bandHMText(night.h)+' '+night.score+' 分'):'';
+    const night=ftBandNight(),sleepTx=(night&&night.score!=null)?(' · 昨晚睡眠 '+night.score+' 分'):'';
     const kc=document.getElementById('fcKcal'),mc=document.getElementById('fcMin'),ac=document.getElementById('fcActCnt');
     const st=ftTodayState(),sched=st&&st.sched;
     let acts=0,sets=0;(sched&&sched.parts||[]).forEach(p=>(p.actions||[]).forEach(a=>{acts++;sets+=Number(a.sets||0);}));
@@ -7263,7 +7306,12 @@ html[data-skin="ink"] i{background:#eef0ee;background-image:radial-gradient(56px
     if(kc)kc.textContent=acts?Math.round(sets*4.5):'—';
     if(mc)mc.textContent=acts?Math.max(15,Math.round(sets*2.2)):'—';
     const pt=document.getElementById('fcPlanTitle');if(pt)pt.textContent='今日训练计划';
-    if(!keys.length){box.innerHTML='<div class="fc-rec-row"><i></i><span>还没有训练记录</span><b>0</b></div>';return;}
+    const noteEl=document.getElementById('fcRecNote');
+    if(!keys.length){
+      box.innerHTML='<div class="fc-recempty"><b>近 90 天还没有训练记录</b><p>练完一次、记下完成的组数，这里才会出现估算。删掉的记录也会一起消失。</p><button type="button" class="fit-btn ghost" data-fsec-jump="today">去今天练</button></div>';
+      if(noteEl)noteEl.textContent='没有可算的记录'+sleepTx;
+      return;
+    }
     let ok=0,mid=0,low=0;
     keys.forEach(k=>{const days=Math.floor((today-lastM[k])/86400000);if(days<3)ok++;else if(days<7)mid++;else low++;});
     /* 有力版恢复列表植入：逐肌群一行，点一下去动作库筛这个部位 */
@@ -7274,7 +7322,7 @@ html[data-skin="ink"] i{background:#eef0ee;background-image:radial-gradient(56px
       return '<button type="button" class="fc-rec-row fc-mus" data-fmmus="'+escapeHtml(k)+'"><i class="'+cls+'"></i><span>'+escapeHtml(k)+'</span><b>'+escapeHtml(tx)+'</b></button>';
     }).join('');
     box.innerHTML='<div class="fc-rec-row"><i class="ok"></i><span>较充分</span><b>'+ok+'</b></div><div class="fc-rec-row"><i class="mid"></i><span>恢复中</span><b>'+mid+'</b></div><div class="fc-rec-row"><i class="low"></i><span>需恢复</span><b>'+low+'</b></div>'+(musRows?'<div class="fc-rec-mus-list">'+musRows+'</div>':'');
-    const nt=document.getElementById('fcRecNote');if(nt)nt.textContent=keys.length+' 处肌群有估算'+sleepTx;
+    if(noteEl)noteEl.textContent=keys.length+' 处肌群 · 按最近一次练到的日期算'+sleepTx;
   }
   function ftQuickLib(){let lib=null;try{const raw=localStorage.getItem('wb_workoutLib');if(raw)lib=JSON.parse(raw);}catch(e){}if(Array.isArray(lib)&&lib.length)return lib;const f=state.fitTrain;if(f&&Array.isArray(f.lib)&&f.lib.length)return f.lib;return FT_LIB_DEFAULT;}
   function ftQuickStore(){const t=isoDate(),cur=state.fitTrain&&state.fitTrain.today;if(!state.fitTrain||typeof state.fitTrain!=='object')state.fitTrain={};const base=(cur&&typeof cur==='object'&&cur.date===t)?cur:{date:t,startedAt:0,done:{},adj:{},quickLogs:[]};if(!Array.isArray(base.quickLogs))base.quickLogs=[];state.fitTrain.today=base;return base;}
@@ -7333,13 +7381,35 @@ html[data-skin="ink"] i{background:#eef0ee;background-image:radial-gradient(56px
     exRenderChips();
     renderFtExGrid();
     const log=(state.fitTrain&&Array.isArray(state.fitTrain.log))?state.fitTrain.log:[];
-    document.getElementById('ftLogCount').textContent=log.length+' 条记录';
-    document.getElementById('ftLogList').innerHTML=log.length?log.map((r,i)=>({r:r,i:i})).sort((a,b)=>(b.r.startedAt||0)-(a.r.startedAt||0)).map(({r,i})=>{
-      const meta=[r.volume>0?r.volume+' kg 训练量':'',r.noSets?'练了 · 没记组数':(r.totalSets!=null?r.totalSets+' 组 · '+r.totalReps+' 次':''),r.durationMin!=null?r.durationMin+' 分钟':'',r.kcal!=null?r.kcal+' kcal':''].filter(Boolean).join(' · ');
-      const muscles=[...new Set((r.parts||[]).map(p=>p.muscle).filter(Boolean))].join(' / ');
-      const names=(r.parts||[]).reduce((a,p)=>a.concat((p.actions||[]).map(x=>x.name)),[]).filter(Boolean);
-      const brief=names.length?(names.slice(0,3).join('、')+(names.length>3?' 等 '+names.length+' 个动作':'')):'点开看动作明细';
-      return '<div class="wrv" data-ft-log="1" data-lidx="'+i+'"><div class="wrv-date">'+escapeHtml(r.date||'')+(meta?' · '+escapeHtml(meta):'')+(r.note?' · '+escapeHtml(r.note):'')+'</div><div class="wrv-line" style="cursor:pointer">'+escapeHtml((muscles?muscles+' · ':'')+brief)+'</div><div class="ftlog-detail" hidden></div></div>';
+    const sorted=log.map((r,i)=>({r:r,i:i})).sort((a,b)=>(b.r.startedAt||0)-(a.r.startedAt||0));
+    const maxVol=Math.max(1,...sorted.map(function(x){return Number(x.r.volume)||0;}));
+    const d30=Date.now()-30*86400000;
+    const recent=sorted.filter(function(x){const t=new Date(String(x.r.date||'')+'T00:00:00').getTime();return t>=d30;}).length;
+    const cntEl=document.getElementById('ftLogCount');
+    if(cntEl)cntEl.textContent=log.length?(log.length+' 次 · 近 30 天 '+recent+' 次'):'';
+    document.getElementById('ftLogList').innerHTML=sorted.length?sorted.map(function(x){
+      const r=x.r,i=x.i;
+      const d=new Date(String(r.date||'')+'T00:00:00');
+      const dTx=isNaN(d.getTime())?String(r.date||''):((d.getMonth()+1)+'/'+d.getDate());
+      const wdTx=isNaN(d.getTime())?'':'周'+['日','一','二','三','四','五','六'][d.getDay()];
+      const muscles=[...new Set((r.parts||[]).map(function(p){return p.muscle;}).filter(Boolean))];
+      const names=[...new Set((r.parts||[]).reduce(function(a,p){return a.concat((p.actions||[]).map(function(z){return z.name;}));},[]).filter(Boolean))];
+      const brief=names.length?(names.slice(0,4).join('、')+(names.length>4?' 等 '+names.length+' 个动作':'')):'点开看动作明细';
+      const vol=Number(r.volume)||0;
+      const pct=vol>0?Math.max(3,Math.round(vol/maxVol*100)):3;
+      const actCnt=(r.parts||[]).reduce(function(n,p){return n+(p.actions||[]).length;},0);
+      return '<div class="ftlog-card" data-ft-log="1" data-lidx="'+i+'">'+
+        '<div class="fl-hd"><b class="fl-date">'+escapeHtml(dTx)+'<span>'+escapeHtml(wdTx)+'</span></b>'+
+          '<span class="fl-min">'+(r.durationMin!=null?Number(r.durationMin)+' 分钟':'—')+'</span></div>'+
+        '<div class="fl-mus">'+(muscles.length?muscles.map(function(m){return '<em>'+escapeHtml(m)+'</em>';}).join(''):'<em class="is-dim">未分组</em>')+
+          '<small>'+actCnt+' 个动作</small></div>'+
+        '<div class="fl-nums"><span><b>'+(r.noSets?'—':(r.totalSets!=null?r.totalSets:0))+'</b>组</span>'+
+          '<span><b>'+(r.noSets?'—':(r.totalReps||0))+'</b>次</span>'+
+          '<span><b>'+(vol>0?Math.round(vol):'—')+'</b>kg</span>'+
+          '<span><b>'+(r.kcal!=null?Math.round(r.kcal):'—')+'</b>kcal</span></div>'+
+        '<div class="fl-bar'+(vol>0?'':' is-zero')+'"><i style="width:'+pct+'%"></i></div>'+
+        '<div class="fl-brief">'+escapeHtml(brief)+(r.note?' · '+escapeHtml(r.note):'')+'</div>'+
+        '<div class="ftlog-detail" hidden></div></div>';
     }).join(''):'<div class="fit-empty"><p>还没有训练记录。<br>完成一次训练后，这里会自动生成。</p><button class="fit-btn ghost" data-fsec-jump="today" type="button">去今天训练</button></div>';
     renderFtToday();
     renderFitHero();
@@ -11721,6 +11791,20 @@ html[data-skin="ink"] i{background:#eef0ee;background-image:radial-gradient(56px
     }
     const weekDay=event.target.closest('[data-ftwd]');
     if(weekDay){openPlanSheet();planEditDow=String(weekDay.getAttribute('data-ftwd'));renderPlanDow();renderPlanDay();return;}
+    if(event.target.closest('[data-act="ftSetOpen"]')){
+      const sh=document.getElementById('fitSetSheet');if(sh){sh.hidden=false;lockScroll();ftAudioUnlock();renderFtPref();}
+      return;
+    }
+    if(event.target.closest('[data-act="ftSetClose"]')){
+      const sh=document.getElementById('fitSetSheet');if(sh)sh.hidden=true;unlockScroll();return;
+    }
+    if(event.target.closest('[data-act="ftPrefTest"]')){
+      ftPrefSet('sfx',true);ftAudioUnlock();renderFtPref();
+      setTimeout(function(){ftBeep('set');},40);
+      setTimeout(function(){ftBeep('rest');},420);
+      toast('先一声「记组」，再一串「休息结束」');
+      return;
+    }
     if(event.target.closest('[data-act="ftPlanEdit"]')){openPlanSheet();return;}
     if(event.target.closest('[data-plansel]')){ftPlanSwitch(event.target.closest('[data-plansel]').dataset.plansel);return;}
     const plib=event.target.closest('[data-plact]');
@@ -11761,19 +11845,38 @@ html[data-skin="ink"] i{background:#eef0ee;background-image:radial-gradient(56px
     if(pdowBtn){syncPlanDraft();paSel.clear();planEditDow=pdowBtn.dataset.pdow;renderPlanDow();renderPlanDay();return;}
     const paddBtn=event.target.closest('[data-padd]');
     if(paddBtn){
+      const mode=paddBtn.dataset.padd;
+      if(mode==='partcancel'){partPickState=false;renderPlanDay();return;}
       syncPlanDraft();
       if(!planDraft)planDraft={};
       if(!planDraft[planEditDow]||!Array.isArray(planDraft[planEditDow].parts))planDraft[planEditDow]={parts:[]};
-      const parts=planDraft[planEditDow].parts,mode=paddBtn.dataset.padd;
-      if(mode==='part')parts.push({muscle:'',actions:[]});
-      else if(mode==='action'){const lib=ftLib();parts[Number(paddBtn.dataset.part)].actions.push({aid:(lib[0]&&lib[0].id)||'',sets:3,reps:10,weight:0,rest:60});}
-      else if(mode==='clearday')planDraft[planEditDow]={parts:[]};
-      renderPlanDay();
+      const parts=planDraft[planEditDow].parts;
       if(mode==='part'){
-        const ms=document.querySelectorAll('#planDayBody .pl-muscle');
-        const last=ms[ms.length-1];
-        if(last){last.focus({preventScroll:true});last.scrollIntoView({block:'center',behavior:'smooth'});}
+        partPickState=!partPickState;renderPlanDay();
+        const pick=document.getElementById('plPartPick');
+        if(pick)pick.scrollIntoView({block:'center',behavior:'smooth'});
+        return;
       }
+      if(mode==='action'){const lib=ftLib();parts[Number(paddBtn.dataset.part)].actions.push({aid:(lib[0]&&lib[0].id)||'',sets:3,reps:10,weight:0,rest:60});}
+      else if(mode==='clearday'){planDraft[planEditDow]={parts:[]};partPickState=false;}
+      renderPlanDay();return;
+    }
+    const partNew=event.target.closest('[data-pnewpart]');
+    if(partNew){
+      syncPlanDraft();
+      if(!planDraft)planDraft={};
+      if(!planDraft[planEditDow]||!Array.isArray(planDraft[planEditDow].parts))planDraft[planEditDow]={parts:[]};
+      const parts=planDraft[planEditDow].parts;
+      let nm=partNew.dataset.pnewpart;
+      if(nm==='__custom'){const inp=document.getElementById('plPartCustom');nm=inp?String(inp.value||'').trim():'';}
+      else nm=String(nm||'').trim();
+      if(!nm){toast('先选一个部位，或自己写一个');return;}
+      if(parts.some(function(x){return String(x.muscle||'').trim()===nm;})){toast('已有「'+nm+'」，直接往下加动作就行');partPickState=false;renderPlanDay();return;}
+      parts.push({muscle:nm,actions:[]});
+      partPickState=false;renderPlanDay();
+      const ms=document.querySelectorAll('#planDayBody .pl-muscle');
+      const last=ms[ms.length-1];
+      if(last)last.scrollIntoView({block:'center',behavior:'smooth'});
       return;
     }
     const planBody=document.getElementById('planDayBody');
@@ -12657,6 +12760,15 @@ html[data-skin="ink"] i{background:#eef0ee;background-image:radial-gradient(56px
       if(t)t.setAttribute('aria-expanded',paBatchOpen?'true':'false');
     }
   }
+  const FT_PART_NAMES=['胸','背','肩','手臂','腿','小腿','核心','臀','全身'];
+  let partPickState=false;
+  function partPickHTML(){
+    return '<section class="pl-partpick" id="plPartPick">'+
+      '<div class="pp-head"><b>加哪个部位</b><button type="button" data-padd="partcancel">取消</button></div>'+
+      '<div class="pp-grid">'+FT_PART_NAMES.map(function(m){return '<button type="button" data-pnewpart="'+m+'">'+m+'</button>';}).join('')+'</div>'+
+      '<div class="pp-custom"><input id="plPartCustom" maxlength="6" placeholder="列表里没有？自己写"><button type="button" data-pnewpart="__custom">加上</button></div>'+
+    '</section>';
+  }
   function renderPlanDay(){
     const box=document.getElementById('planDayBody');if(!box)return;
     planBudgetNote();
@@ -12669,8 +12781,8 @@ html[data-skin="ink"] i{background:#eef0ee;background-image:radial-gradient(56px
       (day.length?'<button class="pl-tool is-warn" type="button" data-padd="clearday">清空这天</button>':'')+
       '</div>';
     if(!day.length){
-      box.innerHTML='<div class="pl-empty"><b>'+escapeHtml(dowName)+' · 这天空着</b><p>还没排动作。加一个部位，再从动作库挑；不想练就留空，周计划不会逼你。</p></div>'+
-        tools+'<button class="pl-addpart" type="button" data-padd="part">＋ 添加部位</button>';
+      box.innerHTML='<div class="pl-empty"><b>'+escapeHtml(dowName)+' · 这天空着</b><p>还没排动作。先选部位，再从动作库挑；不想练就留空，周计划不会逼你。</p></div>'+
+        tools+(partPickState?partPickHTML():'')+'<button class="pl-addpart" type="button" data-padd="part">＋ 添加部位</button>';
       paBatchCount();
       return;
     }
@@ -12681,7 +12793,7 @@ html[data-skin="ink"] i{background:#eef0ee;background-image:radial-gradient(56px
         '<div class="pl-acts">'+(p.actions||[]).map((a,ai)=>planActRow(a,pi,ai,lib)).join('')+'</div>'+
         '<button class="pl-addbtn" type="button" data-act="actPick" data-part="'+pi+'">＋ 添加动作</button>'+
       '</section>';}).join('')+
-      '<button class="pl-addpart" type="button" data-padd="part">＋ 添加部位</button>'+
+      (partPickState?partPickHTML():'')+'<button class="pl-addpart" type="button" data-padd="part">＋ 添加部位</button>'+
       (ftPlansEnsure().length>1?('<button class="pl-delplan" type="button" data-plandel="1">删除「'+escapeHtml(ftActivePlan().name)+'」这套计划</button>'):'');
     paBatchCount();
   }
@@ -14368,6 +14480,44 @@ html[data-skin="ink"] i{background:#eef0ee;background-image:radial-gradient(56px
    原则：少边框、多留白、数字当主角、说明文字砍到一句
    ============================================================ */
 
+/* ===== 训练日志卡片（2026-12-14 改版：日期块 + 部位 + 四项数字 + 容量条） ===== */
+#fsec-log .ftlog-card{padding:12px 13px;border:1px solid #e7dccb;border-radius:16px;background:var(--card);box-shadow:0 1px 2px rgba(48,34,22,.05);cursor:pointer;transition:box-shadow .15s,transform .12s}
+#fsec-log .ftlog-card+.ftlog-card{margin-top:9px}
+#fsec-log .ftlog-card:active{transform:scale(.995)}
+#fsec-log .fl-hd{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+#fsec-log .fl-date{display:flex;align-items:baseline;gap:6px;font-size:17px;font-weight:800;letter-spacing:-.02em;color:var(--ink)}
+#fsec-log .fl-date span{font-size:10.5px;font-weight:600;color:#a3947f;letter-spacing:0}
+#fsec-log .fl-min{font-size:11px;color:#8f8172;font-variant-numeric:tabular-nums}
+#fsec-log .fl-mus{display:flex;flex-wrap:wrap;align-items:center;gap:5px;margin:7px 0 8px}
+#fsec-log .fl-mus em{font-style:normal;font-size:10.5px;font-weight:700;color:#5f7a62;background:#eaf1e7;border-radius:6px;padding:2px 7px}
+#fsec-log .fl-mus em.is-dim{color:#a3947f;background:#f2ede4}
+#fsec-log .fl-mus small{margin-left:auto;font-size:10.5px;color:#a3947f}
+#fsec-log .fl-nums{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-bottom:8px}
+#fsec-log .fl-nums span{font-size:9.5px;color:#a3947f;text-align:center;background:#faf5ec;border-radius:9px;padding:5px 2px;line-height:1.3}
+#fsec-log .fl-nums b{display:block;font-size:15px;color:var(--ink);font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+#fsec-log .fl-bar{height:4px;border-radius:2px;background:#f0e8dc;overflow:hidden}
+#fsec-log .fl-bar i{display:block;height:100%;border-radius:2px;background:linear-gradient(90deg,#9bb69a,#5f7a62)}
+#fsec-log .fl-bar.is-zero i{background:#ddd3c4}
+#fsec-log .fl-brief{margin-top:7px;font-size:11px;color:#9a8b7c;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#fsec-log .ftlog-detail{margin-top:4px}
+#fsec-log .wlist{display:flex;flex-direction:column}
+#fsec-data .fc-rec{grid-column:1/-1}
+#fsec-data .fc-recempty{padding:18px 8px 6px;text-align:center}
+#fsec-data .fc-recempty b{display:block;font-size:13px;color:var(--ink)}
+#fsec-data .fc-recempty p{margin:5px 0 10px;font-size:11.5px;line-height:1.6;color:#9a8b7c}
+#fsec-data .fc-recempty .fit-btn{min-height:38px;padding:0 16px}
+
+/* ===== 训练页齿轮 + 训练设置弹层（2026-12-14：设置从页面搬进弹层） ===== */
+#view-fitness .fc-date{justify-content:space-between}
+#view-fitness .fit-gear{flex:none;width:32px;height:32px;min-height:0;padding:0;border:0;border-radius:50%;background:rgba(31,26,22,.045);color:#8a7f72;display:grid;place-items:center;cursor:pointer;-webkit-appearance:none;appearance:none}
+#view-fitness .fit-gear svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#view-fitness .fit-gear:active{background:rgba(31,26,22,.11)}
+.fitset-sheet{width:min(440px,100%)}
+.fitset-lead{margin:0 0 12px;font-size:12px;line-height:1.65;color:var(--muted)}
+.fitset-acts{display:flex;gap:9px;margin-top:16px}
+.fitset-acts .btn{flex:1;min-height:46px;border-radius:13px;font-size:14px}
+.fitset-acts .btn.ghost{flex:0 0 132px}
+.fitset-sheet .fit-tip{font-size:11px;line-height:1.65;color:#a3947f;margin:8px 0 0}
 /* ---- 1. 编辑周计划弹层 ---- */
 #planSheet.settings-backdrop{padding:0;place-items:end center;background:rgba(31,26,22,.44);backdrop-filter:blur(8px)}
 #planSheet .settings-sheet{width:min(560px,100%);height:min(92dvh,860px);max-height:min(92vh,860px);padding:0;border:0;border-radius:24px 24px 0 0;background:rgba(251,247,240,.88);-webkit-backdrop-filter:blur(18px) saturate(1.5);backdrop-filter:blur(18px) saturate(1.5);box-shadow:0 -20px 60px rgba(36,26,22,.28);display:flex;flex-direction:column;overflow:hidden}
@@ -14443,7 +14593,7 @@ html[data-skin="ink"] i{background:#eef0ee;background-image:radial-gradient(56px
 #planSheet .plan-dow button[data-has]{background:rgba(77,48,69,.08);color:#6b5a50}
 #planSheet .plan-dow button:active{transform:scale(.94)}
 #planSheet .plan-dow button.on{background:var(--plum);color:#fff;box-shadow:0 4px 12px rgba(77,48,69,.26)}
-#planDayBody{flex:1 1 auto;overflow-y:auto;padding:16px 16px 8px;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+#planDayBody{flex:1 1 auto;overflow-y:auto;padding:16px 16px 22px;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
 #planSheet .sheet-actions{flex:0 0 auto;margin:0;padding:12px 16px calc(14px + env(safe-area-inset-bottom));border-top:1px solid rgba(31,26,22,.07);background:#fbf7f0;display:flex;gap:9px}
 #planSheet .sheet-actions .btn{flex:1;min-height:46px;border-radius:14px;font-size:14px;font-weight:700}
 #planSheet .sheet-actions .btn.ghost{flex:0 0 92px;background:transparent;border:1px solid rgba(31,26,22,.14);color:#8a7d6c}
@@ -14516,6 +14666,19 @@ html[data-skin="ink"] i{background:#eef0ee;background-image:radial-gradient(56px
 /* 添加按钮 */
 #planDayBody .pl-addbtn{width:100%;min-height:40px;margin:0 0 2px;border:1px dashed rgba(77,48,69,.24);border-radius:13px;background:transparent;color:#8a7b68;font:inherit;font-size:12.5px;font-weight:700;cursor:pointer}
 #planDayBody .pl-addbtn:active{background:rgba(77,48,69,.05)}
+/* 部位选择器（2026-12-14）：点添加部位不再直接丢一个空输入框，先给常用部位 */
+#planDayBody .pl-partpick{margin:0 0 12px;padding:12px;border-radius:16px;background:#fff;box-shadow:0 1px 2px rgba(48,34,22,.055),0 0 0 1px rgba(48,34,22,.05)}
+#planDayBody .pp-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 9px}
+#planDayBody .pp-head b{font-size:12.5px;color:#6d5f53;font-weight:800;letter-spacing:.02em}
+#planDayBody .pp-head button{border:0;background:transparent;color:#a3947f;font:inherit;font-size:11.5px;padding:4px 2px;cursor:pointer}
+#planDayBody .pp-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+#planDayBody .pp-grid button{min-height:40px;border:1px solid #e4d8c8;border-radius:11px;background:#fbf7f0;color:#5f5245;font:inherit;font-size:13px;font-weight:700;cursor:pointer;-webkit-appearance:none;appearance:none}
+#planDayBody .pp-grid button:active{background:var(--plum);border-color:var(--plum);color:#fff}
+#planDayBody .pp-custom{display:flex;gap:6px;margin-top:9px}
+#planDayBody .pp-custom input{flex:1;min-width:0;min-height:38px;border:1px solid #e4d8c8;border-radius:10px;background:#fff;font:inherit;font-size:13px;padding:0 10px;color:var(--ink)}
+#planDayBody .pp-custom input::placeholder{color:#bcb0a1;font-size:12px}
+#planDayBody .pp-custom button{flex:0 0 auto;min-height:38px;padding:0 14px;border:0;border-radius:10px;background:#efe7da;color:#6d5f53;font:inherit;font-size:12.5px;font-weight:700;cursor:pointer}
+
 #planDayBody .pl-addpart{display:block;width:100%;min-height:48px;margin:2px 0 0;border:0;border-radius:14px;background:var(--plum);color:#fff;font:inherit;font-size:14px;font-weight:700;cursor:pointer;box-shadow:0 6px 16px rgba(77,48,69,.2)}
 #planDayBody .pl-addpart:active{transform:scale(.985)}
 #planDayBody .pl-clearday{display:block;width:100%;min-height:42px;margin:9px 0 4px;border:0;background:transparent;color:#b09a89;font:inherit;font-size:12px;font-weight:600;cursor:pointer}
@@ -15141,8 +15304,10 @@ body:has(#view-dashboard.active) .topbar h1{font-size:26px;line-height:1.25}
 #lgRoot .acc-row:last-child{border-bottom:0}
 #lgRoot .acc-ic{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;color:#fff}
 #lgRoot .acc-ic .ic{width:19px;height:19px;stroke:#fff}
-#lgRoot .acc-row .rm strong{font-size:14.5px}
-#lgRoot .acc-row .rm small{font-size:12px}
+#lgRoot .acc-row .rm{min-width:0}
+#lgRoot .acc-row .rm strong{font-size:14.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#lgRoot .acc-row .rm small{font-size:11.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--faint)}
+#lgRoot .acc-row .am{white-space:nowrap;flex:none;font-variant-numeric:tabular-nums}
 #lgRoot .acc-row .am{font-size:15px}
 #lgRoot .acc-row .am.neg{color:var(--terra)}
 .netcard .nc-v.neg-net{color:#f0c9b6}
@@ -15270,6 +15435,14 @@ body:has(#view-dashboard.active) .topbar h1{font-size:26px;line-height:1.25}
 #lgRoot .amountbar{padding:8px 13px 4px}
 #lgRoot .amountbar b{font-size:27px}
 
+
+/* 计划编辑：手机上是整页，不是 92dvh 的悬浮卡（2026-12-14）
+   放在样式表最后，避免被前面的 #planSheet .settings-sheet 覆盖 */
+@media(max-width:860px){
+  #planSheet.settings-backdrop.settings-backdrop{padding:0;place-items:stretch;background:var(--paper);-webkit-backdrop-filter:none;backdrop-filter:none}
+  #planSheet.settings-backdrop .settings-sheet{width:100%;height:100dvh;max-height:100dvh;border-radius:0;background:#fbf7f0;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+  #planSheet.settings-backdrop .settings-head{padding-top:calc(env(safe-area-inset-top) + 12px)}
+}
 </style>
 <script src="band-data.js"></script>
 <script>
@@ -15344,6 +15517,7 @@ body:has(#view-dashboard.active) .topbar h1{font-size:26px;line-height:1.25}
         var d2=(fin.debts||[]).filter(function(x){return x.accId===acc.id||(!x.accId&&x.name===acc.name);})[0]||null;
         if(!d2){
           d2={id:(B.uid?B.uid():('d'+Date.now().toString(36))),name:acc.name,amount:0,kind:acc.kind,accId:acc.id,createdAt:Date.now()};
+          if(Number(acc.limit)>0)d2.limit=Number(acc.limit);
           fin.debts=fin.debts||[];fin.debts.push(d2);
         }
         d2.amount=Math.round(((Number(d2.amount)||0)+amt2)*100)/100;d2.updatedAt=Date.now();
@@ -15621,12 +15795,12 @@ body:has(#view-dashboard.active) .topbar h1{font-size:26px;line-height:1.25}
       if(!isCredit(a.kind)){assets.push({key:'a:'+a.id,name:a.name,amount:Number(a.amount)||0,kind:'asset'});return;}
       var d=dbs.filter(function(x){return x.accId===a.id||(!x.accId&&x.name===a.name);})[0]||null;
       if(d)used[d.id]=1;
-      loans.push({key:'a:'+a.id,name:a.name,amount:d?Number(d.amount)||0:0,kind:'debt',debtId:d?d.id:''});
+      loans.push({key:'a:'+a.id,name:a.name,amount:d?Number(d.amount)||0:0,kind:'debt',debtId:d?d.id:'',limit:Number((d&&d.limit)||a.limit)||0});
     });
     dbs.forEach(function(d){
       if(used[d.id])return;
       if(accs.some(function(a){return a.id===d.accId||(isCredit(a.kind)&&a.name===d.name);}))return;
-      loans.push({key:'d:'+d.id,name:d.name,amount:Number(d.amount)||0,kind:'debt',debtId:d.id});
+      loans.push({key:'d:'+d.id,name:d.name,amount:Number(d.amount)||0,kind:'debt',debtId:d.id,limit:Number(d.limit)||0});
     });
     return {assets:assets,loans:loans};
   }
@@ -15649,7 +15823,10 @@ body:has(#view-dashboard.active) .topbar h1{font-size:26px;line-height:1.25}
       return;
     }
     if(cur.kind==='debt'){
-      el.textContent='记入 '+cur.name+' 欠款 +'+fmt(amt)+' → 共 '+fmt((Number(cur.amount)||0)+amt);
+      var used2=(Number(cur.amount)||0)+amt,lim2=Number(cur.limit)||0;
+      el.textContent=lim2>0
+        ?('用 '+cur.name+' 付 '+fmt(amt)+' → 已用 '+fmt(used2)+' / '+fmt(lim2)+'，还能用 '+fmt(Math.max(0,lim2-used2)))
+        :('记入 '+cur.name+' 欠款 +'+fmt(amt)+' → 共 '+fmt(used2));
       return;
     }
     var after=flow==='in'?Number(cur.amount)+amt:Math.max(0,Number(cur.amount)-amt);
@@ -15790,6 +15967,13 @@ body:has(#view-dashboard.active) .topbar h1{font-size:26px;line-height:1.25}
   /* ---------- 资产 ---------- */
   function renderAsset(){
     var accs=accounts(),dbs=debts();
+    var allAccs=(B.loadFin().accounts||[]);
+    var credits=allAccs.filter(function(a){return isCredit(a.kind);});
+    var creditDebt={};
+    credits.forEach(function(a){
+      var dd=dbs.filter(function(x){return x.accId===a.id||(!x.accId&&x.name===a.name);})[0];
+      if(dd)creditDebt[dd.id]=1;
+    });
     var aSum=assetSum(),dSum=debtSum();
     if(aSum===0){aSum=cashFallback();}
     var net=aSum-dSum;
@@ -15798,7 +15982,7 @@ body:has(#view-dashboard.active) .topbar h1{font-size:26px;line-height:1.25}
     $('#assetVal').textContent=fmt(aSum);
     $('#debtVal').textContent=fmt(dSum);
     var card=$('#accCard'),empty=$('#accEmpty');
-    if(!accs.length&&!dbs.length){card.hidden=true;card.innerHTML='';empty.hidden=false;return;}
+    if(!accs.length&&!dbs.length&&!credits.length){card.hidden=true;card.innerHTML='';empty.hidden=false;return;}
     card.hidden=false;empty.hidden=true;
     var rows=accs.map(function(a){
       var m=accMeta(a.kind);
@@ -15807,10 +15991,20 @@ body:has(#view-dashboard.active) .topbar h1{font-size:26px;line-height:1.25}
         '<span class="rm"><strong>'+esc(a.name)+'</strong><small>'+esc(accKindLabel(a.kind))+'</small></span>'+
         '<span class="am">'+fmt(a.amount)+'</span>'+
         '<span class="acc-go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="m9 6 6 6-6 6"/></svg></span></button>';
-    }).join('')+dbs.map(function(d){
+    }).join('')+dbs.filter(function(d){return !creditDebt[d.id];}).map(function(d){
+      var lim=Number(d.limit)||0;
       return '<button type="button" class="acc-row is-debt" data-debt="'+esc(d.id)+'"><span class="acc-ic" style="background:var(--terra)"><svg class="ic"><use href="#a-debt"/></svg></span>'+
-        '<span class="rm"><strong>'+esc(d.name)+'</strong><small>欠款 · 点一下可改金额或删掉</small></span>'+
+        '<span class="rm"><strong>'+esc(d.name)+'</strong><small>欠款'+(lim>0?(' · 额度 '+fmt(lim)+' · 可用 '+fmt(Math.max(0,lim-Number(d.amount||0)))):' · 点一下可改金额或设额度')+'</small></span>'+
         '<span class="am neg">-'+fmt(d.amount)+'</span>'+
+        '<span class="acc-go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="m9 6 6 6-6 6"/></svg></span></button>';
+    }).join('')+credits.map(function(a){
+      var dd=dbs.filter(function(x){return x.accId===a.id||(!x.accId&&x.name===a.name);})[0];
+      var used=dd?Number(dd.amount)||0:0,lim=Number(a.limit)||Number(dd&&dd.limit)||0;
+      var m=accMeta(a.kind);
+      return '<button class="acc-row is-debt" data-acc="'+esc(a.id)+'" data-kind="credit">'+
+        '<span class="acc-ic" style="background:var(--terra)"><svg class="ic"><use href="#'+m[0]+'"/></svg></span>'+
+        '<span class="rm"><strong>'+esc(a.name)+'</strong><small>信用卡'+(lim>0?(' · 可用 '+fmt(Math.max(0,lim-used))+' / '+fmt(lim)):' · 点一下设个额度')+'</small></span>'+
+        '<span class="am neg">'+(used>0?('-'+fmt(used)):(lim>0?('可 '+fmt(lim)):'—'))+'</span>'+
         '<span class="acc-go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="m9 6 6 6-6 6"/></svg></span></button>';
     }).join('');
     card.innerHTML=rows;
@@ -15887,6 +16081,8 @@ body:has(#view-dashboard.active) .topbar h1{font-size:26px;line-height:1.25}
     $('#accSheetTitle').textContent='添加账户';
     $('#accTypeWrap').hidden=false;$('#accFormWrap').hidden=true;
     if($('#accFlowWrap'))$('#accFlowWrap').hidden=true;
+    if($('#accLimit'))$('#accLimit').hidden=true;if($('#accLimitLab'))$('#accLimitLab').hidden=true;
+    if($('#accAmount'))$('#accAmount').hidden=false;if($('#accAmountLab')){$('#accAmountLab').hidden=false;$('#accAmountLab').textContent='当前余额';}
     $('#typeList').innerHTML=ACC_TYPES.map(function(t){
       return '<button class="type-row" data-type="'+t.k+'">'+
         '<span class="acc-ic" style="background:var(--'+t.c+')"><svg class="ic"><use href="#'+t.ic+'"/></svg></span>'+
@@ -15907,9 +16103,21 @@ body:has(#view-dashboard.active) .topbar h1{font-size:26px;line-height:1.25}
     if(a)accPick=a.kind;
     $('#accSheetTitle').textContent=a?'编辑账户':'添加账户';
     $('#accTypeWrap').hidden=true;$('#accFormWrap').hidden=false;
+    var credit=isCredit(accPick)||!!(a&&isCredit(a.kind));
+    if($('#accAmountLab')){ $('#accAmountLab').textContent='当前余额'; }
     $('#accName').value=a?a.name:'';
     $('#accAmount').value=a?String(a.amount||0):'';
-    $('#accTip').textContent='余额用于资产统计；记账时选它，会从余额里扣';
+    if($('#accAmount')){$('#accAmount').hidden=credit;if(!credit)$('#accAmount').value=a?String(a.amount||0):'';}
+    if($('#accAmountLab')){$('#accAmountLab').hidden=credit;$('#accAmountLab').textContent='当前余额';}
+    if($('#accLimit')){$('#accLimit').hidden=!credit;$('#accLimit').value=(a&&Number(a.limit))?String(a.limit):'';}
+    if($('#accLimitLab'))$('#accLimitLab').hidden=!credit;
+    if(credit){
+      var used=(B.loadFin().debts||[]).filter(function(x){return a&&(x.accId===a.id||(!x.accId&&x.name===a.name));}).reduce(function(t,x){return t+(Number(x.amount)||0);},0);
+      var lim=Number(a&&a.limit)||0;
+      $('#accTip').textContent=lim>0?('已用 '+fmt(used)+' · 可用 '+fmt(Math.max(0,lim-used))+'；用这笔卡付款会加进欠款，不动余额'):'填个额度，就能看到可用多少；付款会加进欠款，不动余额';
+    }else{
+      $('#accTip').textContent='余额用于资产统计；记账时选它，会从余额里扣';
+    }
     $('#accName').placeholder='账户名，如招行卡';
     $('#accDelBtn').hidden=!a;
     accFlowRange='m30';renderAccFlow(a);
@@ -15927,7 +16135,14 @@ body:has(#view-dashboard.active) .topbar h1{font-size:26px;line-height:1.25}
     $('#accName').value=d?d.name:'';
     $('#accName').placeholder='平台名，如花呗 / 美团借钱';
     $('#accAmount').value=d?String(d.amount||0):'';
-    $('#accTip').textContent='负债计入总欠款，不影响本月支出；改金额就是当前还欠多少';
+    if($('#accAmount'))$('#accAmount').hidden=false;
+    if($('#accAmountLab')){$('#accAmountLab').hidden=false;$('#accAmountLab').textContent='已欠金额';}
+    if($('#accLimit')){$('#accLimit').hidden=false;$('#accLimit').value=(d&&Number(d.limit))?String(d.limit):'';}
+    if($('#accLimitLab'))$('#accLimitLab').hidden=false;
+    if($('#accTip')){
+      var lim2=Number(d&&d.limit)||0,used2=Number(d&&d.amount)||0;
+      $('#accTip').textContent=lim2>0?('额度 '+fmt(lim2)+' · 还能用 '+fmt(Math.max(0,lim2-used2))+'；付款会加进已欠'):'负债计入总欠款，不影响本月支出；额度选填，填了能看还能用多少';
+    }
     $('#accDelBtn').hidden=!d;
     if($('#accFlowWrap'))$('#accFlowWrap').hidden=true;
     $('#accSheet').classList.add('on');
@@ -15990,28 +16205,50 @@ body:has(#view-dashboard.active) .topbar h1{font-size:26px;line-height:1.25}
   }
   function saveAccForm(){
     var name=$('#accName').value.trim()||accKindLabel(accPick);
-    var amount=Math.round((Number($('#accAmount').value)||0)*100)/100;
+    var limEl=$('#accLimit');
+    var hasLim=!!(limEl&&!limEl.hidden);
+    var limit=hasLim?Math.max(0,Math.round((Number(limEl.value)||0)*100)/100):0;
     var fin=B.loadFin();
     if(accEditType==='debt'){
+      var amount=Math.round((Number($('#accAmount').value)||0)*100)/100;
       fin.debts=Array.isArray(fin.debts)?fin.debts:[];
       if(!name){B.toast('先填平台名');return;}
       if(editingId){
         var d0=fin.debts.filter(function(x){return x.id===editingId;})[0];
-        if(d0){d0.name=name;d0.amount=amount;d0.updatedAt=Date.now();}
+        if(d0){d0.name=name;d0.amount=amount;d0.updatedAt=Date.now();if(limit>0)d0.limit=limit;else delete d0.limit;}
       }else{
-        fin.debts.push({id:'db-'+Date.now(),name:name,amount:amount,createdAt:Date.now()});
+        var nd={id:'db-'+Date.now(),name:name,amount:amount,createdAt:Date.now()};
+        if(limit>0)nd.limit=limit;
+        fin.debts.push(nd);
       }
       B.saveFin(fin);closeAccSheet();lgRender();B.renderAll();
       return;
     }
+    var amount2=Math.round((Number($('#accAmount').value)||0)*100)/100;
     fin.accounts=Array.isArray(fin.accounts)?fin.accounts:[];
     if(editingId){
       var a=fin.accounts.filter(function(x){return x.id===editingId;})[0];
-      if(a){a.name=name;a.amount=amount;a.kind=accPick;}
+      if(a){
+        a.name=name;a.kind=accPick;
+        /* 信用卡这类「可欠款账户」不记余额，只记额度；欠多少看负债台账 */
+        if(isCredit(accPick)){a.amount=0;if(limit>0)a.limit=limit;else delete a.limit;}
+        else{a.amount=amount2;delete a.limit;}
+      }
     }else{
-      fin.accounts.push({id:'lg-'+Date.now(),name:name,kind:accPick,amount:amount});
+      var na={id:'lg-'+Date.now(),name:name,kind:accPick,amount:isCredit(accPick)?0:amount2};
+      if(isCredit(accPick)&&limit>0)na.limit=limit;
+      fin.accounts.push(na);
     }
-    B.saveFin(fin);closeAccSheet();lgRender();
+    /* 额度同步到挂在这张卡上的欠款，支付时才能算「还能用多少」 */
+    if(isCredit(accPick)&&editingId&&fin.debts){
+      fin.debts.forEach(function(dd){
+        if(dd.accId===editingId||(!dd.accId&&dd.name===name)){
+          if(limit>0)dd.limit=limit;else delete dd.limit;
+          if(!dd.accId)dd.accId=editingId;
+        }
+      });
+    }
+    B.saveFin(fin);closeAccSheet();lgRender();B.renderAll();
   }
   $('#addAccBtn').addEventListener('click',openAccSheet);
   $('#accCancel').addEventListener('click',closeAccSheet);
