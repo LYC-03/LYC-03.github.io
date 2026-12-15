@@ -174,6 +174,8 @@ body:has(.view.active:not(#view-dashboard)) .topbar{display:none}.topbar .top-ac
 .verbar .vb-btn{flex:none;min-height:38px;padding:0 13px;border:0;border-radius:11px;background:var(--plum);color:var(--white);font-size:13px;font-weight:700}
 .verbar .vb-x{flex:none;width:32px;height:32px;padding:0;display:grid;place-items:center;border:0;border-radius:10px;background:transparent;color:var(--faint)}
 .verbar .vb-x svg{width:15px;height:15px}
+@keyframes verIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.verbar:not([hidden]){animation:verIn .2s ease-out}
 @media(min-width:861px){.verbar{left:auto;right:78px;bottom:26px;width:352px;max-width:352px}}
 /* 设置页入口行（2026-11-02）：长表单拆成一行一项，行内只留当前值，点开走已有的 .settings-backdrop 弹层 */
 .set-list{display:flex;flex-direction:column;gap:10px}
@@ -1161,7 +1163,7 @@ html.ios-standalone body{padding-top:max(env(safe-area-inset-top),44px)}
    部署脚本 _sync_deploy.js 会在发布时把 BUILD 改成时间戳并同步写 version.json，两边自动一致。
    注意：首次仍需手动刷新一次（旧页面里还没有这段代码），之后就能自己发现更新。 */
 (function(){
-  var BUILD='20261215_1918';
+  var BUILD='20261215_1921';
   window.__RJ_BUILD=BUILD;
   var bar=function(){return document.getElementById('verBar');};
   /* 版本号写进设置页（2026-11-06）：原来关于页写死「V1.3 2026-09-23 构建」，
@@ -1196,15 +1198,7 @@ html.ios-standalone body{padding-top:max(env(safe-area-inset-top),44px)}
         if(manual){stateTx('线上是 '+j.build+'，点底部提示条刷新');var e0=bar();if(e0)e0.hidden=false;return;}
         var seen='';try{seen=sessionStorage.getItem('richangji-ver-seen')||'';}catch(e){}
         if(seen===j.build)return;
-        /* 自动清旧页（2026-12-15）：发现线上 BUILD 更新就直接换地址刷新，不留旧版。
-           同一版本 20 秒内只自动刷一次；CDN 缓存还没过就退到提示条，避免反复刷新。 */
-        var ak='richangji-ver-auto',au=null;
-        try{au=JSON.parse(sessionStorage.getItem(ak)||'null');}catch(e){}
-        if(!(au&&au.build===j.build&&Date.now()-Number(au.at||0)<20000)){
-          try{sessionStorage.setItem(ak,JSON.stringify({build:j.build,at:Date.now()}));sessionStorage.setItem('richangji-ver-push',String(Date.now()));}catch(e){}
-          try{location.replace(location.pathname+'?v='+Date.now()+location.hash);}catch(e1){location.href=location.pathname+'?v='+Date.now()+location.hash;}
-          return;
-        }
+        /* 自动弹出底部提示条（2026-12-15 改）：不再自动刷新打断当前操作，由用户点「刷新」确认。 */
         var el=bar();
         if(el){
           /* 刚才点过刷新还没生效，就别再重复那句「点刷新即可更新」（2026-12-13） */
