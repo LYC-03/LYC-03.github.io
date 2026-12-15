@@ -176,6 +176,16 @@ body:has(.view.active:not(#view-dashboard)) .topbar{display:none}.topbar .top-ac
 .vb-x svg{width:15px;height:15px}
 @keyframes verIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 .verbar:not([hidden]){animation:verIn .2s ease-out}
+.upd-mask[hidden]{display:none!important}
+.upd-mask{position:fixed;inset:0;z-index:140;display:grid;place-items:center;padding:24px;background:rgba(41,36,29,.46);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);animation:verIn .2s ease-out}
+.upd-box{width:min(300px,86vw);padding:26px 22px 24px;border-radius:22px;background:var(--card);box-shadow:0 22px 60px rgba(35,27,18,.28);text-align:center}
+.upd-box .upd-ic{width:34px;height:34px;margin:0 auto 12px;color:var(--plum);animation:verIn .2s ease-out}
+.upd-box>b{display:block;font-size:17px;font-weight:800;color:var(--ink)}
+.upd-box>small{display:block;margin-top:6px;font-size:12px;line-height:1.6;color:var(--muted)}
+.upd-bar{display:block;height:5px;margin-top:18px;border-radius:4px;background:var(--line);overflow:hidden}
+.upd-bar>i{display:block;height:100%;width:0;border-radius:4px;background:var(--plum);transition:width .9s ease-out}
+.upd-mast.go .upd-bar>i,.upd-mask.go .upd-bar>i{width:100%}
+@media(prefers-reduced-motion:reduce){.upd-bar>i{transition:none}.upd-mask,.upd-box .upd-ic{animation:none}}
 @media(min-width:861px){.verbar{right:24px;bottom:116px}}
 /* 设置页入口行（2026-11-02）：长表单拆成一行一项，行内只留当前值，点开走已有的 .settings-backdrop 弹层 */
 .set-list{display:flex;flex-direction:column;gap:10px}
@@ -1147,6 +1157,14 @@ html.ios-standalone body{padding-top:max(env(safe-area-inset-top),44px)}
   <button class="vb-icon" type="button" data-act="verReload" aria-label="有新版本，点此更新" title="有新版本，点此更新" data-page-node-id="IHgQyn2j4iPYp4lm5UqzcM"><svg viewBox="0 0 24 24" aria-hidden="true" data-page-node-id="GEfUkMiB1TjnX5rqSOxYFp"><path d="M12 3v11m0 0l-4.5-4.5M12 14l4.5-4.5M4 17v3h16v-3" data-page-node-id="HdHgbMB48w83LClaQrp9HE"/></svg><i class="vb-dot"></i></button>
   <button class="vb-x" type="button" data-act="verDismiss" aria-label="稍后再说" data-page-node-id="qTjCc2rOWBOYcshmksmj8b"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
 </div>
+<div class="upd-mask" id="updMask" hidden role="status" aria-live="polite" aria-label="正在更新">
+  <div class="upd-box">
+    <svg class="upd-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v11m0 0l-4.5-4.5M12 14l4.5-4.5M4 17v3h16v-3"/></svg>
+    <b>正在更新</b>
+    <small>获取最新版本，马上就好</small>
+    <span class="upd-bar"><i></i></span>
+  </div>
+</div>
 <script>
 /* 禁止双击放大与双指缩放（2026-10-27）。触屏双指靠 gesture* 事件拦，
    双击靠 CSS touch-action:manipulation 拦，这里只补一道 dblclick 兜底。 */
@@ -1162,7 +1180,7 @@ html.ios-standalone body{padding-top:max(env(safe-area-inset-top),44px)}
    部署脚本 _sync_deploy.js 会在发布时把 BUILD 改成时间戳并同步写 version.json，两边自动一致。
    注意：首次仍需手动刷新一次（旧页面里还没有这段代码），之后就能自己发现更新。 */
 (function(){
-  var BUILD='20261215_2028';
+  var BUILD='20261215_2043';
   window.__RJ_BUILD=BUILD;
   var bar=function(){return document.getElementById('verBar');};
   /* 版本号写进设置页（2026-11-06）：原来关于页写死「V1.3 2026-09-23 构建」，
@@ -1232,8 +1250,13 @@ html.ios-standalone body{padding-top:max(env(safe-area-inset-top),44px)}
       var url=location.pathname+'?v='+Date.now()+location.hash;
       var el=bar();if(el)el.hidden=true;
       try{sessionStorage.setItem('richangji-ver-push',String(Date.now()));}catch(e){}
-      try{location.replace(url);}catch(e1){location.href=url;}
-      setTimeout(function(){location.href=location.pathname+'?v='+Date.now()+'&r='+Math.random().toString(36).slice(2);},800);
+      /* 覆盖层：先显示「正在更新」+ 进度条，1 秒后再跳，跳转前不会被当成没反应（2026-12-15） */
+      var mask=document.getElementById('updMask');
+      if(mask){mask.hidden=false;setTimeout(function(){mask.classList.add('go');},30);}
+      setTimeout(function(){
+        try{location.replace(url);}catch(e1){location.href=url;}
+        setTimeout(function(){location.href=location.pathname+'?v='+Date.now()+'&r='+Math.random().toString(36).slice(2);},700);
+      },1000);
     }
   });
   if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded',function(){setTimeout(function(){check(false);},1800);});}
@@ -7466,36 +7489,50 @@ html[data-skin="ink"] i{background:#eef0ee;background-image:radial-gradient(56px
     exRenderChips();
     renderFtExGrid();
     const log=(state.fitTrain&&Array.isArray(state.fitTrain.log))?state.fitTrain.log:[];
-    const sorted=log.map((r,i)=>({r:r,i:i})).sort((a,b)=>(b.r.startedAt||0)-(a.r.startedAt||0));
+    const sorted=log.map((r,i)=>({r:r,i:i})).sort((a,b)=>{
+      const da=String(a.r.date||''),db=String(b.r.date||'');
+      if(da!==db)return db.localeCompare(da);
+      return (Number(b.r.startedAt)||0)-(Number(a.r.startedAt)||0);
+    });
     const maxVol=Math.max(1,...sorted.map(function(x){return Number(x.r.volume)||0;}));
     const d30=Date.now()-30*86400000;
     const recent=sorted.filter(function(x){const t=new Date(String(x.r.date||'')+'T00:00:00').getTime();return t>=d30;}).length;
     const cntEl=document.getElementById('ftLogCount');
     if(cntEl)cntEl.textContent=log.length?(log.length+' 次 · 近 30 天 '+recent+' 次'):'';
-    document.getElementById('ftLogList').innerHTML=sorted.length?sorted.map(function(x){
-      const r=x.r,i=x.i;
-      const d=new Date(String(r.date||'')+'T00:00:00');
-      const dTx=isNaN(d.getTime())?String(r.date||''):((d.getMonth()+1)+'/'+d.getDate());
-      const wdTx=isNaN(d.getTime())?'':'周'+['日','一','二','三','四','五','六'][d.getDay()];
-      const muscles=[...new Set((r.parts||[]).map(function(p){return p.muscle;}).filter(Boolean))];
-      const names=[...new Set((r.parts||[]).reduce(function(a,p){return a.concat((p.actions||[]).map(function(z){return z.name;}));},[]).filter(Boolean))];
-      const brief=names.length?(names.slice(0,4).join('、')+(names.length>4?' 等 '+names.length+' 个动作':'')):'点开看动作明细';
-      const vol=Number(r.volume)||0;
-      const pct=vol>0?Math.max(3,Math.round(vol/maxVol*100)):3;
-      const actCnt=(r.parts||[]).reduce(function(n,p){return n+(p.actions||[]).length;},0);
-      return '<div class="ftlog-card" data-ft-log="1" data-lidx="'+i+'">'+
-        '<div class="fl-hd"><b class="fl-date">'+escapeHtml(dTx)+'<span>'+escapeHtml(wdTx)+'</span></b>'+
-          '<span class="fl-min">'+(r.durationMin!=null?Number(r.durationMin)+' 分钟':'—')+'</span></div>'+
-        '<div class="fl-mus">'+(muscles.length?muscles.map(function(m){return '<em>'+escapeHtml(m)+'</em>';}).join(''):'<em class="is-dim">未分组</em>')+
-          '<small>'+actCnt+' 个动作</small></div>'+
-        '<div class="fl-nums"><span><b>'+(r.noSets?'—':(r.totalSets!=null?r.totalSets:0))+'</b>组</span>'+
-          '<span><b>'+(r.noSets?'—':(r.totalReps||0))+'</b>次</span>'+
-          '<span><b>'+(vol>0?Math.round(vol):'—')+'</b>kg</span>'+
-          '<span><b>'+(r.kcal!=null?Math.round(r.kcal):'—')+'</b>kcal</span></div>'+
-        '<div class="fl-bar'+(vol>0?'':' is-zero')+'"><i style="width:'+pct+'%"></i></div>'+
-        '<div class="fl-brief">'+escapeHtml(brief)+(r.note?' · '+escapeHtml(r.note):'')+'</div>'+
-        '<div class="ftlog-detail" hidden></div></div>';
-    }).join(''):'<div class="fit-empty"><p>还没有训练记录。<br>完成一次训练后，这里会自动生成。</p><button class="fit-btn ghost" data-fsec-jump="today" type="button">去今天训练</button></div>';
+    const listBox=document.getElementById('ftLogList');
+    if(listBox){
+      const groups={},order=[];
+      sorted.forEach(function(x){
+        const mk=String(x.r.date||'').slice(0,7)||'未标日期';
+        if(!groups[mk]){groups[mk]=[];order.push(mk);}
+        groups[mk].push(x);
+      });
+      listBox.innerHTML=sorted.length?order.map(function(mk){
+        const rows=groups[mk];
+        let mSets=0,mVol=0;
+        rows.forEach(function(x){mSets+=Number(x.r.totalSets)||0;mVol+=Number(x.r.volume)||0;});
+        const mTitle=/^\d{4}-\d{2}$/.test(mk)?(Number(mk.slice(0,4))+' 年 '+Number(mk.slice(5))+' 月'):mk;
+        return '<div class="fl-group"><div class="fl-ghead"><b>'+escapeHtml(mTitle)+'</b><span>'+rows.length+' 次 · '+mSets+' 组'+(mVol>0?' · '+Math.round(mVol)+' kg':'')+'</span></div>'+
+          rows.map(function(x){
+            const r=x.r,i=x.i;
+            const d=new Date(String(r.date||'')+'T00:00:00');
+            const day=isNaN(d.getTime())?'—':String(d.getDate());
+            const wdTx=isNaN(d.getTime())?'':'周'+['日','一','二','三','四','五','六'][d.getDay()];
+            const muscles=[...new Set((r.parts||[]).map(function(p){return p.muscle;}).filter(Boolean))];
+            const names=[...new Set((r.parts||[]).reduce(function(a,p){return a.concat((p.actions||[]).map(function(z){return z.name;}));},[]).filter(Boolean))];
+            const actCnt=(r.parts||[]).reduce(function(n,p){return n+(p.actions||[]).length;},0);
+            const vol=Number(r.volume)||0,pct=vol>0?Math.max(3,Math.round(vol/maxVol*100)):3;
+            const brief=names.length?(names.slice(0,3).join('、')+(names.length>3?' 等':'')+' · '+actCnt+' 个动作'):(actCnt+' 个动作');
+            return '<div class="ftlog-card" data-ft-log="1" data-lidx="'+i+'">'+
+              '<div class="fl-row"><span class="fl-day"><b>'+escapeHtml(day)+'</b><i>'+escapeHtml(wdTx)+'</i></span>'+
+                '<span class="fl-main"><span class="fl-l1"><span class="fl-mus">'+(muscles.length?muscles.map(function(m){return '<em>'+escapeHtml(m)+'</em>';}).join(''):'<em class="is-dim">未分组</em>')+'</span><span class="fl-min">'+(r.durationMin!=null?Number(r.durationMin)+' 分钟':'—')+'</span></span>'+
+                  '<span class="fl-l2"><b>'+(r.noSets?'—':(r.totalSets!=null?r.totalSets:0))+'</b>组 <b>'+(r.noSets?'—':(r.totalReps||0))+'</b>次 <b>'+(vol>0?Math.round(vol):'—')+'</b>kg'+(r.kcal!=null?' <b>'+Math.round(r.kcal)+'</b>kcal':'')+'</span>'+
+                  '<span class="fl-bar'+(vol>0?'':' is-zero')+'"><i style="width:'+pct+'%"></i></span>'+
+                  '<span class="fl-brief">'+escapeHtml(brief)+(r.note?' · '+escapeHtml(r.note):'')+'</span></span></div>'+
+              '<div class="ftlog-detail" hidden></div></div>';
+          }).join('')+'</div>';
+      }).join(''):'<div class="fit-empty"><p>还没有训练记录。<br>完成一次训练后，这里会自动生成。</p><button class="fit-btn ghost" data-fsec-jump="today" type="button">去今天训练</button></div>';
+    }
     renderFtToday();
     renderFitHero();
     renderFtMuscleDist();
@@ -13942,7 +13979,14 @@ html[data-skin="ink"] i{background:#eef0ee;background-image:radial-gradient(56px
         const inEdit=nav.closest&&nav.closest('.dashboard-grid.editing');
         if(!inEdit)switchView(nav.dataset.nav);
       }
-      const quick=event.target.closest('[data-quick]');if(quick){switchView(quick.dataset.quick);const qsel=quick.getAttribute('data-focus')||(`#view-${quick.dataset.quick} input:not([type="radio"])`);setTimeout(()=>{const qel=document.querySelector(qsel);if(!qel)return;try{qel.scrollIntoView({block:'center'});}catch(e){}try{qel.focus({preventScroll:true});}catch(e){qel.focus();}},220);return;}
+      const quick=event.target.closest('[data-quick]');if(quick){
+      if(quick.dataset.quick==='money'){
+        /* 首页记一笔：切到账本后直接开计算器弹层，不再让人多点一次（2026-12-15） */
+        switchView('money');
+        setTimeout(function(){const b=document.getElementById('lgAdd');if(b)b.click();},200);
+        return;
+      }
+      switchView(quick.dataset.quick);const qsel=quick.getAttribute('data-focus')||(`#view-${quick.dataset.quick} input:not([type="radio"])`);setTimeout(()=>{const qel=document.querySelector(qsel);if(!qel)return;try{qel.scrollIntoView({block:'center'});}catch(e){}try{qel.focus({preventScroll:true});}catch(e){qel.focus();}},220);return;}
       const action=event.target.closest('[data-action]');if(!action)return;const id=action.dataset.id,type=action.dataset.action;
       if(type==='delete')deleteRecord(id);if(type==='toggle-task')toggleTask(id);
       if(type==='dash-edit'){const g=document.querySelector('#view-dashboard .dashboard-grid');dashSetEdit(!(g&&g.classList.contains('editing')));return;}
@@ -14683,26 +14727,32 @@ html[data-skin="ink"] i{background:#eef0ee;background-image:radial-gradient(56px
    原则：少边框、多留白、数字当主角、说明文字砍到一句
    ============================================================ */
 
-/* ===== 训练日志卡片（2026-12-14 改版：日期块 + 部位 + 四项数字 + 容量条） ===== */
-#fsec-log .ftlog-card{padding:12px 13px;border:1px solid #e7dccb;border-radius:16px;background:var(--card);box-shadow:0 1px 2px rgba(48,34,22,.05);cursor:pointer;transition:box-shadow .15s,transform .12s}
-#fsec-log .ftlog-card+.ftlog-card{margin-top:9px}
+/* 训练日志时间轴（2026-12-15 改版：按月分组 + 日期块 + 紧凑行） */
+#fsec-log .fl-group{margin-bottom:16px}
+#fsec-log .fl-group:last-child{margin-bottom:0}
+#fsec-log .fl-ghead{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin:0 2px 8px}
+#fsec-log .fl-ghead b{font-size:13px;font-weight:800;color:var(--ink)}
+#fsec-log .fl-ghead span{font-size:11px;color:#9a8b7c;font-variant-numeric:tabular-nums}
+#fsec-log .ftlog-card{padding:11px 12px;border:1px solid #e7dccb;border-radius:16px;background:var(--card);box-shadow:0 1px 2px rgba(48,34,22,.05);cursor:pointer;transition:box-shadow .15s,transform .12s}
+#fsec-log .ftlog-card+.ftlog-card{margin-top:8px}
 #fsec-log .ftlog-card:active{transform:scale(.995)}
-#fsec-log .fl-hd{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
-#fsec-log .fl-date{display:flex;align-items:baseline;gap:6px;font-size:17px;font-weight:800;letter-spacing:-.02em;color:var(--ink)}
-#fsec-log .fl-date span{font-size:10.5px;font-weight:600;color:#a3947f;letter-spacing:0}
-#fsec-log .fl-min{font-size:11px;color:#8f8172;font-variant-numeric:tabular-nums}
-#fsec-log .fl-mus{display:flex;flex-wrap:wrap;align-items:center;gap:5px;margin:7px 0 8px}
-#fsec-log .fl-mus em{font-style:normal;font-size:10.5px;font-weight:700;color:#5f7a62;background:#eaf1e7;border-radius:6px;padding:2px 7px}
+#fsec-log .fl-row{display:flex;align-items:flex-start;gap:11px}
+#fsec-log .fl-day{flex:0 0 42px;width:42px;height:46px;border-radius:12px;background:#f4eee3;display:flex;flex-direction:column;align-items:center;justify-content:center}
+#fsec-log .fl-day b{font-size:18px;line-height:1.1;font-weight:800;color:var(--ink);font-variant-numeric:tabular-nums}
+#fsec-log .fl-day i{font-size:9.5px;font-style:normal;color:#a3947f}
+#fsec-log .fl-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:5px}
+#fsec-log .fl-l1{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:20px}
+#fsec-log .fl-l2{font-size:11px;color:#8f8172;line-height:1.5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#fsec-log .fl-l2 b{font-size:13.5px;color:var(--ink);font-weight:800;font-variant-numeric:tabular-nums}
+#fsec-log .fl-mus{display:flex;flex-wrap:wrap;align-items:center;gap:5px;min-width:0}
+#fsec-log .fl-mus em{font-style:normal;font-size:10.5px;font-weight:700;color:#5f7a62;background:#eaf1e7;border-radius:6px;padding:2px 7px;white-space:nowrap}
 #fsec-log .fl-mus em.is-dim{color:#a3947f;background:#f2ede4}
-#fsec-log .fl-mus small{margin-left:auto;font-size:10.5px;color:#a3947f}
-#fsec-log .fl-nums{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-bottom:8px}
-#fsec-log .fl-nums span{font-size:9.5px;color:#a3947f;text-align:center;background:#faf5ec;border-radius:9px;padding:5px 2px;line-height:1.3}
-#fsec-log .fl-nums b{display:block;font-size:15px;color:var(--ink);font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
 #fsec-log .fl-bar{height:4px;border-radius:2px;background:#f0e8dc;overflow:hidden}
-#fsec-log .fl-bar i{display:block;height:100%;border-radius:2px;background:linear-gradient(90deg,#9bb69a,#5f7a62)}
+#fsec-log .fl-bar i{display:block;height:100%;border-radius:2px;background:#5f7a62}
 #fsec-log .fl-bar.is-zero i{background:#ddd3c4}
-#fsec-log .fl-brief{margin-top:7px;font-size:11px;color:#9a8b7c;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#fsec-log .ftlog-detail{margin-top:4px}
+#fsec-log .fl-brief{font-size:11px;color:#9a8b7c;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#fsec-log .ftlog-detail{margin-top:6px}
+@media(min-width:861px){#fsec-log .fl-day{flex-basis:46px;width:46px;height:46px}#fsec-log .fl-l2 b{font-size:14.5px}}
 #fsec-log .wlist{display:flex;flex-direction:column}
 #fsec-data .fc-rec{grid-column:1/-1}
 #fsec-data .fc-recempty{padding:18px 8px 6px;text-align:center}
