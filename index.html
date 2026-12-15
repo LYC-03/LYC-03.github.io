@@ -168,15 +168,15 @@ body:has(.view.active:not(#view-dashboard)) .topbar{display:none}.topbar .top-ac
 /* 新版本提示条（2026-11-02）：手机浏览器会缓存旧页面，靠它主动告知并一键刷新。
    右侧必须给 AI 悬浮球让位（手机 fab 占 right 14~66px，桌面 18~70px），否则「刷新/关闭」按钮被球盖住点不到。 */
 .verbar[hidden]{display:none!important}
-.verbar{position:fixed;left:12px;right:74px;bottom:calc(136px + env(safe-area-inset-bottom));z-index:60;display:flex;align-items:center;gap:8px;padding:10px 10px 10px 13px;margin:0 auto;max-width:430px;border:1px solid var(--line);border-radius:16px;background:var(--card);box-shadow:0 14px 34px rgba(63,48,36,.2)}
-.verbar .vb-tx{flex:1;min-width:0;font-size:13px;line-height:1.45;color:var(--ink)}
-.verbar .vb-tx small{display:block;color:var(--muted);font-size:11px}
-.verbar .vb-btn{flex:none;min-height:38px;padding:0 13px;border:0;border-radius:11px;background:var(--plum);color:var(--white);font-size:13px;font-weight:700}
-.verbar .vb-x{flex:none;width:32px;height:32px;padding:0;display:grid;place-items:center;border:0;border-radius:10px;background:transparent;color:var(--faint)}
-.verbar .vb-x svg{width:15px;height:15px}
+.verbar{position:fixed;right:14px;bottom:calc(176px + env(safe-area-inset-bottom));z-index:60;display:flex;align-items:center;gap:7px;padding:0;margin:0;border:0;background:none;box-shadow:none}
+.vb-icon{position:relative;flex:none;width:50px;height:50px;padding:0;border:1px solid var(--line);border-radius:16px;background:var(--card);color:var(--plum);display:grid;place-items:center;box-shadow:0 12px 30px rgba(63,48,36,.2)}
+.vb-icon svg{width:24px;height:24px}
+.vb-dot{position:absolute;right:6px;top:6px;width:8px;height:8px;border-radius:50%;background:var(--terra);box-shadow:0 0 0 2px var(--card)}
+.vb-x{flex:none;width:44px;height:44px;padding:0;display:grid;place-items:center;border:1px solid var(--line);border-radius:50%;background:var(--card);color:var(--faint);box-shadow:0 8px 18px rgba(63,48,36,.14)}
+.vb-x svg{width:15px;height:15px}
 @keyframes verIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 .verbar:not([hidden]){animation:verIn .2s ease-out}
-@media(min-width:861px){.verbar{left:auto;right:78px;bottom:26px;width:352px;max-width:352px}}
+@media(min-width:861px){.verbar{right:24px;bottom:116px}}
 /* 设置页入口行（2026-11-02）：长表单拆成一行一项，行内只留当前值，点开走已有的 .settings-backdrop 弹层 */
 .set-list{display:flex;flex-direction:column;gap:10px}
 .set-row{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:12px;width:100%;min-height:62px;padding:12px 14px;border:1px solid var(--line);border-radius:15px;background:var(--card);text-align:left;color:inherit}
@@ -1144,9 +1144,8 @@ html.ios-standalone body{padding-top:max(env(safe-area-inset-top),44px)}
   </div>
 </div>
 <div class="verbar" id="verBar" hidden data-page-node-id="SkotcJs7X3FrcBjfqCElit">
-  <span class="vb-tx" data-page-node-id="bG05oYkQAdM00tB0eMsTRb">有新版本可用<small data-page-node-id="9Txj5YgNDmr58JvTt4Elz0">点刷新即可更新，数据不受影响</small></span>
-  <button class="vb-btn" type="button" data-act="verReload" data-page-node-id="IHgQyn2j4iPYp4lm5UqzcM">刷新</button>
-  <button class="vb-x" type="button" data-act="verDismiss" aria-label="稍后再说" data-page-node-id="qTjCc2rOWBOYcshmksmj8b"><svg viewBox="0 0 24 24" aria-hidden="true" data-page-node-id="GEfUkMiB1TjnX5rqSOxYFp"><path d="M6 6l12 12M18 6L6 18" data-page-node-id="HdHgbMB48w83LClaQrp9HE"/></svg></button>
+  <button class="vb-icon" type="button" data-act="verReload" aria-label="有新版本，点此更新" title="有新版本，点此更新" data-page-node-id="IHgQyn2j4iPYp4lm5UqzcM"><svg viewBox="0 0 24 24" aria-hidden="true" data-page-node-id="GEfUkMiB1TjnX5rqSOxYFp"><path d="M12 3v11m0 0l-4.5-4.5M12 14l4.5-4.5M4 17v3h16v-3" data-page-node-id="HdHgbMB48w83LClaQrp9HE"/></svg><i class="vb-dot"></i></button>
+  <button class="vb-x" type="button" data-act="verDismiss" aria-label="稍后再说" data-page-node-id="qTjCc2rOWBOYcshmksmj8b"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
 </div>
 <script>
 /* 禁止双击放大与双指缩放（2026-10-27）。触屏双指靠 gesture* 事件拦，
@@ -1163,7 +1162,7 @@ html.ios-standalone body{padding-top:max(env(safe-area-inset-top),44px)}
    部署脚本 _sync_deploy.js 会在发布时把 BUILD 改成时间戳并同步写 version.json，两边自动一致。
    注意：首次仍需手动刷新一次（旧页面里还没有这段代码），之后就能自己发现更新。 */
 (function(){
-  var BUILD='20261215_1921';
+  var BUILD='20261215_1926';
   window.__RJ_BUILD=BUILD;
   var bar=function(){return document.getElementById('verBar');};
   /* 版本号写进设置页（2026-11-06）：原来关于页写死「V1.3 2026-09-23 构建」，
@@ -1203,8 +1202,8 @@ html.ios-standalone body{padding-top:max(env(safe-area-inset-top),44px)}
         if(el){
           /* 刚才点过刷新还没生效，就别再重复那句「点刷新即可更新」（2026-12-13） */
           var pushed=0;try{pushed=Number(sessionStorage.getItem('richangji-ver-push')||0);}catch(e){}
-          var sm=el.querySelector('.vb-tx small');
-          if(sm)sm.textContent=(pushed&&Date.now()-pushed<180000)?'刚刷过一次还没生效，再点一次刷新（缓存没过期）':'点刷新即可更新，数据不受影响';
+          var ic=el.querySelector('.vb-icon');
+          if(ic){var tip=(pushed&&Date.now()-pushed<180000)?'刚刷过一次还没生效，点这里再刷新一次':'有新版本，点此更新';ic.title=tip;ic.setAttribute('aria-label',tip);}
           el.hidden=false;
         }
       }).catch(function(){if(manual)stateTx('没查到线上版本，离线打开时正常');});
