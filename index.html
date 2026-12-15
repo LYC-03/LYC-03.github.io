@@ -1162,7 +1162,7 @@ html.ios-standalone body{padding-top:max(env(safe-area-inset-top),44px)}
    部署脚本 _sync_deploy.js 会在发布时把 BUILD 改成时间戳并同步写 version.json，两边自动一致。
    注意：首次仍需手动刷新一次（旧页面里还没有这段代码），之后就能自己发现更新。 */
 (function(){
-  var BUILD='20261215_1926';
+  var BUILD='20261215_2028';
   window.__RJ_BUILD=BUILD;
   var bar=function(){return document.getElementById('verBar');};
   /* 版本号写进设置页（2026-11-06）：原来关于页写死「V1.3 2026-09-23 构建」，
@@ -1912,11 +1912,9 @@ html.ios-standalone body{padding-top:max(env(safe-area-inset-top),44px)}
           <div class="fc-date" data-page-node-id="9BZm9c8zWnFSQuOcmHjUzZ"><h2 id="fitHeroDate" data-page-node-id="x6AXXPslflUdFXBbr8p0b7"></h2><button class="fit-gear" type="button" data-act="ftSetOpen" aria-label="训练设置" id="ftSetBtn"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 15.2a3.2 3.2 0 1 0 0-6.4 3.2 3.2 0 0 0 0 6.4z"/><path d="M19.4 13a7.6 7.6 0 0 0 0-2l2-1.4-2-3.4-2.3 1a7.6 7.6 0 0 0-1.7-1L15 3.6h-4l-.4 2.6a7.6 7.6 0 0 0-1.7 1l-2.3-1-2 3.4L6.6 11a7.6 7.6 0 0 0 0 2l-2 1.4 2 3.4 2.3-1a7.6 7.6 0 0 0 1.7 1l.4 2.6h4l.4-2.6a7.6 7.6 0 0 0 1.7-1l2.3 1 2-3.4z"/></svg></button></div>
           <header class="fit-hero" data-page-node-id="anTkQzQb4dhyzImaGumFT7">
             <div class="fit-hero-top" data-page-node-id="6Co55Lnh3DZCXCEqfapwRZ">
-              <p class="fit-eyebrow" data-page-node-id="mHiXc4Bf1yO2mTvKkazlxz">今日建议</p>
-              <button class="fit-hero-link" type="button" id="fitHeroAct" hidden data-page-node-id="JXZmJZDpCGsxdYrOSlxyti">排今天<svg aria-hidden="true" data-page-node-id="eG0V9fDJfhI1xnBv59BkEL"><use href="#i-back" data-page-node-id="FjJ2QOfMpfaoW09FIKLx0l"/></svg></button>
+              <p class="fit-eyebrow" data-page-node-id="mHiXc4Bf1yO2mTvKkazlxz">训练概览</p>
               <button class="fit-hero-link" type="button" data-nav="habits" data-page-node-id="m7r7spawAVfcbZQ3fS2Dr5">体重与热量<svg aria-hidden="true" data-page-node-id="LreFen1uW2oyOihTJTe16f"><use href="#i-back" data-page-node-id="aIbfVTDZsbmV3XlbWHQhr3"/></svg></button>
             </div>
-            <p class="fit-hero-hint" id="fitHeroHint" data-page-node-id="aalTeqTPwbG1m47HgJZd9N">今天没有安排训练，休息也是训练的一部分。</p>
             <div class="fit-hero-main" data-page-node-id="J0GpllDgUI1yEOlS7qN77y">
               <div class="fit-hero-lead" data-page-node-id="tMEUFP3dsGc0A1WMjFgjo7"><b id="fitStreakNum" data-page-node-id="o0riQG2Po28zmUi0266BGF">0</b><span data-page-node-id="Z738aD2SpBxEDR5HRmdFgm">天连续</span></div>
               <div class="fit-hero-grid" data-page-node-id="foFwCydRQUhXRidvyDIqZ1">
@@ -1940,7 +1938,10 @@ html.ios-standalone body{padding-top:max(env(safe-area-inset-top),44px)}
               <div id="ftRestBar" hidden data-page-node-id="by0Rfgp88Y65KynYfsqrkG"></div>
               <div class="wbranch" id="ftTodayList" data-page-node-id="jpMHMCZR9BAgtrEGi58ZFT"></div>
             </article>
-            
+            <article class="fc-rec" data-page-node-id="3hAsAceE91AB5Y3kgD7xYC">
+              <div class="fc-rec-head" data-page-node-id="seELP32bZpkCuFoui7YhDO"><b data-page-node-id="xQgRDVVVEcrZD5RBTAvziQ">肌群恢复度</b><span id="fcRecNote" data-page-node-id="p5wJyvWnSrSVCftkMvrtU3">近 90 天</span></div>
+              <div id="fcRecovery" data-page-node-id="WPKEYXKc8QIowXZIASQ1Uo"></div>
+            </article>
           </div>
           <div class="fit-sec" id="fsec-plan" data-page-node-id="5B92uFJRW2xH7NdP2BJoNa">
             <article class="fit-card" id="planLibraryCard">
@@ -1962,10 +1963,6 @@ html.ios-standalone body{padding-top:max(env(safe-area-inset-top),44px)}
             </article>
           </div>
           <div class="fit-sec" id="fsec-data" data-page-node-id="HK9kojmusBYwae2KGkr5j9">
-            <article class="fc-rec" data-page-node-id="3hAsAceE91AB5Y3kgD7xYC">
-              <div class="fc-rec-head" data-page-node-id="seELP32bZpkCuFoui7YhDO"><b data-page-node-id="xQgRDVVVEcrZD5RBTAvziQ">肌群恢复度</b><span id="fcRecNote" data-page-node-id="p5wJyvWnSrSVCftkMvrtU3">近 90 天</span></div>
-              <div id="fcRecovery" data-page-node-id="WPKEYXKc8QIowXZIASQ1Uo"></div>
-            </article>
             <article class="fit-card">
               <div class="fit-card-head"><div><p class="fit-eyebrow">全部记录</p><h2>累计训练</h2></div><span class="fit-note" id="ftTotNote"></span></div>
               <div class="ftrev-nums"><div><b id="ftTotCnt">0</b><span>次训练</span></div><div><b id="ftTotSets">0</b><span>累计组数</span></div><div><b id="ftTotVol" class="is-dim">—</b><span>累计容量</span></div></div>
@@ -2912,6 +2909,7 @@ html.ios-standalone body{padding-top:max(env(safe-area-inset-top),44px)}
 .ftpref-tx b{display:block;font-size:13px;font-weight:600;color:#161A16}
 .ftpref-tx small{display:block;margin-top:2px;font-size:11px;color:#98A198}
 .ftpref-time{flex:none;width:96px;height:36px;padding:0 8px;border:1px solid #E3E9DF;border-radius:10px;background:#fff;color:#161A16;font:inherit;font-size:13px;min-width:0;white-space:nowrap;-webkit-appearance:none;appearance:none}
+.ftpref-tone-sel{flex:none;width:96px;height:40px;padding:0 8px;border:1px solid #E3E9DF;border-radius:10px;background:#fff;color:#161A16;font:inherit;font-size:13px;min-width:0;-webkit-appearance:none;appearance:none}
 .ftsw{position:relative;flex:none;width:46px;height:28px}
 .ftsw input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer;z-index:2}
 .ftsw i{position:absolute;inset:0;border-radius:16px;background:#DDE4D9;transition:background .18s;pointer-events:none}
@@ -3005,6 +3003,19 @@ html.no-scroll,html.no-scroll body{overscroll-behavior:none}
 .fl-field{display:block}
 .fl-field>span{display:block;font-size:11.5px;font-weight:700;color:var(--muted);letter-spacing:.04em;margin-bottom:5px}
 .fl-field input{width:100%;min-width:0;min-height:44px;border:1px solid var(--line);border-radius:11px;background:var(--white);padding:0 12px;font:inherit;font-size:15px;color:var(--ink);-webkit-appearance:none;appearance:none}
+.fl-sets-head{display:flex;align-items:baseline;gap:8px;margin:14px 0 8px}
+.fl-sets-head b{font-size:13px;color:var(--ink)}
+.fl-sets-head small{font-size:11px;color:var(--muted)}
+.fl-sets{max-height:42vh;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.flset-act{border:0;border-bottom:1px solid var(--line);width:100%;padding:10px 0 8px;text-align:left;background:none;font:inherit}
+.flset-act:first-child{padding-top:0}
+.flset-name{display:block;font-size:13px;font-weight:700;color:var(--ink);margin-bottom:6px}
+.flset-row{display:grid;grid-template-columns:22px minmax(0,1fr) minmax(0,1fr) 40px;align-items:center;gap:7px;margin-top:6px}
+.flset-row i{font-size:11px;font-style:normal;color:var(--muted);text-align:center}
+.flset-row input{width:100%;min-width:0;min-height:38px;border:1px solid var(--line);border-radius:9px;background:var(--white);padding:0 8px;font:inherit;font-size:14px;color:var(--ink);-webkit-appearance:none;appearance:none}
+.flset-row .flset-del{min-height:38px;padding:0;border:0;border-radius:9px;background:#f6eae5;color:#a5533a;font-size:17px;line-height:1}
+.flset-add{width:100%;min-height:38px;margin-top:8px;border:1px dashed var(--line);border-radius:9px;background:transparent;color:var(--muted);font-size:12px;font-weight:700}
+.flset-empty{padding:14px 4px;text-align:center;font-size:12px;color:var(--muted)}
 .tr-part{display:block;margin-top:16px}
 .tr-part:first-child{margin-top:4px}
 .tr-phead{display:flex;align-items:center;gap:8px;margin-bottom:8px;padding-left:2px}
@@ -4188,6 +4199,8 @@ html[data-skin="ink"] i{background:#eef0ee;background-image:radial-gradient(56px
         <label class="fl-field" data-page-node-id="yPYUyxPXNx1ElXKNnEEToI"><span data-page-node-id="CqCsRehn4qqtZHQXxOB0Zf">时长（分钟）</span><input type="number" inputmode="numeric" min="0" max="600" id="ftLogMin" placeholder="留空表示不改" data-page-node-id="mGuHWS8fmsVOeNVULGzPkk"></label>
         <label class="fl-field" data-page-node-id="5vldfgjK2gkEQeBVcglXjy"><span data-page-node-id="GyUiiXWoRmVecX0KdlYQYp">备注</span><input type="text" id="ftLogNote" maxlength="60" placeholder="选填，例如 状态不好、动作换过" data-page-node-id="1Z6loaJ1EYrYsAJ6kRbQ9c"></label>
       </div>
+      <div class="fl-sets-head"><b>逐组明细</b><small>改重量、次数，或删掉某组</small></div>
+      <div class="fl-sets" id="ftLogSets"></div>
       <div class="sheet-actions" data-page-node-id="tGdYvTdFOi8NvY71Hi3FRp"><button class="btn ghost" data-act="ftLogDelHere" type="button" data-page-node-id="b4sJciObwjFS6y5H19zhze">删除这条</button><button class="btn primary" data-act="ftLogSave" type="button" data-page-node-id="0HgKwEpsK0k1UC3HK735XG">保存</button></div>
     </section>
   </div>
@@ -6512,7 +6525,10 @@ html[data-skin="ink"] i{background:#eef0ee;background-image:radial-gradient(56px
     if(typeof p.vib!=='boolean')p.vib=true;
     if(typeof p.tick!=='boolean')p.tick=true;
     if(typeof p.wake!=='boolean')p.wake=true;
-    if(typeof p.remind!=='boolean')p.remind=false;
+    if(typeof p.remind!=='boolean')p.remind=true;
+    if(!p.sfxKind||['classic','soft','bell','beat'].indexOf(p.sfxKind)<0)p.sfxKind='classic';
+    /* 2026-12-15：五个开关一次全开（含到点提醒）；只迁移一次，之后尊重用户改动 */
+    if(!p.allOnV2){p.sfx=true;p.vib=true;p.tick=true;p.wake=true;p.remind=true;p.allOnV2=1;}
     if(!p.remindAt||!/^\d{1,2}:\d{2}$/.test(String(p.remindAt)))p.remindAt='19:30';
     if(typeof p.lastRemind!=='string')p.lastRemind='';
     if(typeof p.gearOnly!=='boolean')p.gearOnly=true;
@@ -6560,6 +6576,12 @@ html[data-skin="ink"] i{background:#eef0ee;background-image:radial-gradient(56px
         else if(kind==='full'){notes=[659,880,1108];vol=0.2;len=0.13;step=0.1;}
         else if(kind==='rest'){notes=[784,988,1175,988,1175];vol=0.28;len=0.17;step=0.16;}
         else if(kind==='done'){notes=[523,659,784,1046];vol=0.24;len=0.22;step=0.14;wave='triangle';}
+        /* 音效种类（2026-12-15）：只改音色参数，不改触发点。
+           classic=原来清脆双音；soft=低柔正弦；bell=钟感三角；beat=短促方波。 */
+        var tone=ftPref().sfxKind||'classic';
+        if(tone==='soft'){wave='sine';notes=notes.map(function(f){return Math.round(f*0.72);});vol*=0.8;len*=1.5;step*=1.15;}
+        else if(tone==='bell'){wave='triangle';notes=notes.map(function(f){return Math.round(f*1.18);});vol*=0.85;len*=1.8;step*=1.3;}
+        else if(tone==='beat'){wave='square';notes=notes.map(function(f){return Math.round(f*0.85);});vol*=0.55;len*=0.55;step*=0.85;}
         notes.forEach(function(f,i){
           var o=ac.createOscillator(),g=ac.createGain();
           o.type=wave;o.frequency.value=f;
@@ -7136,6 +7158,13 @@ html[data-skin="ink"] i{background:#eef0ee;background-image:radial-gradient(56px
         '<label class="ftsw"><input type="checkbox" data-ftpref="'+k+'"'+(on?' checked':'')+' aria-label="'+title+'"><i></i></label></div>';
     }
     box.innerHTML=
+      '<div class="ftpref-row ftpref-tone"><div class="ftpref-tx"><b>音效种类</b><small>清脆 / 低柔 / 钟声 / 短促，点右边试听</small></div>'+
+        '<select class="ftpref-tone-sel" id="ftSfxKind" data-ft-kind="sfxKind" aria-label="音效种类">'+
+        '<option value="classic"'+(p.sfxKind==='classic'?' selected':'')+'>清脆</option>'+
+        '<option value="soft"'+(p.sfxKind==='soft'?' selected':'')+'>低柔</option>'+
+        '<option value="bell"'+(p.sfxKind==='bell'?' selected':'')+'>钟声</option>'+
+        '<option value="beat"'+(p.sfxKind==='beat'?' selected':'')+'>短促</option>'+
+        '</select></div>'+
       row('sfx',p.sfx,'提示音','休息结束、记一组、训练完成都有声音')+
       row('vib',p.vib,'震动','休息结束时手机震一下')+
       row('tick',p.tick,'最后 3 秒滴答','倒数三声，知道要起身了')+
@@ -7564,6 +7593,28 @@ html[data-skin="ink"] i{background:#eef0ee;background-image:radial-gradient(56px
   function ftLogOpsHTML(i){
     return '<div class="ftlog-ops"><button type="button" class="ftops-btn" data-act="ftLogEdit" data-idx="'+i+'">编辑这条</button><button type="button" class="ftops-btn del" data-act="ftLogDel" data-idx="'+i+'">删除</button></div>';
   }
+  /* 逐组明细编辑（2026-12-15）：每个动作的每个完成组都能改重量/次数，也能删组、补组。
+     索引写进 input 的 data-p/data-a/data-s，保存时按索引回写，不碰动作名和部位。 */
+  function renderFtLogSets(r){
+    const box=document.getElementById('ftLogSets');if(!box)return;
+    const parts=(r&&Array.isArray(r.parts))?r.parts:[];
+    let html='',n=0;
+    parts.forEach(function(p,pi){
+      (p.actions||[]).forEach(function(a,ai){
+        const sets=Array.isArray(a.doneSets)?a.doneSets:[];
+        html+='<div class="flset-act"><b class="flset-name">'+escapeHtml(a.name||((ftActById(a.aid)||{}).name)||'动作')+'</b>';
+        sets.forEach(function(s,si){
+          html+='<div class="flset-row"><i>'+(si+1)+'</i>'+
+            '<input type="number" inputmode="decimal" min="0" step="0.5" value="'+Number(s.weight||0)+'" data-p="'+pi+'" data-a="'+ai+'" data-s="'+si+'" data-f="weight" aria-label="第 '+(si+1)+' 组重量 kg">'+
+            '<input type="number" inputmode="numeric" min="0" step="1" value="'+Number(s.reps||0)+'" data-p="'+pi+'" data-a="'+ai+'" data-s="'+si+'" data-f="reps" aria-label="第 '+(si+1)+' 组次数">'+
+            '<button type="button" class="flset-del" data-act="ftLogSetDel" data-p="'+pi+'" data-a="'+ai+'" data-s="'+si+'" aria-label="删掉第 '+(si+1)+' 组">×</button></div>';
+          n++;
+        });
+        html+='<button type="button" class="flset-add" data-act="ftLogSetAdd" data-p="'+pi+'" data-a="'+ai+'">+ 给这个动作补一组</button></div>';
+      });
+    });
+    box.innerHTML=n?html:'<div class="flset-empty">这条记录没有逐组数据。旧格式只能改日期、时长和备注。</div>';
+  }
   function openFtLogSheet(i){
     const r=ftLogAll()[i];if(!r)return;
     ftLogEditIdx=i;
@@ -7571,6 +7622,7 @@ html[data-skin="ink"] i{background:#eef0ee;background-image:radial-gradient(56px
     if(d)d.value=r.date||isoDate();
     if(m)m.value=r.durationMin!=null?String(r.durationMin):'';
     if(n)n.value=r.note||'';
+    renderFtLogSets(r);
     document.getElementById('ftLogSheet').hidden=false;
   }
   function saveFtLogSheet(){
@@ -7582,9 +7634,27 @@ html[data-skin="ink"] i{background:#eef0ee;background-image:radial-gradient(56px
     if(d)r.date=d;
     if(mv!==''){const n=Math.round(Number(mv));if(isFinite(n)&&n>=0)r.durationMin=n;}
     r.note=(document.getElementById('ftLogNote').value||'').trim();
+    /* 先把弹层里的逐组值写回，再重算汇总，避免日志卡片和明细对不上 */
+    let changed=0;
+    document.querySelectorAll('#ftLogSets input[data-f]').forEach(function(inp){
+      const p=r.parts&&r.parts[Number(inp.dataset.p)],a=p&&p.actions&&p.actions[Number(inp.dataset.a)],s=a&&a.doneSets&&a.doneSets[Number(inp.dataset.s)];
+      if(!s)return;
+      const v=Number(inp.value);if(!isFinite(v)||v<0)return;
+      const f=inp.dataset.f,val=f==='weight'?Math.round(v*10)/10:Math.round(v);
+      if(Number(s[f])!==val){s[f]=val;changed++;}
+    });
+    if(changed){
+      let totalReps=0,volume=0,sets=0;
+      (r.parts||[]).forEach(function(p){(p.actions||[]).forEach(function(a){
+        sets+=(a.doneSets||[]).length;
+        (a.doneSets||[]).forEach(function(s){totalReps+=Number(s.reps)||0;if(Number(s.weight)>0)volume+=(Number(s.reps)||0)*Number(s.weight);});
+      });});
+      r.totalSets=sets;r.totalReps=totalReps;r.volume=Math.round(volume*10)/10;
+      if(sets)r.noSets=false;
+    }
     saveState(true);
     if(box)box.hidden=true;
-    renderFitTrain();toast('已更新这条记录');
+    renderFitTrain();toast(changed?('已更新 '+changed+' 处组数据'):'已更新这条记录');
   }
   function deleteFtLog(i){
     const log=ftLogAll();
@@ -7676,32 +7746,7 @@ html[data-skin="ink"] i{background:#eef0ee;background-image:radial-gradient(56px
     if(volEl)volEl.textContent=cur.vol>=1000?(cur.vol/1000).toFixed(1)+'k':String(Math.round(cur.vol));
     if(mEl)mEl.textContent=log.filter(r=>(r.date||'').slice(0,7)===mk).length;
     if(sEl)sEl.textContent=Math.round(cur.sets);
-    const st=ftTodayState(),hint=document.getElementById('fitHeroHint');if(!hint)return;
-    const night=ftBandNight(),act=document.getElementById('fitHeroAct');
-    const poorSleep=!!(night&&((night.score!=null&&night.score<60)||night.awakeN>=2));
-    let txt='今天没有安排训练，休息也是训练的一部分。',sugg=null;
-    if(st.sched){
-      const done=st.today.done||{};let tot=0,did=0;
-      (st.sched.parts||[]).forEach(p=>(p.actions||[]).forEach(a=>{tot+=Number(a.sets)||0;did+=(done[a.aid]||[]).length;}));
-      txt=st.today.startedAt
-        ?('已练 '+did+'/'+tot+' 组 · 用时 '+ftElapsedText(st.today.startedAt)+'，练完记得结束训练。')
-        :('今天练 '+(st.sched.parts||[]).length+' 个部位 · 共 '+tot+' 组，准备好了就开始。');
-      /* 昨晚睡得少就直接写在建议里，别让人硬顶 */
-      if(poorSleep)txt+=' 昨晚'+(night.awakeN>=2?('夜醒 '+night.awakeN+' 次'):('只睡 '+bandHMText(night.h)))+'（'+night.score+' 分），重量别往上加。';
-    }else{
-      sugg=ftSuggest();
-      if(sugg)txt=sugg.text;
-    }
-    if(act){
-      if(!st.sched&&sugg&&sugg.muscle){
-        act.hidden=false;
-        act.setAttribute('data-muscle',sugg.muscle);
-        act.setAttribute('data-light',sugg.light?'1':'');
-        act.setAttribute('data-act','ftHeroPlan');
-        act.firstChild.nodeValue=sugg.light?'轻量排今天':'排今天';
-      }else act.hidden=true;
-    }
-    hint.textContent=txt;
+    /* 2026-12-15：「今日建议」卡已删，四个分区不再重复同一句话 */
   }
   function ftMuscleMode(){return ['vol','rest','pct'].indexOf(state.fitTrain&&state.fitTrain.mmode)>-1?state.fitTrain.mmode:'vol';}
   function renderFtMuscleDist(){
@@ -11491,6 +11536,8 @@ html[data-skin="ink"] i{background:#eef0ee;background-image:radial-gradient(56px
   if(skillSearchEl)skillSearchEl.addEventListener('input',()=>{skillQuery=skillSearchEl.value;renderSkills();});
   document.addEventListener('change',event=>{
     const psw=event.target.closest('[data-ftpref]');
+    const toneSel=event.target.closest('[data-ft-kind]');
+    if(toneSel){ftPrefSet(toneSel.dataset.ftKind,toneSel.value);setTimeout(function(){ftBeep('set');},40);toast('音效已换成「'+toneSel.options[toneSel.selectedIndex].text+'」');return;}
     if(psw){
       const k=psw.dataset.ftpref,on=!!psw.checked;
       ftPrefSet(k,on);
@@ -12063,6 +12110,18 @@ html[data-skin="ink"] i{background:#eef0ee;background-image:radial-gradient(56px
       const nowDone=ftDoneMap(),full=((nowDone[aid]||[]).length)>=target&&target>0;
       renderFitTrain();
       if(full){celebrate();toast('这个动作练满了');}
+      return;
+    }
+    const setDel=event.target.closest('[data-act="ftLogSetDel"]');
+    if(setDel){
+      const r=ftLogAll()[ftLogEditIdx],p=r&&r.parts&&r.parts[Number(setDel.dataset.p)],a=p&&p.actions&&p.actions[Number(setDel.dataset.a)];
+      if(a&&Array.isArray(a.doneSets)){a.doneSets.splice(Number(setDel.dataset.s),1);renderFtLogSets(r);}
+      return;
+    }
+    const setAdd=event.target.closest('[data-act="ftLogSetAdd"]');
+    if(setAdd){
+      const r=ftLogAll()[ftLogEditIdx],p=r&&r.parts&&r.parts[Number(setAdd.dataset.p)],a=p&&p.actions&&p.actions[Number(setAdd.dataset.a)];
+      if(a){if(!Array.isArray(a.doneSets))a.doneSets=[];a.doneSets.push({weight:Number(a.weight||0),reps:Number(a.reps||0)});renderFtLogSets(r);}
       return;
     }
     if(event.target.closest('[data-act="ftLogClose"]')){document.getElementById('ftLogSheet').hidden=true;return;}
