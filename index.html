@@ -1161,7 +1161,7 @@ html.ios-standalone body{padding-top:max(env(safe-area-inset-top),44px)}
    部署脚本 _sync_deploy.js 会在发布时把 BUILD 改成时间戳并同步写 version.json，两边自动一致。
    注意：首次仍需手动刷新一次（旧页面里还没有这段代码），之后就能自己发现更新。 */
 (function(){
-  var BUILD='20261215_1837';
+  var BUILD='20261215_1839';
   window.__RJ_BUILD=BUILD;
   var bar=function(){return document.getElementById('verBar');};
   /* 版本号写进设置页（2026-11-06）：原来关于页写死「V1.3 2026-09-23 构建」，
@@ -13471,14 +13471,17 @@ html[data-skin="ink"] i{background:#eef0ee;background-image:radial-gradient(56px
       {k:'作息',v:sBed,m:10,t:`入睡 ${bedTs?bandHM(bedTs):'—'}`}
     ];
     items.forEach(x=>{x.v=r1(Math.max(0,Math.min(x.m,x.v)));x.p=x.v/x.m;});
-    const total=Math.round(items.reduce((a,x)=>a+x.v,0));
+    /* 2026-12-15：只睡 2.6 小时不能靠「没分期+中性分」拿到 57 分。时长不够直接封顶。 */
+    let total=Math.round(items.reduce((a,x)=>a+x.v,0));
+    if(H<4)total=Math.min(total,40);
+    else if(H<5)total=Math.min(total,52);
     const weak=[...items].sort((a,b)=>a.p-b.p)[0];
     let advice='';
     if(weak.k==='时长')advice=H>9.5?`睡了 ${bandHMText(H)}，比需要的多出一截，多半是前一晚欠了觉。`:`只睡了 ${bandHMText(H)}，离 7 小时还差 ${bandGapText(7-H)}。`;
     else if(weak.k==='快速眼动')advice=`快速眼动只占 ${Math.round(rem)}%，达标线是 20%。这一段管记忆和情绪修复，睡得久也补不回来。`;
     else if(weak.k==='深度睡眠')advice=`深度睡眠只占 ${Math.round(deep)}%，15% 才算够。`;
     else if(weak.k==='连续性')advice=!hasN?'这一晚没有记录夜醒次数，连续性按中性分算。':(n>=2?`夜醒 ${n} 次把睡眠切成 ${n+1} 段，清醒时间只占 ${Math.round(awe)}%，但深睡和恢复都会被截断。`:`夜醒 ${n} 次，占掉 ${Math.round(awe)}% 的睡眠时间。`);
-    else if(weak.k==='恢复')advice=lo&&lo<85?`最低血氧 ${lo}%，其他几晚都在 86–95：这种情况多半是表带没戴紧或者翻身移位，先按佩戴问题看，不用紧张。`:``;
+    else if(weak.k==='恢复')advice=lo&&lo<90?`最低血氧 ${lo}%，多半是表带没戴紧或者夜里翻身移位，先按佩戴问题看；连着几晚都低于 90 再留意。`:``;
     else if(weak.k==='作息')advice=`${bandHM(bedTs)} 才睡着，比 00:30 晚了一个多小时。`;
     return {total,items,weak,advice};
   }
@@ -13526,23 +13529,24 @@ html[data-skin="ink"] i{background:#eef0ee;background-image:radial-gradient(56px
     if(prevAvg!==null){const dd=sc.total-prevAvg;deltaTx=Math.abs(dd)<2?`与前 3 晚均值 ${prevAvg} 分持平`:`比前 3 晚均值 ${prevAvg} 分${dd>0?'高':'低'} ${Math.abs(dd)} 分`;}
     const mk=(label,val,unit,p,sub,barP)=>{
       const t=toneOf(p);const bp=barP===undefined?p:barP;
-      return `<div class="bd-m"><span>${label}</span><b>${val}${unit?`<i>${unit}</i>`:''}</b><u><i style="width:${Math.round(bp*100)}%;background:${TONE[t]}"></i></u><p style="color:${TONE[t]}">${sub||wordOf(p)}</p></div>`;
+      return `<div class="bd-m"><span>${label}</span><b>${val}${(unit&&val!=='—')?`<i>${unit}</i>`:''}</b><u><i style="width:${Math.round(bp*100)}%;background:${TONE[t]}"></i></u><p style="color:${TONE[t]}">${sub||wordOf(p)}</p></div>`;
     };
     const effP=Number(night.eff||0)||0;
     const effp=effP>=90?1:effP>=85?.82:effP>=80?.6:.35;
+    const noStage=!Number(night.deep||0)&&!Number(night.rem||0)&&!Number(night.light||0);
     const awakeN=Number(night.awakeN||0),hasAwake=night.awakeN!==undefined&&night.awakeN!==null;
     const spo2Min=Number(night.spo2Min||0)||0;
     const awakeSub=!hasAwake?'没记录':(awakeN>=2?'恢复被切断':(awakeN===1?'醒 1 次':'整夜没醒'));
-    const hrSub=spo2Min?('最低氧 '+spo2Min+'%'+((spo2Min<90&&awakeN<2)?' · 松':'')):(night.hr?'':'无血氧');
+    const hrSub=spo2Min?('最低氧 '+spo2Min+'%'):(night.hr?'':'无血氧');
     const metrics=[
       mk('睡眠效率',effP||'—','%',effp,effP?(effP>=90?'很好':effP>=85?'尚可':'偏低'):'无数据'),
-      mk('深睡占比',Math.round(deepP),'%',pi('深度睡眠'),null,Math.max(0,Math.min(100,deepP))/100),
-      mk('快速眼动',Math.round(remP),'%',pi('快速眼动'),null,Math.max(0,Math.min(100,remP))/100),
+      mk('深睡占比',noStage?'—':Math.round(deepP),'%',pi('深度睡眠'),noStage?'没分期':null,noStage?0:Math.max(0,Math.min(100,deepP))/100),
+      mk('快速眼动',noStage?'—':Math.round(remP),'%',pi('快速眼动'),noStage?'没分期':null,noStage?0:Math.max(0,Math.min(100,remP))/100),
       mk('夜醒',hasAwake?awakeN:'—','次',pi('连续性'),awakeSub),
       mk('睡眠心率',Number(night.hr||0)||'—','',pi('恢复'),hrSub),
       mk('入睡',bedTs?bandHM(bedTs):'—','',pi('作息'))
     ].join('');
-    const scoreRows=sc.items.map(x=>{const t=toneOf(x.p);return `<div class="bx-row"><div class="bx-top"><span>${x.k}</span><b>${bandNum(x.v)}<u>/${x.m}</u></b></div><div class="bx-bar"><i style="width:${Math.max(3,Math.round(x.p*100))}%;background:${TONE[t]}"></i></div><p class="bx-sub">${x.t}</p></div>`;}).join('');
+    const scoreRows=sc.items.map(x=>{const t=toneOf(x.p);const subTx=(noStage&&(x.k==='深度睡眠'||x.k==='快速眼动'))?'这一晚没分期数据，按中性分计':x.t;return `<div class="bx-row"><div class="bx-top"><span>${x.k}</span><b>${bandNum(x.v)}<u>/${x.m}</u></b></div><div class="bx-bar"><i style="width:${Math.max(3,Math.round(x.p*100))}%;background:${TONE[t]}"></i></div><p class="bx-sub">${subTx}</p></div>`;}).join('');
     const segs=[['深睡',Number(night.deep||0),'#4d3045'],['浅睡',Number(night.light||0),'#a2929c'],['快速眼动',Number(night.rem||0),'#cdbcc6'],['清醒',Number(night.awake||0),'#e3d9cb']];
     const segBar=segs.map(x=>`<i style="flex:${x[1]||0.001};background:${x[2]}"></i>`).join('');
     const legend=segs.map(x=>`<span><em style="background:${x[2]}"></em>${x[0]} <b>${bandHMShort(x[1])}</b></span>`).join('');
