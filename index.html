@@ -1161,7 +1161,7 @@ html.ios-standalone body{padding-top:max(env(safe-area-inset-top),44px)}
    部署脚本 _sync_deploy.js 会在发布时把 BUILD 改成时间戳并同步写 version.json，两边自动一致。
    注意：首次仍需手动刷新一次（旧页面里还没有这段代码），之后就能自己发现更新。 */
 (function(){
-  var BUILD='20261215_1904';
+  var BUILD='20261215_1918';
   window.__RJ_BUILD=BUILD;
   var bar=function(){return document.getElementById('verBar');};
   /* 版本号写进设置页（2026-11-06）：原来关于页写死「V1.3 2026-09-23 构建」，
@@ -1196,6 +1196,15 @@ html.ios-standalone body{padding-top:max(env(safe-area-inset-top),44px)}
         if(manual){stateTx('线上是 '+j.build+'，点底部提示条刷新');var e0=bar();if(e0)e0.hidden=false;return;}
         var seen='';try{seen=sessionStorage.getItem('richangji-ver-seen')||'';}catch(e){}
         if(seen===j.build)return;
+        /* 自动清旧页（2026-12-15）：发现线上 BUILD 更新就直接换地址刷新，不留旧版。
+           同一版本 20 秒内只自动刷一次；CDN 缓存还没过就退到提示条，避免反复刷新。 */
+        var ak='richangji-ver-auto',au=null;
+        try{au=JSON.parse(sessionStorage.getItem(ak)||'null');}catch(e){}
+        if(!(au&&au.build===j.build&&Date.now()-Number(au.at||0)<20000)){
+          try{sessionStorage.setItem(ak,JSON.stringify({build:j.build,at:Date.now()}));sessionStorage.setItem('richangji-ver-push',String(Date.now()));}catch(e){}
+          try{location.replace(location.pathname+'?v='+Date.now()+location.hash);}catch(e1){location.href=location.pathname+'?v='+Date.now()+location.hash;}
+          return;
+        }
         var el=bar();
         if(el){
           /* 刚才点过刷新还没生效，就别再重复那句「点刷新即可更新」（2026-12-13） */
