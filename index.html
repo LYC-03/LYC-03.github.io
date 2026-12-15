@@ -1161,7 +1161,7 @@ html.ios-standalone body{padding-top:max(env(safe-area-inset-top),44px)}
    部署脚本 _sync_deploy.js 会在发布时把 BUILD 改成时间戳并同步写 version.json，两边自动一致。
    注意：首次仍需手动刷新一次（旧页面里还没有这段代码），之后就能自己发现更新。 */
 (function(){
-  var BUILD='20261215_1839';
+  var BUILD='20261215_1841';
   window.__RJ_BUILD=BUILD;
   var bar=function(){return document.getElementById('verBar');};
   /* 版本号写进设置页（2026-11-06）：原来关于页写死「V1.3 2026-09-23 构建」，
@@ -13550,6 +13550,10 @@ html[data-skin="ink"] i{background:#eef0ee;background-image:radial-gradient(56px
     const segs=[['深睡',Number(night.deep||0),'#4d3045'],['浅睡',Number(night.light||0),'#a2929c'],['快速眼动',Number(night.rem||0),'#cdbcc6'],['清醒',Number(night.awake||0),'#e3d9cb']];
     const segBar=segs.map(x=>`<i style="flex:${x[1]||0.001};background:${x[2]}"></i>`).join('');
     const legend=segs.map(x=>`<span><em style="background:${x[2]}"></em>${x[0]} <b>${bandHMShort(x[1])}</b></span>`).join('');
+    /* 没有分期数据时不要摆一排 0时0分 和空条 */
+    const segBlock=noStage
+      ?'<p class="band-note" style="margin:14px 0 0">这一晚手环只回了总时长，没有深睡 / 浅睡 / 快速眼动的时间段。</p>'
+      :('<div class="band-seg">'+segBar+'</div><div class="band-legend">'+legend+'</div>');
 
     /* —— 白天指标：只显示选中这一天，不拿几天前拼一盘 —— */
     const days=b.days||{};
@@ -13627,8 +13631,7 @@ html[data-skin="ink"] i{background:#eef0ee;background-image:radial-gradient(56px
           </div>
         </div>
         <div class="bd-metrics">${metrics}</div>
-        <div class="band-seg">${segBar}</div>
-        <div class="band-legend">${legend}</div>
+        ${segBlock}
       </article>`,
       `<article class="band-card">
         <h3>这一晚的分数怎么来的</h3>
