@@ -1140,10 +1140,25 @@ html.ios-standalone body{padding-top:max(env(safe-area-inset-top),44px)}
   .habit-panel .habit-stack:not(.expanded) .dh-row:nth-child(n+5){display:none}
   .habit-panel #habitMoreBtn{margin-top:6px}
 
+  /* 定投补记设置（2026-12-22） */
+  .invest-days{display:flex;flex-wrap:wrap;gap:8px}
+  .invest-day{min-height:38px;padding:0 14px;border:1px solid var(--line);border-radius:19px;background:var(--paper-soft);color:var(--muted);font:inherit;font-size:12px}
+  .invest-day.on{background:var(--plum);border-color:var(--plum);color:#fff}
+  .toast.has-undo{pointer-events:auto;display:flex;align-items:center;gap:12px}
+  .toast-undo{flex:0 0 auto;white-space:nowrap;min-height:30px;padding:0 10px;border:1px solid rgba(255,255,255,.35);border-radius:8px;background:transparent;color:#fff;font:inherit;font-size:12px;font-weight:700}
+
+  /* 开场遮罩（2026-12-22）：首屏渲染前盖住，渲染完淡出，不露白闪 */
+  #bootVeil{position:fixed;inset:0;z-index:10001;display:grid;place-items:center;background:var(--paper,#f5f0e8);color:var(--ink,#29251f);transition:opacity .2s ease}
+  #bootVeil b{font:700 30px/1 "Songti SC","Noto Serif SC",serif;letter-spacing:.18em;animation:bootIn .2s ease-out both}
+  #bootVeil.out{opacity:0;pointer-events:none}
+  @keyframes bootIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  @media(prefers-reduced-motion:reduce){#bootVeil{transition:none}#bootVeil b{animation:none}#bootVeil.out{display:none}}
+
   </style>
   <title data-page-node-id="N9uQg0dpiKTsyB4FFPFrxl" data-pnid-children="1t2kuYHDk4UITU5HQoJQo7">有迹 · 生活有迹可循</title>
 </head>
 <body data-page-node-id="rtikqOPMx1wMRBoYr58Tlo" data-sp-bindable="database" data-sp-database-id="SlzFSYqafJRJlZLTC5OvzN">
+<div id="bootVeil" aria-hidden="true"><b>有迹</b></div>
 <div id="gateMask" hidden style="position:fixed;inset:0;z-index:9999;background:var(--paper);display:none;align-items:center;justify-content:center" data-page-node-id="alNfkwH2IPmQ3H5kj7lYUb">
   <div style="text-align:center;padding:24px;width:min(320px,86vw)" data-page-node-id="N9uQg0dpiKTsyB4FFPFrxl">
     <p style="margin:0 0 6px;color:var(--muted);font-size:13px;letter-spacing:.08em" data-page-node-id="doXG3fSzRRnGlR61yWawaK">有迹</p>
@@ -1384,7 +1399,7 @@ html.ios-standalone body{padding-top:max(env(safe-area-inset-top),44px)}
         <div data-page-node-id="2Gjn69w2uGWmvwseBty2ZT" class="dashboard-grid">          <div class="panel sample-banner" id="sampleBanner" hidden data-page-node-id="aWHFzdl4uQuKN3jnnJvVdP"><span class="sb-ic" data-page-node-id="aWHFzdl4uQuKN3jnnJvVdP"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.6"/><path d="M12 11v5.2M12 7.9v1.3"/></svg></span><div class="sb-tx"><b data-page-node-id="2ZFfgxJFXDbQGz8HCrEk03">这是示例数据</b><p>支出、日程、习惯都不是你的。清空后开始记录，已记下的不会动。</p></div><span class="sb-actions" data-page-node-id="U7enSz6gGhnqlg4fzHrPXT"><button type="button" class="wbtn" id="sbClearBtn" data-page-node-id="EtZCsDUwkQe4SGmgeeSeRB">清空示例</button><button type="button" class="text-btn" id="sbLaterBtn" data-page-node-id="loAoPv0ceNe6mBP7oMeJZR">留着</button></span></div>
           <article data-page-node-id="1u4iTcySePGnGwjEhG1fsR" class="panel stat-card"><div data-page-node-id="4kgw75iMFRnHaloeIUbYPN" class="stat-icon plum"><svg data-page-node-id="d1viY72dOyG3E4YA4KwRH4"><use data-page-node-id="BJSER6cmcYxVRnXrVdKSg0" href="#i-calendar"/></svg></div><div data-page-node-id="EymZs3fGOUfbaGlklI6sLL"><span data-page-node-id="9dxWmtxe4wOlCQKVrQPSlR">今日待办</span><strong data-page-node-id="jnGOV2tEcngHSGqo0scv48" id="taskProgress">0 件</strong><small data-page-node-id="GoBk0KpWIOr4ByHzzUlyPM" id="taskHint">节奏刚刚好</small></div></article>
           <article class="panel stat-card" data-dcard="sleep" data-nav="band" style="cursor:pointer" title="去手环数据页" data-page-node-id="as2sG8CCtDvSHRBF4UsUwh"><div class="stat-icon plum" data-page-node-id="7SEVaU9HmUzzHD3D7MOSxP"><svg viewBox="0 0 24 24" data-page-node-id="sPPfQUnImHEkXllzmm0RGh"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5Z" data-page-node-id="hemnnGQMbywtZA04XXJHhs"/></svg></div><div data-page-node-id="ssVnvz4A7slYwcXB6HpBK3"><span data-page-node-id="juLbF2ArjqY5fantCSZluq">昨夜睡眠</span><strong id="dashBandScore" data-page-node-id="LbRVuWU3pA4EEUP66jzTgU">--</strong><small id="dashBandNote" data-page-node-id="FMFQPmRQYZ9i45Mim08pya">等手环同步</small></div></article>
-          <article data-page-node-id="QbWqicbgLq07V3DcCM2dGa" class="panel stat-card"><div data-page-node-id="8yxwWf6IYmBzOESlcfF7rK" class="stat-icon terracotta"><svg data-page-node-id="kY38XImJIJEE3XvMraMlxF"><use data-page-node-id="a00cZy7xytlKaGxEgzwniI" href="#i-wallet"/></svg></div><div data-page-node-id="klBOo3onCZC0Dwy6xBM4Ak"><span data-page-node-id="nHJB4NMTnonMPv2Q2dS2iL">本月支出</span><strong data-page-node-id="fLl0jf3vyWZgTFdg2sJVao" id="monthExpense">¥0</strong><small data-page-node-id="3hJsWz5HtqjXWA9SUmVs67" id="budgetHint">预算余量充足</small></div></article>
+          <article data-page-node-id="QbWqicbgLq07V3DcCM2dGa" class="panel stat-card"><div data-page-node-id="8yxwWf6IYmBzOESlcfF7rK" class="stat-icon terracotta"><svg data-page-node-id="kY38XImJIJEE3XvMraMlxF"><use data-page-node-id="a00cZy7xytlKaGxEgzwniI" href="#i-wallet"/></svg></div><div data-page-node-id="klBOo3onCZC0Dwy6xBM4Ak"><span data-page-node-id="nHJB4NMTnonMPv2Q2dS2iL">本月支出</span><strong data-page-node-id="fLl0jf3vyWZgTFdg2sJVao" id="monthExpense">¥0</strong><small data-page-node-id="3hJsWz5HtqjXWA9SUmVs67" id="budgetHint">本月已花</small></div></article>
           <article class="panel stat-card" data-nav="money" id="dashFinCard" style="cursor:pointer" title="去记账理财" data-page-node-id="YGJtDhPYngol8M7VZsgxlQ"><div class="stat-icon terracotta" data-page-node-id="810kMAiR8HmuH7tia75hUz"><svg data-page-node-id="Hvj50l4RsiGgfmUvkUBiuB"><use href="#i-wallet" data-page-node-id="90HbJI07AeeWQk314fhKup"/></svg></div><div data-page-node-id="agDgQU3LsmH2A0AkxzAbo8"><span data-page-node-id="qTfCVIG2ccyGgWpQqqDIyW">净可用</span><strong id="dashFinNet" data-page-node-id="Ei1lbsr1XzYjBWBX1iVwHL">--</strong><small id="dashFinNote" data-page-node-id="Xv64REbXGZZNEWNk6eiipl">示例 · 点进去校准</small></div></article>
           <article data-page-node-id="toSQyfTgP9eqvkBFDAyZQM" class="panel habit-panel"><div data-page-node-id="bdw93kkgLgksQipICbIIdM" class="panel-head"><div data-page-node-id="dB8d3ZIIIeaYqrlsCVVB7h"><p data-page-node-id="bKktTEbMGaqAPlQzAQpiQv" class="eyebrow">今日打卡</p><h2 data-page-node-id="sGCZIrBWDQoXHXiCkxAWEC">习惯打卡</h2><span class="mini-note" id="dashSleepNote" data-page-node-id="MpuaCU1tKqnIZQ1gRGeCBf"></span></div><button data-page-node-id="DjNt3b7t9xWklgGpcv2f97" class="text-btn" data-nav="habits">管理</button></div><div data-page-node-id="D3mB5lzAtA1p4MzjCDNnqn" class="habit-stack" id="dashboardHabits"></div>
             <button class="text-btn" type="button" id="habitMoreBtn" hidden data-action="habit-more" data-page-node-id="GwAAvT7pcUURu3tmAZuuGn">还有更多</button></article>
@@ -2353,7 +2368,7 @@ html.ios-standalone body{padding-top:max(env(safe-area-inset-top),44px)}
           <article class="wpanel" data-page-node-id="T4bZ391XrS6G0UiYVZD41a">
             <div class="wpanel-head" data-page-node-id="6ZAGk9iK3vOo4uyfSmqsT6"><div data-page-node-id="PsvQD3GSG4UAsco4wtIpKx"><p class="eyebrow" data-page-node-id="yrxtDp8mjJve1CpdvndrDH">选题池</p><h2 data-page-node-id="YZwdDgI5UK4CI9NTNfSLan">选题库</h2></div><span class="wnote" id="topicCount" data-page-node-id="GlPDtWjbkIdnDgAHeFoewc"></span></div>
             <div class="wadd" data-page-node-id="bx2YbE54h5W3jHLkS5nQtK">
-              <input type="text" id="topicInput" maxlength="60" placeholder="选题标题，如：传统工艺第一视角" data-page-node-id="sFFbuHz1wMZjQZZARujA5G">
+              <input type="text" id="topicInput" maxlength="60" placeholder="选题标题，如：传统工艺工艺第一视角" data-page-node-id="sFFbuHz1wMZjQZZARujA5G">
               <button class="wbtn" data-act="addTopic" data-page-node-id="N8gTOmAO3mVLShu4cb2bRX">收录</button>
             </div>
             <div class="plat-chips" id="topicPlatChips" role="group" aria-label="发布平台" data-page-node-id="Irl75oBN80tJqt7U8pqvcv"><button type="button" class="on" data-plat="视频号" data-page-node-id="pENDZEXn0bZAhEH2ER7mFU">视频号</button><button type="button" data-plat="抖音" data-page-node-id="EC2p0AVIkBoZN1vTw6DHfz">抖音</button><button type="button" data-plat="小红书" data-page-node-id="NQAiaN2QF5OWQKyyU3DBx0">小红书</button><button type="button" data-plat="公众号" data-page-node-id="zULJdfkCGbFND2VCqATVYs">公众号</button></div><input type="hidden" id="topicPlat" value="视频号" data-page-node-id="YhsUR9n1xDy2P4QP4TuI3w">
@@ -2506,6 +2521,11 @@ html.ios-standalone body{padding-top:max(env(safe-area-inset-top),44px)}
             <span class="sr-ic" data-page-node-id="2xOvIEVYO7QXcHUbzQSz67"><svg data-page-node-id="WgmDjikZ5VKzA5fbVp07KM"><use href="#i-settings" data-page-node-id="CyYDxBJ13VQXqzWRSKd2oi"/></svg></span>
             <span class="sr-tx" data-page-node-id="FXoRNvxV4HnljdBCweWKoz"><b data-page-node-id="kpVVB42Z0FrIgKow5PSDQP">外观皮肤</b><small id="setRowSkin" data-page-node-id="wgmhTG1B3jU0N3CWao9G1X">素纸</small></span>
             <span class="sr-go" data-page-node-id="w8ODMl3elIh2yJeEYtFRrI"><svg data-page-node-id="Y9AkPaCD1n1s2tRMK0zK29"><use href="#i-back" data-page-node-id="fozpaRHoxvWwN3BmjQL1Rl"/></svg></span>
+          </button>
+          <button class="set-row" type="button" data-act="setSec" data-sec="invest" id="setRowInvestBtn">
+            <span class="sr-ic"><svg><use href="#i-chart"/></svg></span>
+            <span class="sr-tx"><b>定投补记</b><small id="setRowInvest">每周工作日 ¥20</small></span>
+            <span class="sr-go"><svg><use href="#i-back"/></svg></span>
           </button>
           <button class="set-row" type="button" data-act="setSec" data-sec="about" data-page-node-id="y2iLywVysSU969nusPbQnQ">
             <span class="sr-ic" data-page-node-id="guK0GZRe0ZHRiUSDVoysC7"><svg data-page-node-id="zy04lqUDvsntEIkqt8NtfC"><use href="#i-note" data-page-node-id="Gu9GX2Cuct9ICGfxOA6RiU"/></svg></span>
@@ -2743,6 +2763,21 @@ html.ios-standalone body{padding-top:max(env(safe-area-inset-top),44px)}
                 <button class="wbtn" data-action="open-brand" data-page-node-id="DfOeAWQyJ65CWqs2TXnMwr"><svg data-page-node-id="VYP8A1E8D7HJPOTT3xHEY0"><use href="#i-settings" data-page-node-id="sopPvPd8djshxOI4fAUBqG"/></svg>名称 / 头像 / 副标题 / 主题色</button>
               </div>
             </article>
+    </section>
+  </div>
+
+  <div class="settings-backdrop set-sheet" hidden id="setSheetInvest">
+    <section class="settings-sheet" role="dialog" aria-modal="true" aria-label="定投补记">
+      <div class="settings-head"><div><p class="eyebrow">记账</p><h2>定投补记</h2></div><button class="sheet-close" type="button" data-act="setSecClose" aria-label="关闭">×</button></div>
+      <article class="panel set-zone">
+        <p class="zdesc">只是帮你补记一笔，不会自动扣款。打开有迹时检查：到了定投日、当天还没记过定投，就自动记一条「定投」支出，提示里可以撤销。</p>
+        <label class="field" style="display:block"><span style="display:block;margin-bottom:6px;color:#746b61;font-size:11px;font-weight:700">每次金额（元）</span><input id="investAmount" type="number" inputmode="decimal" min="0" step="1" placeholder="20" style="width:100%;height:44px;padding:0 12px;border:1px solid #ddd4c8;border-radius:11px;background:#fbf8f3;font-size:16px"></label>
+        <div class="field" style="margin-top:14px"><span style="display:block;margin-bottom:7px;color:#746b61;font-size:11px;font-weight:700">每周哪几天</span><div class="invest-days" id="investDays">
+          <button class="invest-day" type="button" data-investday="1">周一</button><button class="invest-day" type="button" data-investday="2">周二</button><button class="invest-day" type="button" data-investday="3">周三</button><button class="invest-day" type="button" data-investday="4">周四</button><button class="invest-day" type="button" data-investday="5">周五</button><button class="invest-day" type="button" data-investday="6">周六</button><button class="invest-day" type="button" data-investday="0">周日</button>
+        </div></div>
+        <p class="zdesc" id="investState" style="margin:12px 0 0"></p>
+        <div class="sheet-actions" style="margin-top:16px"><button class="wbtn ghostbtn" type="button" data-act="setSecClose">取消</button><button class="wbtn" type="button" data-act="investSave" id="investSave">保存</button></div>
+      </article>
     </section>
   </div>
 
@@ -3126,6 +3161,7 @@ html.no-scroll,html.no-scroll body{overscroll-behavior:none}
   
 /* ===== 手环数据页 ===== */
 .band-page{padding:26px 28px 90px;display:flex;flex-direction:column;gap:14px;max-width:800px;margin:0 auto}
+#bandBody{overflow-anchor:none}
 .band-head{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:34px}
 .band-head h2{margin:0;font-size:22px;letter-spacing:-.02em}
 .band-card{padding:18px 18px 16px;border-radius:18px;background:var(--card);border:1px solid rgba(111,89,67,.12)}
@@ -4739,7 +4775,7 @@ html[data-skin="ink"] i{background:#eef0ee;background-image:radial-gradient(56px
       ],
       drafts:{},
       memos:[],
-      settings:{budget:5000,recordsSinceExport:0,moneySinceExport:0,lastExportAt:null,archiveFilter:'all',moneyFilter:'all',plannerFilter:'all',shoppingFilter:'pending',mediaView:'wall',mediaStatusFilter:'all',mediaRatingFilter:0,hiddenHabitKeys:[],brand:{name:'有迹',avatar:'迹',tagline:'生活有迹可循',theme:'plum'},fitnessProfile:{height:165,target:55,startWeight:60,age:30,sex:'female',activity:1.375},weeklyPlan:DEFAULT_PLAN.map(x=>({...x}))}
+      settings:{budget:5000,invest:{amount:20,days:[1,2,3,4,5],lastAuto:''},recordsSinceExport:0,moneySinceExport:0,lastExportAt:null,archiveFilter:'all',moneyFilter:'all',plannerFilter:'all',shoppingFilter:'pending',mediaView:'wall',mediaStatusFilter:'all',mediaRatingFilter:0,hiddenHabitKeys:[],brand:{name:'有迹',avatar:'迹',tagline:'生活有迹可循',theme:'plum'},fitnessProfile:{height:165,target:55,startWeight:60,age:30,sex:'female',activity:1.375},weeklyPlan:DEFAULT_PLAN.map(x=>({...x}))}
     };
   }
 
@@ -4798,7 +4834,7 @@ html[data-skin="ink"] i{background:#eef0ee;background-image:radial-gradient(56px
       dailyTasks:candidate.dailyTasks||null,
       dailyTaskLog:(candidate.dailyTaskLog&&typeof candidate.dailyTaskLog==='object')?candidate.dailyTaskLog:null,
       dailyTaskTotal:(candidate.dailyTaskTotal&&typeof candidate.dailyTaskTotal==='object')?candidate.dailyTaskTotal:null,
-      settings:{...defaults.settings,...(candidate.settings||{}),brand:{...defaults.settings.brand,...(candidate.settings?.brand||{})},fitnessProfile:{...defaults.settings.fitnessProfile,...(candidate.settings?.fitnessProfile||{})},weeklyPlan:Array.isArray(candidate.settings?.weeklyPlan)?candidate.settings.weeklyPlan:DEFAULT_PLAN.map(x=>({...x}))}
+      settings:{...defaults.settings,...(candidate.settings||{}),invest:{...defaults.settings.invest,...((candidate.settings&&candidate.settings.invest)||{})},brand:{...defaults.settings.brand,...(candidate.settings?.brand||{})},fitnessProfile:{...defaults.settings.fitnessProfile,...(candidate.settings?.fitnessProfile||{})},weeklyPlan:Array.isArray(candidate.settings?.weeklyPlan)?candidate.settings.weeklyPlan:DEFAULT_PLAN.map(x=>({...x}))}
     };
   }
 
@@ -4855,7 +4891,17 @@ html[data-skin="ink"] i{background:#eef0ee;background-image:radial-gradient(56px
     }
   }
   function pulseSaved(){const el=document.querySelector('.save-state');if(!el)return;el.animate?.([{opacity:.5},{opacity:1}],{duration:350});}
-  function toast(message){const el=document.getElementById('toast');el.textContent=translateText(message);el.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove('show'),2400);}
+  function toast(message){const el=document.getElementById('toast');el.textContent=translateText(message);el.classList.remove('has-undo');el.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove('show'),2400);}
+  function toastUndo(message,onUndo){
+    const el=document.getElementById('toast');
+    el.innerHTML='<span>'+escapeHtml(translateText(message))+'</span><button type="button" class="toast-undo" id="toastUndoBtn">撤销</button>';
+    el.classList.add('show','has-undo');
+    clearTimeout(toastTimer);
+    const done=()=>{el.classList.remove('show','has-undo');};
+    const btn=document.getElementById('toastUndoBtn');
+    if(btn)btn.onclick=()=>{clearTimeout(toastTimer);done();if(onUndo)onUndo();};
+    toastTimer=setTimeout(done,8000);
+  }
   function celebrate(){const box=document.getElementById('confetti');box.innerHTML=Array.from({length:16},(_,i)=>`<i style="--x:${45+Math.random()*10}%;--dx:${(Math.random()-.5)*240}px;--dy:${-70-Math.random()*170}px;--c:${['#b65f42','#627a67','#a57c45','#7d5b75'][i%4]}"></i>`).join('');setTimeout(()=>box.innerHTML='',900);}
 
   function sortedRecords(type,ascending=false){return state.records.filter(r=>!type||r.type===type).sort((a,b)=>(ascending?1:-1)*(a.date.localeCompare(b.date)||(a.createdAt||0)-(b.createdAt||0)));}
@@ -4912,13 +4958,14 @@ html[data-skin="ink"] i{background:#eef0ee;background-image:radial-gradient(56px
 
   function renderDashboard(){
     const today=isoDate(),month=today.slice(0,7);
-    const monthExpense=sum(state.records.filter(r=>r.type==='money'&&r.date.startsWith(month)&&r.data.flow==='expense'),r=>r.data.amount);
+    const monthRecs=state.records.filter(r=>r.type==='money'&&r.date.startsWith(month)&&r.data.flow==='expense');
+    const monthExpense=sum(monthRecs,r=>r.data.amount);
     const todayTasks=sortedRecords('planner').filter(r=>r.date===today),doneTasks=todayTasks.filter(r=>r.data.done).length;
     const completed=state.habits.filter(h=>habitDone(h)).length;
     const lq=(state.settings&&state.settings.lifeQuote&&state.settings.lifeQuote.date===today&&state.settings.lifeQuote.text)?state.settings.lifeQuote.text:LIFE_QUOTES[Number(today.split('-').join(''))%LIFE_QUOTES.length];
     document.getElementById('heroSummary').textContent=t(lq);
     document.getElementById('monthExpense').textContent=money(monthExpense);
-    document.getElementById('budgetHint').textContent=monthExpense>state.settings.budget?'已超出本月预算':`还可安排 ${money(Math.max(0,state.settings.budget-monthExpense))}`;
+    document.getElementById('budgetHint').textContent=`本月已花 · ${monthRecs.length} 笔`;
     document.getElementById('habitProgress').textContent=`${completed} / ${state.habits.length}`;
     document.getElementById('habitHint').textContent=completed===state.habits.length?'今天全部完成':'从一件小事开始';
     document.getElementById('taskProgress').textContent=`${todayTasks.filter(r=>!r.data.done).length} 件`;
@@ -8002,7 +8049,7 @@ html[data-skin="ink"] i{background:#eef0ee;background-image:radial-gradient(56px
     }
   }
   function checkDueReminders(){const today=isoDate();const due=loadReminders().filter(r=>!r.done&&r.due<=today);if(!due.length)return;const box=document.getElementById('remList');if(box)box.innerHTML=due.map(r=>'<div class="rem-row" data-rem-id="'+escapeHtml(r.id)+'"><span class="grow">'+escapeHtml(r.text)+'<small>应于 '+escapeHtml(r.due)+' 跟进</small></span><button class="wbtn" data-act="remDone">已办</button><button class="wbtn ghostbtn" data-act="remSnooze">没办，顺延</button></div>').join('');const sheet=document.getElementById('reminderSheet');if(sheet)sheet.hidden=false;}
-  const AI_SYSTEM='你是「有迹」的记录助理。把用户输入解析成一个待执行动作，只输出 JSON：{"intent":"...","reply":"一句话说明你打算做什么","draft":{...}}。reply 措辞铁律：只描述「将要做的事」，绝对不许出现「已完成、已记录、已经帮你、记好了、搞定了、OK了」这类完成态说法，真正的写入由界面在用户确认后才发生，不由你宣告。intent 可选：money_expense 支出，draft:{amount:数字,category:"吃饭/交通/购物/娱乐/房租/看病/学习/其他"之一,note,date:"YYYY-MM-DD"}；money_income 收入，draft:{amount,category:"工资/奖金/兼职/理财/其他"之一,note,date}；shopping 待买，draft:{name,quantity,price:数字或null,remind_date:"YYYY-MM-DD"或null}；planner 日程，draft:{title,time:"HH:MM"或"",date,priority:"high/normal/low",note}；task 工作任务，draft:{text,account:"company/own/qjt"之一}；fitness 身体记录，draft:{weight:数字或null,bodyFat:数字或null,calories:数字或null,duration:数字或null,note,date}；reminder 通用提醒，draft:{text,due:"YYYY-MM-DD"}；health_issue 身体不适记录（今天哪里不舒服），draft:{part:"部位如胃/头/肚子/喉咙/腰",desc:"一句话症状描述"}；health_history 疾病史登记（已确诊的基础疾病或既往病史），draft:{name:"疾病名",note:"确诊时间或情况备注"}；mood 心情或习惯打卡，draft:{habit:"习惯名",note}；debt_update 欠款登记（明确说「欠/月付/还差」的钱，计入负债台账，不计入本月支出；注意：说了「欠」的不要走 money_expense），draft:{name:"平台名",amount:数字}，一句话含多笔欠款则 draft:{items:[{name,amount},...]}；debt_pay 还款（还掉部分欠款，记还款支出并从负债扣减），draft:{name:"平台名",amount:数字}；debt_exclude 把已经记成支出的欠款改成负债（用户说「负债不计入支出」），draft:{}；debt_set 校准某平台负债金额（用户说「花呗欠款改成 2000」），draft:{name:"平台名",amount:数字}；money_fix 修改最近一笔记账的金额或分类，draft:{amount:数字或null,text:"用户原话"}；money_remove 删除最近一笔记账，draft:{}；balance_update 余额校准（用户报当前手头现金总额），draft:{amount:数字}；income_expected 预期收入（未来才到账的钱，如下月工资），draft:{amount:数字,date:"YYYY-MM-DD",label:"工资"}；finance_plan 还款与花钱规划（用户让你规划还款顺序和每天可花多少），draft:{}；issue_note 记录有迹本身的问题（用户抱怨某个页面、按钮、卡片、小组件别扭、点不动、错位、卡、有 bug，记进问题记录等以后处理），draft:{text:"问题原话，保留用户描述"}；remember 长期记忆（用户说「记住」「以后都」「我的习惯是」，要记语言习惯、生活习惯、健身偏好、身体状况），draft:{text:"一句话，保留用户原话里的具体内容"}；chat 纯聊天、问有迹里的数据或闲聊，draft:{}，reply 可 1 到 2 句，涉及数据必须引用快照里的数字；unsupported 有迹做不到的事（发帖发布、付款转账、联系他人、操作其他 App、查实时行情或天气、读微信相册、联网搜索等），draft:{need:"缺的能力或权限，一句短话"}。拿不准是哪一个时用 chat 或 unsupported，不要硬凑成记账类意图。中文数字金额换算成阿拉伯数字（两千九百多→2900）。日期无法确定用今天 '+isoDate()+'。用户问到健身、训练、体重、睡眠时，用快照里的训练次数和体重回答，并给一句具体建议（加到几组、哪天歇），不要泛泛而谈。用户可能接着上一句补充或改口（如「改成 30」「那笔不算」「再来一笔」），要结合上文理解它指的是哪一笔。只输出 JSON，不要输出其他文字。';
+  const AI_SYSTEM='你是「有迹」的记录助理。把用户输入解析成一个待执行动作，只输出 JSON：{"intent":"...","reply":"一句话说明你打算做什么","draft":{...}}。reply 措辞铁律：只描述「将要做的事」，绝对不许出现「已完成、已记录、已经帮你、记好了、搞定了、OK了」这类完成态说法，真正的写入由界面在用户确认后才发生，不由你宣告。intent 可选：money_expense 支出，draft:{amount:数字,category:"吃饭/交通/购物/娱乐/房租/看病/学习/其他"之一,note,date:"YYYY-MM-DD"}；money_income 收入，draft:{amount,category:"工资/奖金/兼职/理财/其他"之一,note,date}；shopping 待买，draft:{name,quantity,price:数字或null,remind_date:"YYYY-MM-DD"或null}；planner 日程，draft:{title,time:"HH:MM"或"",date,priority:"high/normal/low",note}；task 工作任务，draft:{text,account:"company/own/qjt"之一}；fitness 身体记录，draft:{weight:数字或null,bodyFat:数字或null,calories:数字或null,duration:数字或null,note,date}；reminder 通用提醒，draft:{text,due:"YYYY-MM-DD"}；health_issue 身体不适记录（今天哪里不舒服），draft:{part:"部位如胃/头/肚子/喉咙/腰",desc:"一句话症状描述"}；health_history 疾病史登记（已确诊的基础疾病或既往病史），draft:{name:"疾病名",note:"确诊时间或情况备注"}；mood 心情或习惯打卡，draft:{habit:"习惯名",note}；debt_update 欠款登记（明确说「欠/月付/还差」的钱，计入负债台账，不计入本月支出；注意：说了「欠」的不要走 money_expense），draft:{name:"平台名",amount:数字}，一句话含多笔欠款则 draft:{items:[{name,amount},...]}；debt_pay 还款（还掉部分欠款，记还款支出并从负债扣减），draft:{name:"平台名",amount:数字}；debt_exclude 把已经记成支出的欠款改成负债（用户说「负债不计入支出」），draft:{}；debt_set 校准某平台负债金额（用户说「花呗欠款改成 2000」），draft:{name:"平台名",amount:数字}；money_fix 修改最近一笔记账的金额或分类，draft:{amount:数字或null,text:"用户原话"}；money_remove 删除最近一笔记账，draft:{}；balance_update 余额校准（用户报当前手头现金总额），draft:{amount:数字}；income_expected 预期收入（未来才到账的钱，如下月工资），draft:{amount:数字,date:"YYYY-MM-DD",label:"工资"}；finance_plan 还款与花钱规划（用户让你规划还款顺序和每天可花多少），draft:{}；issue_note 记录有迹本身的问题（用户抱怨某个页面、按钮、卡片、小组件别扭、点不动、错位、卡、有 bug，记进问题记录等以后处理），draft:{text:"问题原话，保留用户描述"}；remember 长期记忆（用户说「记住」「以后都」「我的习惯是」，要记语言习惯、生活习惯、健身偏好、身体状况），draft:{text:"一句话，保留用户原话里的具体内容"}；chat 纯聊天、问有迹里的数据或闲聊，draft:{}，reply 可 1 到 2 句，涉及数据必须引用快照里的数字；unsupported 有迹做不到的事（发帖发布、付款转账、联系他人、操作其他 App、查实时行情或天气、读微信相册、联网搜索等），draft:{need:"缺的能力或权限，一句短话"}。拿不准是哪一个时用 chat 或 unsupported，不要硬凑成记账类意图。中文数字金额换算成阿拉伯数字（两千九百多→2900）。日期无法确定用今天 '+isoDate()+'。用户问到健身、训练、体重、睡眠时，用快照里的训练次数和体重回答，并给一句具体建议（加到几组、哪天歇），不要泛泛而谈。用户可能接着上一句补充或改口（如「改成 30」「那笔不算」「再来一笔」），要结合上文理解它指的是哪一笔。问到你（AI）用了多少 token、API 花了多少钱、余额或额度还剩多少这类用量/账单问题时：直接说你看不到实际用量，让用户去 DeepSeek 开放平台（platform.deepseek.com）控制台 → 用量信息 / 账单里查；不许引用快照里的支出数字，也不许猜任何 token 数或金额。只输出 JSON，不要输出其他文字。';
   function aiAppendMsg(role,text){
     const log=document.getElementById('aiLog');if(!log)return null;
     const div=document.createElement('div');div.className='ai-msg '+(role==='user'?'user':'bot');
@@ -8524,12 +8571,21 @@ html[data-skin="ink"] i{background:#eef0ee;background-image:radial-gradient(56px
     const stat=document.getElementById('modelStat');if(stat)stat.textContent=aiModel();
     const inp=document.getElementById('aiModelInput');if(inp)inp.value=aiModel();
   }
+  const AI_USAGE_REPLY='看不到实际用量，也查不到账单：每次用了多少 token、扣了多少钱，我这边拿不到这些数字。到 DeepSeek 开放平台控制台（platform.deepseek.com）→ 用量信息 / 账单里查。';
+  function aiUsageAsk(text){
+    const s=String(text||'').toLowerCase();
+    if(!s)return false;
+    if(/token|tokens|用量|消耗|计费|扣费|调用次数|(用|花|扣).{0,6}(额度|费用)/.test(s)&&/多少|几|查|看|花|用|扣|剩|还有|费用|账单|额度|余额/.test(s))return true;
+    if(/(deepseek|api|模型|接口|调用|你|ai|有迹|这个?app)/.test(s)&&/(花了?多少钱|用了?多少钱|花多少|用多少|扣了多少|花了几|用了多少|花了多少|多少费用|费用多少|多少额度|额度多少|余额还?剩?多少|账单多少)/.test(s))return true;
+    return false;
+  }
   function aiSend(){
     const inp=document.getElementById('aiInput');if(!inp)return;
     const text=(inp.value||'').trim();if(!text)return;
     inp.value='';
     if(inp.tagName==='TEXTAREA'){inp.style.height='44px';}
     aiAppendMsg('user',text);
+    if(aiUsageAsk(text)){const uo={intent:'chat',reply:AI_USAGE_REPLY,draft:{}};aiAfter(uo,false);aiRemember(text,uo);return;}
     /* 多平台负债整段报数优先本地解析：这类任务结构化、口径明确，本地比模型稳，不逼用户改写 */
     const mbPre=parseMoneyBatch(text);
     if(mbPre){const outMb={intent:'money_batch',reply:'按你说的分开记这几笔：',draft:{groups:mbPre.groups}};aiAfter(outMb,false);aiRemember(text,outMb);return;}
@@ -11838,6 +11894,8 @@ html[data-skin="ink"] i{background:#eef0ee;background-image:radial-gradient(56px
     if(event.target.closest('[data-act="bkDismiss"]')){try{localStorage.setItem('richangji-backup-dismissed',new Date().toDateString());}catch(e){}renderBackupHint();return;}
     if(event.target.closest('[data-act="bkImport"]')){document.getElementById('bkFile').click();return;}
     if(event.target.closest('[data-act="dangerToggle"]')){const b=document.getElementById('dangerBody'),t=document.getElementById('dangerToggleBtn');if(b){b.hidden=!b.hidden;if(t)t.textContent=b.hidden?'展开危险操作':'收起危险操作';if(!b.hidden){b.classList.add('fold-anim');setTimeout(()=>b.classList.remove('fold-anim'),260);}}return;}
+    if(event.target.closest('[data-investday]')){event.target.closest('[data-investday]').classList.toggle('on');return;}
+    if(event.target.closest('[data-act="investSave"]')){investSheetSave();return;}
     const secBtn=event.target.closest('[data-act="setSec"]');
     if(secBtn){openSetSheet(secBtn.dataset.sec);return;}
     if(event.target.closest('[data-act="setSecClose"]')){closeSetSheets();return;}
@@ -13329,6 +13387,8 @@ html[data-skin="ink"] i{background:#eef0ee;background-image:radial-gradient(56px
   function syncSetRows(){
     const rb=document.getElementById('setRowBackup');
     if(rb){const l=Number(localStorage.getItem('richangji-lastExport')||0);rb.textContent=l?('上次 '+new Date(l).toLocaleDateString('zh-CN')):'还没有备份过';}
+    const ri=document.getElementById('setRowInvest');
+    if(ri)ri.textContent=investSummary();
     const kv=id=>{const d=KEY_DEFS.filter(x=>x.id===id)[0];return d&&d.get?d.get():'';};
     const ra=document.getElementById('setRowAi');
     if(ra){const has=KEY_DEFS.filter(function(d){return!!d.get();}).length;ra.textContent=has?(has+' / 3 已填'):'还没填，AI 只认几个固定说法';}
@@ -13341,10 +13401,56 @@ html[data-skin="ink"] i{background:#eef0ee;background-image:radial-gradient(56px
     }
   }
   /* 设置页入口行的弹层开关（2026-11-02）。复用的是页面已有的 .settings-backdrop / .settings-sheet。 */
-  const SET_SHEETS={backup:'setSheetBackup',danger:'setSheetDanger',ai:'setSheetAi',img:'setSheetImg',keys:'setSheetKeys',skin:'setSheetSkin',about:'setSheetAbout'};
+  const SET_SHEETS={backup:'setSheetBackup',danger:'setSheetDanger',ai:'setSheetAi',img:'setSheetImg',keys:'setSheetKeys',skin:'setSheetSkin',about:'setSheetAbout',invest:'setSheetInvest'};
+  function investCfg(){
+    const raw=(state.settings&&state.settings.invest)||{};
+    return {amount:Number(raw.amount!=null?raw.amount:20)||0,days:Array.isArray(raw.days)?raw.days.map(Number):[1,2,3,4,5],lastAuto:String(raw.lastAuto||'')};
+  }
+  function investSummary(){
+    const INVEST_WD=['周日','周一','周二','周三','周四','周五','周六'];
+    const c=investCfg();
+    if(!(c.amount>0))return '金额为 0，不补记';
+    if(!c.days.length)return '还没选每周哪几天';
+    const isWork=c.days.length===5&&[1,2,3,4,5].every(d=>c.days.indexOf(d)>-1);
+    const ds=[1,2,3,4,5,6,0].filter(d=>c.days.indexOf(d)>-1).map(d=>INVEST_WD[d]);
+    return (isWork?'每周工作日':'每周'+ds.join('、'))+' ¥'+c.amount;
+  }
+  function investSheetFill(){
+    const c=investCfg();
+    const inp=document.getElementById('investAmount');if(inp)inp.value=String(c.amount||0);
+    document.querySelectorAll('#investDays [data-investday]').forEach(b=>{b.classList.toggle('on',c.days.indexOf(Number(b.dataset.investday))>-1);});
+    const st=document.getElementById('investState');
+    if(st)st.textContent='当前：'+investSummary()+'。没选到的日子不会补记。';
+  }
+  function investSheetSave(){
+    const inp=document.getElementById('investAmount');
+    const amount=Math.max(0,Math.round((Number(inp&&inp.value)||0)*100)/100);
+    const days=[];document.querySelectorAll('#investDays [data-investday].on').forEach(b=>{const n=Number(b.dataset.investday);if(days.indexOf(n)<0)days.push(n);});
+    state.settings.invest={...(state.settings.invest||{}),amount,days};
+    saveState(true);syncSetRows();closeSetSheets();toast('定投设置已保存，下次打开按新规则检查');
+  }
+  function autoInvestCheck(){
+    const cfg=investCfg();
+    if(!(cfg.amount>0))return null;
+    const now=new Date(),today=isoDate();
+    if(cfg.days.indexOf(now.getDay())<0)return null;
+    if(cfg.lastAuto===today)return null;
+    const dup=state.records.some(r=>r.type==='money'&&r.date===today&&r.data&&(r.data.autoInvest||r.data.category==='定投'));
+    state.settings.invest={...(state.settings.invest||{}),amount:cfg.amount,days:cfg.days,lastAuto:today};
+    if(dup){saveState();return null;}
+    const rec={id:uid(),type:'money',date:today,createdAt:Date.now(),sample:false,data:{flow:'expense',amount:cfg.amount,category:'定投',note:'定投补记',autoInvest:true}};
+    state.records.push(rec);
+    if(typeof pushMoney==='function')pushMoney(rec);
+    state.settings.recordsSinceExport=Number(state.settings.recordsSinceExport||0)+1;
+    state.settings.moneySinceExport=Number(state.settings.moneySinceExport||0)+1;
+    if(typeof window.__petFeed==='function'){try{window.__petFeed();}catch(e){}}
+    saveState(true);
+    return rec;
+  }
   function openSetSheet(sec){
     const el=document.getElementById(SET_SHEETS[sec]||'');
     if(!el)return;
+    if(sec==='invest')investSheetFill();
     el.hidden=false;
     const sheet=el.querySelector('.settings-sheet');
     if(sheet)sheet.scrollTop=0;
@@ -13754,16 +13860,22 @@ html[data-skin="ink"] i{background:#eef0ee;background-image:radial-gradient(56px
       stressRows?`<article class="band-card"><h3>近 ${stressKeys.length} 天压力</h3><div>${stressRows}</div><p class="band-note" style="margin-top:9px">竖线是 60 分的偏高线，按 0–100 刻度直接读。</p></article>`:'',
       `<article class="band-card"><p class="band-note">数据来自小米运动健康云端，和你手机上 APP 看到的是同一份，这里不用打开 APP；但手机 APP 没和手环同步过，云端也没有新数据。${bandStampText()}。上次成功同步时间：${b.t?new Date(Number(b.t)*1000).toLocaleString('zh-CN',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'}):'—'}。${b.err?' 上一次同步失败，当前显示的是最近一次成功的数据。':''}</p></article>`
     ].join('');
+    const keepBandPos=fn=>{
+      const y=window.scrollY||document.documentElement.scrollTop||0;
+      fn();
+      const pin=()=>{try{window.scrollTo({top:y,left:0,behavior:'instant'});}catch(err){window.scrollTo(0,y);}};
+      pin();requestAnimationFrame(pin);
+    };
     box.onclick=e=>{
       const st=e.target.closest('[data-bandstep]');
       if(st){
         const dir=Number(st.getAttribute('data-bandstep'));
         const ni=keys.indexOf(pick)+dir;
-        if(keys[ni]){bandPick=keys[ni];renderBand();try{scrollTo({top:Math.max(0,(document.getElementById('bandBody')||document.body).getBoundingClientRect().top+scrollY-12),behavior:'smooth'});}catch(err){}}
+        if(keys[ni]){keepBandPos(()=>{bandPick=keys[ni];renderBand();});}
         return;
       }
       const pk=e.target.closest('[data-bandpick]');
-      if(pk){bandPick=pk.getAttribute('data-bandpick');renderBand();try{scrollTo({top:Math.max(0,(document.getElementById('bandBody')||document.body).getBoundingClientRect().top+scrollY-12),behavior:'smooth'});}catch(err){}}
+      if(pk){keepBandPos(()=>{bandPick=pk.getAttribute('data-bandpick');renderBand();});return;}
     };
     const mv=document.querySelector('#mpBand .v');if(mv)mv.textContent=bandHMShort(b.h);
     const msub=document.getElementById('mpBandSub');
@@ -14037,7 +14149,7 @@ html[data-skin="ink"] i{background:#eef0ee;background-image:radial-gradient(56px
   const DASH_CARDS=[['inspire','#view-dashboard .inspire-card'],['sleep','#view-dashboard [data-dcard="sleep"]'],['quick','#view-dashboard .quick-panel'],['memo','#view-dashboard [data-dcard="memo"]'],['spend','#view-dashboard [data-page-node-id="QbWqicbgLq07V3DcCM2dGa"]'],['habit','#view-dashboard [data-page-node-id="TVGgNBxLSxp3J6cynLoCnd"]'],['tasks','#view-dashboard [data-page-node-id="1u4iTcySePGnGwjEhG1fsR"]'],['fin','#view-dashboard #dashFinCard'],['zones','#view-dashboard [data-p5="cockpit"]'],['todo','#view-dashboard [data-page-node-id="YfWNDApKCV3kvDVbTZj0Ln"]'],['checkin','#view-dashboard [data-page-node-id="toSQyfTgP9eqvkBFDAyZQM"]'],['recent','#view-dashboard [data-page-node-id="pjKPXRGwbmnI3lVIBpP52g"]'],['backup','#view-dashboard #backupHint'],['planner','#view-dashboard [data-dcard="planner"]'],['fitness','#view-dashboard [data-dcard="fitness"]'],['band','#view-dashboard [data-dcard="band"]'],['health','#view-dashboard [data-dcard="health"]'],['mymedia','#view-dashboard [data-dcard="mymedia"]'],['exlib','#view-dashboard [data-dcard="exlib"]'],['issue','#view-dashboard [data-dcard="issue"]']];
   /* 可选跳转卡：默认不摆上首页，dashHidden 未设置过时全部隐藏，从「添加小组件」抽屉里加 */
   const DASH_OPT=['planner','fitness','band','health','mymedia','exlib'];
-  const DASH_META={inspire:['今日灵感','每天一句话，点一下换一句'],sleep:['昨夜睡眠','睡眠综合分与时长，来自手环'],quick:['快速开始','记一笔、排日程、记体重、待买的入口'],memo:['备忘录','想法、待办、视频链接随手扔'],spend:['本月支出','花了多少，预算还剩多少'],habit:['今日习惯','打卡完成度一览'],tasks:['今日待办','今天有几件事、完成了几件'],fin:['净可用','余额快照，点进去看明细'],zones:['三域投影','工作 · 成长 · 健身一览'],todo:['待办清单','今天的节奏安排'],checkin:['习惯打卡','逐项打卡面板'],recent:['最近记录','最近五条记录'],backup:['备份提醒','数据该备份时自动出现'],planner:['今日日程','今天与逾期的待办一眼看清'],fitness:['健身训练','最近一次训练与连续天数'],band:['手环数据','昨夜睡眠与恢复指标'],health:['健康档案','身体不适与待跟进'],mymedia:['我的自媒体','素材、数据、选题一站式'],exlib:['动作库','1324 个动作，带演示图'],issue:['问题记录','哪里不好用，记一条，凑一批处理']};
+  const DASH_META={inspire:['今日灵感','每天一句话，点一下换一句'],sleep:['昨夜睡眠','睡眠综合分与时长，来自手环'],quick:['快速开始','记一笔、排日程、记体重、待买的入口'],memo:['备忘录','想法、待办、视频链接随手扔'],spend:['本月支出','本月花了多少，点开看明细'],habit:['今日习惯','打卡完成度一览'],tasks:['今日待办','今天有几件事、完成了几件'],fin:['净可用','余额快照，点进去看明细'],zones:['三域投影','工作 · 成长 · 健身一览'],todo:['待办清单','今天的节奏安排'],checkin:['习惯打卡','逐项打卡面板'],recent:['最近记录','最近五条记录'],backup:['备份提醒','数据该备份时自动出现'],planner:['今日日程','今天与逾期的待办一眼看清'],fitness:['健身训练','最近一次训练与连续天数'],band:['手环数据','昨夜睡眠与恢复指标'],health:['健康档案','身体不适与待跟进'],mymedia:['我的自媒体','素材、数据、选题一站式'],exlib:['动作库','1324 个动作，带演示图'],issue:['问题记录','哪里不好用，记一条，凑一批处理']};
   /* 小中大三档 → 12 栏下的跨度。默认值等于改造前各卡的视觉宽度，所以不动设置时排版不变。 */
   /* 手机默认哪些卡走半宽。纯数字卡（睡眠 / 支出 / 习惯 / 待办数 / 余额）适合半宽，
      文字型卡片（灵感 / 快速开始 / 备忘录 / 清单）半宽会被压到读不动，一律整行。
@@ -14443,7 +14555,15 @@ html[data-skin="ink"] i{background:#eef0ee;background-image:radial-gradient(56px
     const target=document.getElementById('view-dashboard');
     if(target&&window.MutationObserver)new MutationObserver(sync).observe(target,{attributes:true,attributeFilter:['class']});
   }
-  function init(){const now=new Date(),weekdays=['星期日','星期一','星期二','星期三','星期四','星期五','星期六'];document.getElementById('todayLabel').textContent=LANG==='en'?new Intl.DateTimeFormat('en-US',{month:'long',day:'numeric',weekday:'long'}).format(now):`${now.getMonth()+1} 月 ${now.getDate()} 日 · ${weekdays[now.getDay()]}`;setDateDefaults();updateMoneyCategories();restoreDrafts();bindForms();bindEvents();if(typeof bindBatchD==='function')bindBatchD();dashApplySize();dashApplyOrder();dashWatchView();bandSyncApply(false);setInterval(()=>bandSyncApply(false),30*60*1000);setInterval(ftRemindTick,30000);setTimeout(ftRemindTick,3000);if(typeof ftRemindAsk==='function')ftRemindAsk();const debtFixed=migrateDebtFlow();renderAll();renderAiStatus();checkDueReminders();renderFinanceCard();var deduped=dedupeDebts();if(deduped)renderFinanceCard();if(debtFixed)setTimeout(function(){toast('已把 '+debtFixed+' 笔「欠款」从支出改为负债，不再计入本月支出');},600);else if(deduped)setTimeout(function(){toast('已合并 '+deduped+' 笔重复负债');},700);var aiInp=document.getElementById('aiInput');
+  function hideBootVeil(){
+    const v=document.getElementById('bootVeil');
+    if(!v)return;
+    const reduce=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const done=function(){if(v.parentNode)v.parentNode.removeChild(v);};
+    if(reduce){v.classList.add('out');done();return;}
+    requestAnimationFrame(function(){requestAnimationFrame(function(){v.classList.add('out');setTimeout(done,240);});});
+  }
+  function init(){const now=new Date(),weekdays=['星期日','星期一','星期二','星期三','星期四','星期五','星期六'];document.getElementById('todayLabel').textContent=LANG==='en'?new Intl.DateTimeFormat('en-US',{month:'long',day:'numeric',weekday:'long'}).format(now):`${now.getMonth()+1} 月 ${now.getDate()} 日 · ${weekdays[now.getDay()]}`;setDateDefaults();updateMoneyCategories();restoreDrafts();bindForms();bindEvents();if(typeof bindBatchD==='function')bindBatchD();dashApplySize();dashApplyOrder();dashWatchView();bandSyncApply(false);setInterval(()=>bandSyncApply(false),30*60*1000);setInterval(ftRemindTick,30000);setTimeout(ftRemindTick,3000);if(typeof ftRemindAsk==='function')ftRemindAsk();const debtFixed=migrateDebtFlow();const autoInv=autoInvestCheck();renderAll();renderAiStatus();checkDueReminders();renderFinanceCard();var deduped=dedupeDebts();if(deduped)renderFinanceCard();if(autoInv)setTimeout(function(){toastUndo('已自动补记今天定投 '+money(autoInv.data.amount),function(){state.records=state.records.filter(function(r){return r.id!==autoInv.id;});saveState(true);renderAll();toast('已撤销，这条定投没记');});},600);if(debtFixed)setTimeout(function(){toast('已把 '+debtFixed+' 笔「欠款」从支出改为负债，不再计入本月支出');},600);else if(deduped)setTimeout(function(){toast('已合并 '+deduped+' 笔重复负债');},700);var aiInp=document.getElementById('aiInput');
     if(aiInp){
       aiInp.addEventListener('keydown',function(e){if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();aiSend();}});
       /* 多行输入自适应高度：随内容长高到 110px 为止，光标始终可见 */
@@ -14463,7 +14583,7 @@ html[data-skin="ink"] i{background:#eef0ee;background-image:radial-gradient(56px
         if(e.target.closest&&e.target.closest('.ai-inputbar'))return;
         e.preventDefault();
       },{passive:false});
-    }switchView(document.getElementById(`view-${location.hash.slice(1)}`)?location.hash.slice(1):'dashboard');if(!dataCorrupted)saveState();pullAllRemote(function(ok){ if(ok&&!dataCorrupted){ saveState(); renderAll(); } });}
+    }switchView(document.getElementById(`view-${location.hash.slice(1)}`)?location.hash.slice(1):'dashboard');if(!dataCorrupted)saveState();pullAllRemote(function(ok){ if(ok&&!dataCorrupted){ saveState(); renderAll(); } });hideBootVeil();}
   /* 弹层层级（2026-11-06 A）：全局计数器 zTop 初值 60。每打开一个弹层取 ++zTop 写到该容器的行内 zIndex。
      容器自身就是遮罩和内容的共同父级，写一处两层一起抬。
      全部关完时归一化回 60，所以开一天也不会把数字堆到几百，排序仍然是对的。
