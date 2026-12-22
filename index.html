@@ -491,7 +491,7 @@ body.ai-locked{overflow:hidden;height:100dvh;overscroll-behavior:none}
 #aiSheet .ai-pet{transition:opacity .18s ease,transform .18s ease}
 #aiSheet .ai-inputbar{flex:0 0 auto;margin-top:0;padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line);background:var(--card)}
 #aiSheet .settings-sheet{position:relative}
-.ai-pet{position:absolute;right:6px;bottom:74px;width:56px;height:66px;background-image:var(--fish-img);background-size:100% auto;background-position:center bottom;background-repeat:no-repeat;cursor:pointer;z-index:3;filter:drop-shadow(0 4px 7px rgba(41,37,31,.18));animation:fishBreath 3.6s ease-in-out infinite;transition:opacity .2s ease}
+.ai-pet{position:absolute;left:12px;right:auto;bottom:88px;width:56px;height:66px;background-image:var(--fish-img);background-size:100% auto;background-position:center bottom;background-repeat:no-repeat;cursor:pointer;z-index:3;filter:drop-shadow(0 4px 7px rgba(41,37,31,.18));animation:fishBreath 3.6s ease-in-out infinite;transition:opacity .2s ease}
 .ai-pet.fish-hop{animation:fishHop .46s cubic-bezier(.3,1.3,.5,1)}
 .ai-pet.is-hungry{opacity:.72}
 @media (prefers-reduced-motion:reduce){.ai-pet{animation:none}}
@@ -1195,7 +1195,7 @@ html.ios-standalone body{padding-top:max(env(safe-area-inset-top),44px)}
    部署脚本 _sync_deploy.js 会在发布时把 BUILD 改成时间戳并同步写 version.json，两边自动一致。
    注意：首次仍需手动刷新一次（旧页面里还没有这段代码），之后就能自己发现更新。 */
 (function(){
-  var BUILD='20261215_2233';
+  var BUILD='20261222_1144';
   window.__RJ_BUILD=BUILD;
   var bar=function(){return document.getElementById('verBar');};
   /* 版本号写进设置页（2026-11-06）：原来关于页写死「V1.3 2026-09-23 构建」，
@@ -1522,6 +1522,7 @@ html.ios-standalone body{padding-top:max(env(safe-area-inset-top),44px)}
     </div>
   </div>
   <div class="notebar"><input id="noteInp" maxlength="20" placeholder="备注：点击填写备注"></div>
+  <div class="notephrases" id="notePhrases" hidden></div>
   <div class="paybar">
     <div class="paybar-hd"><span>支付账户</span><em id="accPayHint">只记账，不动余额和欠款</em></div>
     <div class="accbar" id="accBar" aria-label="从哪个资产账户进出"></div>
@@ -2368,7 +2369,7 @@ html.ios-standalone body{padding-top:max(env(safe-area-inset-top),44px)}
           <article class="wpanel" data-page-node-id="T4bZ391XrS6G0UiYVZD41a">
             <div class="wpanel-head" data-page-node-id="6ZAGk9iK3vOo4uyfSmqsT6"><div data-page-node-id="PsvQD3GSG4UAsco4wtIpKx"><p class="eyebrow" data-page-node-id="yrxtDp8mjJve1CpdvndrDH">选题池</p><h2 data-page-node-id="YZwdDgI5UK4CI9NTNfSLan">选题库</h2></div><span class="wnote" id="topicCount" data-page-node-id="GlPDtWjbkIdnDgAHeFoewc"></span></div>
             <div class="wadd" data-page-node-id="bx2YbE54h5W3jHLkS5nQtK">
-              <input type="text" id="topicInput" maxlength="60" placeholder="选题标题，如：传统工艺工艺第一视角" data-page-node-id="sFFbuHz1wMZjQZZARujA5G">
+              <input type="text" id="topicInput" maxlength="60" placeholder="选题标题，如：传统工艺第一视角" data-page-node-id="sFFbuHz1wMZjQZZARujA5G">
               <button class="wbtn" data-act="addTopic" data-page-node-id="N8gTOmAO3mVLShu4cb2bRX">收录</button>
             </div>
             <div class="plat-chips" id="topicPlatChips" role="group" aria-label="发布平台" data-page-node-id="Irl75oBN80tJqt7U8pqvcv"><button type="button" class="on" data-plat="视频号" data-page-node-id="pENDZEXn0bZAhEH2ER7mFU">视频号</button><button type="button" data-plat="抖音" data-page-node-id="EC2p0AVIkBoZN1vTw6DHfz">抖音</button><button type="button" data-plat="小红书" data-page-node-id="NQAiaN2QF5OWQKyyU3DBx0">小红书</button><button type="button" data-plat="公众号" data-page-node-id="zULJdfkCGbFND2VCqATVYs">公众号</button></div><input type="hidden" id="topicPlat" value="视频号" data-page-node-id="YhsUR9n1xDy2P4QP4TuI3w">
@@ -8050,7 +8051,13 @@ html[data-skin="ink"] i{background:#eef0ee;background-image:radial-gradient(56px
   }
   function checkDueReminders(){const today=isoDate();const due=loadReminders().filter(r=>!r.done&&r.due<=today);if(!due.length)return;const box=document.getElementById('remList');if(box)box.innerHTML=due.map(r=>'<div class="rem-row" data-rem-id="'+escapeHtml(r.id)+'"><span class="grow">'+escapeHtml(r.text)+'<small>应于 '+escapeHtml(r.due)+' 跟进</small></span><button class="wbtn" data-act="remDone">已办</button><button class="wbtn ghostbtn" data-act="remSnooze">没办，顺延</button></div>').join('');const sheet=document.getElementById('reminderSheet');if(sheet)sheet.hidden=false;}
   const AI_SYSTEM='你是「有迹」的记录助理。把用户输入解析成一个待执行动作，只输出 JSON：{"intent":"...","reply":"一句话说明你打算做什么","draft":{...}}。reply 措辞铁律：只描述「将要做的事」，绝对不许出现「已完成、已记录、已经帮你、记好了、搞定了、OK了」这类完成态说法，真正的写入由界面在用户确认后才发生，不由你宣告。intent 可选：money_expense 支出，draft:{amount:数字,category:"吃饭/交通/购物/娱乐/房租/看病/学习/其他"之一,note,date:"YYYY-MM-DD"}；money_income 收入，draft:{amount,category:"工资/奖金/兼职/理财/其他"之一,note,date}；shopping 待买，draft:{name,quantity,price:数字或null,remind_date:"YYYY-MM-DD"或null}；planner 日程，draft:{title,time:"HH:MM"或"",date,priority:"high/normal/low",note}；task 工作任务，draft:{text,account:"company/own/qjt"之一}；fitness 身体记录，draft:{weight:数字或null,bodyFat:数字或null,calories:数字或null,duration:数字或null,note,date}；reminder 通用提醒，draft:{text,due:"YYYY-MM-DD"}；health_issue 身体不适记录（今天哪里不舒服），draft:{part:"部位如胃/头/肚子/喉咙/腰",desc:"一句话症状描述"}；health_history 疾病史登记（已确诊的基础疾病或既往病史），draft:{name:"疾病名",note:"确诊时间或情况备注"}；mood 心情或习惯打卡，draft:{habit:"习惯名",note}；debt_update 欠款登记（明确说「欠/月付/还差」的钱，计入负债台账，不计入本月支出；注意：说了「欠」的不要走 money_expense），draft:{name:"平台名",amount:数字}，一句话含多笔欠款则 draft:{items:[{name,amount},...]}；debt_pay 还款（还掉部分欠款，记还款支出并从负债扣减），draft:{name:"平台名",amount:数字}；debt_exclude 把已经记成支出的欠款改成负债（用户说「负债不计入支出」），draft:{}；debt_set 校准某平台负债金额（用户说「花呗欠款改成 2000」），draft:{name:"平台名",amount:数字}；money_fix 修改最近一笔记账的金额或分类，draft:{amount:数字或null,text:"用户原话"}；money_remove 删除最近一笔记账，draft:{}；balance_update 余额校准（用户报当前手头现金总额），draft:{amount:数字}；income_expected 预期收入（未来才到账的钱，如下月工资），draft:{amount:数字,date:"YYYY-MM-DD",label:"工资"}；finance_plan 还款与花钱规划（用户让你规划还款顺序和每天可花多少），draft:{}；issue_note 记录有迹本身的问题（用户抱怨某个页面、按钮、卡片、小组件别扭、点不动、错位、卡、有 bug，记进问题记录等以后处理），draft:{text:"问题原话，保留用户描述"}；remember 长期记忆（用户说「记住」「以后都」「我的习惯是」，要记语言习惯、生活习惯、健身偏好、身体状况），draft:{text:"一句话，保留用户原话里的具体内容"}；chat 纯聊天、问有迹里的数据或闲聊，draft:{}，reply 可 1 到 2 句，涉及数据必须引用快照里的数字；unsupported 有迹做不到的事（发帖发布、付款转账、联系他人、操作其他 App、查实时行情或天气、读微信相册、联网搜索等），draft:{need:"缺的能力或权限，一句短话"}。拿不准是哪一个时用 chat 或 unsupported，不要硬凑成记账类意图。中文数字金额换算成阿拉伯数字（两千九百多→2900）。日期无法确定用今天 '+isoDate()+'。用户问到健身、训练、体重、睡眠时，用快照里的训练次数和体重回答，并给一句具体建议（加到几组、哪天歇），不要泛泛而谈。用户可能接着上一句补充或改口（如「改成 30」「那笔不算」「再来一笔」），要结合上文理解它指的是哪一笔。问到你（AI）用了多少 token、API 花了多少钱、余额或额度还剩多少这类用量/账单问题时：直接说你看不到实际用量，让用户去 DeepSeek 开放平台（platform.deepseek.com）控制台 → 用量信息 / 账单里查；不许引用快照里的支出数字，也不许猜任何 token 数或金额。只输出 JSON，不要输出其他文字。';
-  function aiAppendMsg(role,text){
+  const AI_CHAT_KEY='wb_aiChat';
+  function aiChatLoad(){try{const a=JSON.parse(localStorage.getItem(AI_CHAT_KEY)||'[]');return Array.isArray(a)?a.filter(x=>x&&(x.role==='user'||x.role==='bot')&&typeof x.text==='string'):[];}catch(e){return[];}}
+  function aiChatSave(role,text){
+    if(!text||/^(正在想|正在搜|在听)/.test(String(text)))return;
+    try{const a=aiChatLoad();a.push({role:role==='user'?'user':'bot',text:String(text).slice(0,1000),ts:Date.now()});localStorage.setItem(AI_CHAT_KEY,JSON.stringify(a.slice(-80)));}catch(e){}
+  }
+  function aiAppendMsg(role,text,skipSave){
     const log=document.getElementById('aiLog');if(!log)return null;
     const div=document.createElement('div');div.className='ai-msg '+(role==='user'?'user':'bot');
     if(role==='user'){div.textContent=text;}
@@ -8058,7 +8065,16 @@ html[data-skin="ink"] i{background:#eef0ee;background-image:radial-gradient(56px
       div.innerHTML='<span class="ai-ava" role="img" aria-label="大肥鱼"></span><span class="ai-tx"></span>';
       const tx=div.querySelector('.ai-tx');if(tx)tx.textContent=text;
     }
-    log.appendChild(div);log.scrollTop=log.scrollHeight;return div;
+    log.appendChild(div);log.scrollTop=log.scrollHeight;
+    if(!skipSave)aiChatSave(role,text);
+    return div;
+  }
+  function aiChatRestore(){
+    const log=document.getElementById('aiLog');if(!log||log.dataset.chatRestored)return;
+    log.dataset.chatRestored='1';
+    const arr=aiChatLoad();
+    arr.forEach(function(m){aiAppendMsg(m.role,m.text,true);});
+    if(arr.length)log.scrollTop=log.scrollHeight;
   }
   function aiSay(div,txt){if(!div)return;const t=div.querySelector?div.querySelector('.ai-tx'):null;(t||div).textContent=txt;}
   function aiBuildCard(out){
@@ -13719,7 +13735,8 @@ html[data-skin="ink"] i{background:#eef0ee;background-image:radial-gradient(56px
     const H=Number(night.h||0),hd=Number(night.hd||H)||H;
     const deepP=H?Number(night.deep||0)/H*100:0,remP=H?Number(night.rem||0)/H*100:0;
     const bedTs=Number(night.bed||0);
-    const wake=bedTs?bedTs+Math.round(hd*3600):0;
+    let wake=bedTs?bedTs+Math.round(H*3600):0;
+    if(wake){const wd=new Date(wake*1000);if(wd.getHours()<6){wd.setHours(6,0,0,0);wake=Math.round(wd.getTime()/1000);}}
     /* 首页卡永远显示最新一晚，不跟着身体指标页里翻到的历史日期走 */
     const dS=document.getElementById('dashBandScore'),dN=document.getElementById('dashBandNote');
     if(dS){dS.textContent=bandScore(b).total+' 分';dN.textContent=md(b.d)+' 这一晚 · '+bandHMShort(b.h);}
@@ -14564,8 +14581,9 @@ html[data-skin="ink"] i{background:#eef0ee;background-image:radial-gradient(56px
     requestAnimationFrame(function(){requestAnimationFrame(function(){v.classList.add('out');setTimeout(done,240);});});
   }
   function init(){const now=new Date(),weekdays=['星期日','星期一','星期二','星期三','星期四','星期五','星期六'];document.getElementById('todayLabel').textContent=LANG==='en'?new Intl.DateTimeFormat('en-US',{month:'long',day:'numeric',weekday:'long'}).format(now):`${now.getMonth()+1} 月 ${now.getDate()} 日 · ${weekdays[now.getDay()]}`;setDateDefaults();updateMoneyCategories();restoreDrafts();bindForms();bindEvents();if(typeof bindBatchD==='function')bindBatchD();dashApplySize();dashApplyOrder();dashWatchView();bandSyncApply(false);setInterval(()=>bandSyncApply(false),30*60*1000);setInterval(ftRemindTick,30000);setTimeout(ftRemindTick,3000);if(typeof ftRemindAsk==='function')ftRemindAsk();const debtFixed=migrateDebtFlow();const autoInv=autoInvestCheck();renderAll();renderAiStatus();checkDueReminders();renderFinanceCard();var deduped=dedupeDebts();if(deduped)renderFinanceCard();if(autoInv)setTimeout(function(){toastUndo('已自动补记今天定投 '+money(autoInv.data.amount),function(){state.records=state.records.filter(function(r){return r.id!==autoInv.id;});saveState(true);renderAll();toast('已撤销，这条定投没记');});},600);if(debtFixed)setTimeout(function(){toast('已把 '+debtFixed+' 笔「欠款」从支出改为负债，不再计入本月支出');},600);else if(deduped)setTimeout(function(){toast('已合并 '+deduped+' 笔重复负债');},700);var aiInp=document.getElementById('aiInput');
+    aiChatRestore();
     if(aiInp){
-      aiInp.addEventListener('keydown',function(e){if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();aiSend();}});
+      aiInp.addEventListener('keydown',function(e){if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();aiSend();}});
       /* 多行输入自适应高度：随内容长高到 110px 为止，光标始终可见 */
       aiInp.addEventListener('input',function(){
         aiInp.style.height='auto';
@@ -14681,6 +14699,50 @@ html[data-skin="ink"] i{background:#eef0ee;background-image:radial-gradient(56px
     head.addEventListener('touchmove',function(e){if(!drag||!body)return;dy=Math.max(0,e.touches[0].clientY-sy);body.style.transition='none';body.style.transform=dy>0?('translateY('+dy+'px)'):'';},{passive:true});
     head.addEventListener('touchend',function(){if(!drag)return;drag=false;if(body){body.style.transition='';body.style.transform='';}if(dy>80)sheet.hidden=true;dy=0;},{passive:true});
   }
+})();
+/* 全屏弹层右边缘 20px 内左滑关闭（2026-12-22） */
+(function(){
+  var sx=0,sy=0,cur=null,active=false;
+  var SEL=['.settings-backdrop','.dash-sheet','.exd-backdrop','.pk-mask','.trainsheet','.ftcf','.wpanel.mm-open','.sheet.on'];
+  function pick(){
+    var best=null,bz=-1;
+    SEL.forEach(function(sel){
+      var list=document.querySelectorAll(sel);
+      for(var i=0;i<list.length;i++){
+        var el=list[i];if(el.hidden)continue;
+        var cs=getComputedStyle(el);
+        if(cs.display==='none'||cs.visibility==='hidden'||cs.opacity==='0')continue;
+        var r=el.getBoundingClientRect();
+        if(r.width<innerWidth*0.85||r.height<innerHeight*0.6)continue;
+        var z=parseInt(cs.zIndex,10);if(isNaN(z))z=0;
+        if(!best||z>=bz){best=el;bz=z;}
+      }
+    });
+    return best;
+  }
+  function closeOverlay(el){
+    if(!el)return;
+    var hit=function(sel){var b=el.matches(sel)?el:el.querySelector(sel);if(b){try{b.click();return true;}catch(e){}}return false;};
+    var sels=['[data-action="close-ai"]','#closeSheet','#recCancel','#accCancel','#trCancel','[data-act="setSecClose"]','[data-act="sheetClose"]','[data-action="close-ex-drawer"]','[data-act="mmBack"]','[data-act="ftcfCancel"]','[data-act="trClose"]','[data-pk="cancel"]','[data-pk2="cancel"]','[data-action^="close-"]','.sheet-close','.cancel','.ai-back'];
+    for(var i=0;i<sels.length;i++)if(hit(sels[i]))return;
+    if(el.classList.contains('sheet'))el.classList.remove('on');else el.hidden=true;
+    if(window.unlockScroll)try{window.unlockScroll();}catch(e){}
+  }
+  document.addEventListener('touchstart',function(e){
+    if(!e.touches||e.touches.length!==1)return;
+    var t=e.touches[0];
+    if(t.clientX<innerWidth-20)return;
+    var el=pick();if(!el)return;
+    active=true;cur=el;sx=t.clientX;sy=t.clientY;
+  },{passive:true,capture:true});
+  document.addEventListener('touchend',function(e){
+    if(!active)return;
+    var t=e.changedTouches&&e.changedTouches[0];
+    var dx=t?sx-t.clientX:0,dy=t?Math.abs(t.clientY-sy):999;
+    var el=cur;active=false;cur=null;
+    if(el&&dx>=48&&dy<=70)closeOverlay(el);
+  },{passive:true,capture:true});
+  document.addEventListener('touchcancel',function(){active=false;cur=null;},{passive:true,capture:true});
 })();
 (function(){/* 成长页：每日复盘默认收起，摘要前置 */
   var bar=document.querySelector('.foldBar[data-fold="review"]');
@@ -15660,9 +15722,17 @@ body:has(#view-dashboard.active) .topbar h1{font-size:26px;line-height:1.25}
 #lgRoot .ambtn.ok{background:var(--plum);color:#fff;min-width:66px}
 #lgRoot .notebar{border-top:1px solid var(--line);background:var(--card)}
 #lgRoot .notebar input{width:100%;height:44px;border:0;background:transparent;padding:0 14px;font-size:16px}
-#lgRoot .pad{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--line);
-  border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
-#lgRoot .pad button{height:58px;background:var(--card);font-size:20px;font-weight:700;display:grid;place-items:center}
+#lgRoot .notephrases{display:flex;align-items:center;gap:6px;padding:0 12px 8px;overflow-x:auto;background:var(--card);scrollbar-width:none}
+#lgRoot .notephrases[hidden]{display:none!important}
+#lgRoot .notephrases::-webkit-scrollbar{display:none}
+#lgRoot .nphrase{flex:none;min-height:38px;padding:0 12px;border:1px solid var(--line);border-radius:19px;background:var(--paper);color:var(--ink);font:inherit;font-size:12.5px;white-space:nowrap;cursor:pointer}
+#lgRoot .nphrase.on{background:var(--plum);border-color:var(--plum);color:#fff}
+#lgRoot .nphrase-add{border-style:dashed;color:var(--muted)}
+#lgRoot .nphrase-new{flex:none;width:112px;height:38px;border:1px solid var(--plum);border-radius:19px;padding:0 10px;font:inherit;font-size:13px;background:var(--card);color:var(--ink);outline:none}
+#lgRoot .pad{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;background:var(--paper);
+  border-top:1px solid var(--line);padding:4px 4px calc(4px + env(safe-area-inset-bottom))}
+#lgRoot .pad button{height:50px;min-height:50px;background:var(--card);border:1px solid var(--line);border-radius:10px;font-size:18px;font-weight:700;display:grid;place-items:center;padding:0;color:var(--ink)}
+#lgRoot .pad button[data-k="back"],#lgRoot .pad button[data-k="/"],#lgRoot .pad button[data-k="*"]{grid-column:span 2}
 #lgRoot /* 线性图标：统一尺寸与描边，图标本身不填充，避免继承全局 stroke 出白框 */ .ic{width:20px;height:20px;display:block;fill:none;stroke:currentColor;stroke-width:1.7;
   stroke-linecap:round;stroke-linejoin:round;flex:none}
 #lgRoot .cell i .ic{width:22px;height:22px}
@@ -15853,7 +15923,7 @@ body:has(#view-dashboard.active) .topbar h1{font-size:26px;line-height:1.25}
 #lgRoot .sc i svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 #lgRoot .sc span{font-size:12px;color:#7d7264;line-height:1}
 #lgRoot .sheet{z-index:9999;height:100dvh}
-#lgRoot .pad button{height:50px}
+#lgRoot .pad button{height:50px;min-height:50px}
 #lgRoot .amountbar{padding:8px 13px 4px}
 #lgRoot .amountbar b{font-size:27px}
 
@@ -16116,7 +16186,7 @@ body:has(#view-dashboard.active) .topbar h1{font-size:26px;line-height:1.25}
   }
 
   /* ---------- 记账弹层（计算器） ---------- */
-  var flow='out',cat='',expr='',dateVal=function(){return todayStr();};
+  var flow='out',cat='',expr='',evalDone=false,dateVal=function(){return todayStr();};
   var whenDate=todayStr(),dateCb=null;
   /* 只选日期：记账只要日期，不要时间（2026-12-13 用户要求，也免得 iOS 上两个原生控件都点不动） */
   function openDatePick(cur,cb){
@@ -16168,6 +16238,20 @@ body:has(#view-dashboard.active) .topbar h1{font-size:26px;line-height:1.25}
     for(var j=0;j<o2.length;j++)r=o2[j]==='+'?r+(n2[j+1]||0):r-(n2[j+1]||0);
     return Math.round(r*100)/100;
   }
+  var NOTE_PRESET={'餐饮':['早餐','午餐','晚餐','加餐'],'交通':['地铁','打车','公交'],'购物':['日用','衣服','数码']};
+  var NOTE_PHRASE_KEY='wb_notePhrases';
+  function noteExtraMap(){try{var o=JSON.parse(localStorage.getItem(NOTE_PHRASE_KEY)||'{}');return o&&typeof o==='object'?o:{};}catch(e){return {};}}
+  function noteExtraSave(o){try{localStorage.setItem(NOTE_PHRASE_KEY,JSON.stringify(o));}catch(e){}}
+  function renderNotePhrases(){
+    var box=$('#notePhrases');if(!box)return;
+    var base=NOTE_PRESET[cat]||[];
+    var extra=noteExtraMap()[cat]||[];
+    var all=base.concat(Array.isArray(extra)?extra:[]);
+    var cur=($('#noteInp')&&$('#noteInp').value||'').trim();
+    box.hidden=false;
+    box.innerHTML=all.map(function(p){return '<button type="button" class="nphrase'+(p===cur?' on':'')+'" data-nphrase="'+esc(p)+'">'+esc(p)+'</button>';}).join('')
+      +'<button type="button" class="nphrase nphrase-add" data-nphrase-add="1">+ 自定义</button>';
+  }
   function drawGrid(){
     var grid=$('#cgrid');if(!grid)return;
     grid.innerHTML=CATS[flow].map(function(c){
@@ -16176,12 +16260,13 @@ body:has(#view-dashboard.active) .topbar h1{font-size:26px;line-height:1.25}
     grid.querySelectorAll('[data-cat]').forEach(function(b){
       b.addEventListener('click',function(){cat=b.dataset.cat;drawGrid();payGuard();});
     });
+    renderNotePhrases();
   }
   function drawPad(){
-    var keys=[['7','7'],['8','8'],['9','9'],['÷','/'],['4','4'],['5','5'],['6','6'],['×','*'],
-              ['1','1'],['2','2'],['3','3'],['−','-'],['.','.'],['0','0'],['⌫','back'],['+','+']];
+    var keys=[['7','7'],['8','8'],['9','9'],['⌫','back'],['4','4'],['5','5'],['6','6'],['÷','/'],
+              ['1','1'],['2','2'],['3','3'],['×','*'],['0','0'],['.','.'],['=','='],['−','-'],['+','+']];
     var pad=$('#pad');
-    pad.innerHTML=keys.map(function(k){return '<button data-k="'+k[1]+'">'+k[0]+'</button>';}).join('');
+    pad.innerHTML=keys.map(function(k){return '<button type="button" data-k="'+k[1]+'">'+k[0]+'</button>';}).join('');
     $$('#pad [data-k],.amountbar [data-k]').forEach(function(b){
       if(b.dataset.bound)return;b.dataset.bound='1';
       b.addEventListener('click',function(){press(b.dataset.k);});
@@ -16196,9 +16281,11 @@ body:has(#view-dashboard.active) .topbar h1{font-size:26px;line-height:1.25}
   function press(k){
     if(k==='ok'){commit();return;}
     if(k==='today'){return;}
-    if(k==='back'){expr=expr.slice(0,-1);paint();return;}
-    if(OPS.indexOf(k)>-1){if(!expr)return;expr=OPS.indexOf(expr.slice(-1))>-1?(expr.slice(0,-1)+k):(expr+k);paint();return;}
-    if(k==='.'){var last=(expr.match(/(\d*\.?\d*)$/)||[''])[0];expr+=last.indexOf('.')>-1?'':(last===''?'0.':'.');paint();return;}
+    if(k==='='){if(!expr)return;var ev=calc(expr);expr=String(Math.round(ev*100)/100);evalDone=true;paint();return;}
+    if(k==='back'){expr=expr.slice(0,-1);evalDone=false;paint();return;}
+    if(OPS.indexOf(k)>-1){if(!expr)return;evalDone=false;expr=OPS.indexOf(expr.slice(-1))>-1?(expr.slice(0,-1)+k):(expr+k);paint();return;}
+    if(k==='.'){if(evalDone){expr='0';evalDone=false;}var last=(expr.match(/(\d*\.?\d*)$/)||[''])[0];expr+=last.indexOf('.')>-1?'':(last===''?'0.':'.');paint();return;}
+    if(evalDone){expr='';evalDone=false;}
     var last2=(expr.match(/(\d*\.?\d*)$/)||[''])[0];
     expr=last2==='0'?(expr.slice(0,-1)+k):(expr+k);
     paint();
@@ -16303,7 +16390,7 @@ body:has(#view-dashboard.active) .topbar h1{font-size:26px;line-height:1.25}
     renderAccBar();
   }
   function openSheet(f){
-    flow=f||'out';cat=CATS[flow][0];expr='';
+    flow=f||'out';cat=CATS[flow][0];expr='';evalDone=false;
     whenDate=todayStr();chipPaint();
     $('#noteInp').value='';
     $$('.sheet-hd [data-flow]').forEach(function(b){b.classList.toggle('on',b.dataset.flow===flow);});
@@ -16331,6 +16418,34 @@ body:has(#view-dashboard.active) .topbar h1{font-size:26px;line-height:1.25}
     }
   }
   $('#closeSheet').addEventListener('click',closeSheet);
+  (function(){
+    var box=$('#notePhrases'),inp=$('#noteInp');
+    if(!box||!inp)return;
+    box.addEventListener('click',function(e){
+      var b=e.target.closest('[data-nphrase]');
+      if(b){inp.value=b.dataset.nphrase;inp.focus();try{inp.setSelectionRange(inp.value.length,inp.value.length);}catch(e2){}renderNotePhrases();return;}
+      var add=e.target.closest('[data-nphrase-add]');
+      if(add){
+        if(box.querySelector('.nphrase-new'))return;
+        var ni=document.createElement('input');ni.className='nphrase-new';ni.maxLength=10;ni.placeholder='短语，回车保存';
+        box.appendChild(ni);ni.focus();
+        var done=false;
+        var finish=function(save){
+          if(done)return;done=true;
+          var v=(ni.value||'').trim();
+          if(save&&v){var m=noteExtraMap();if(!Array.isArray(m[cat]))m[cat]=[];if(m[cat].indexOf(v)<0)m[cat].push(v);noteExtraSave(m);}
+          renderNotePhrases();
+          if(save&&v)inp.focus();
+        };
+        ni.addEventListener('keydown',function(ev){if(ev.key==='Enter'){ev.preventDefault();finish(true);}else if(ev.key==='Escape'){ev.preventDefault();finish(false);}});
+        ni.addEventListener('blur',function(){finish(true);});
+      }
+    });
+    inp.addEventListener('input',function(){
+      var cur=(inp.value||'').trim();
+      box.querySelectorAll('[data-nphrase]').forEach(function(x){x.classList.toggle('on',x.dataset.nphrase===cur);});
+    });
+  })();
   $$('.sheet-hd [data-flow]').forEach(function(b){
     b.addEventListener('click',function(){openSheet(b.dataset.flow);});
   });
