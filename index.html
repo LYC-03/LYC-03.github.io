@@ -1195,7 +1195,7 @@ html.ios-standalone body{padding-top:max(env(safe-area-inset-top),44px)}
    部署脚本 _sync_deploy.js 会在发布时把 BUILD 改成时间戳并同步写 version.json，两边自动一致。
    注意：首次仍需手动刷新一次（旧页面里还没有这段代码），之后就能自己发现更新。 */
 (function(){
-  var BUILD='20261222_1144';
+  var BUILD='20261222_1405';
   window.__RJ_BUILD=BUILD;
   var bar=function(){return document.getElementById('verBar');};
   /* 版本号写进设置页（2026-11-06）：原来关于页写死「V1.3 2026-09-23 构建」，
@@ -1485,7 +1485,19 @@ html.ios-standalone body{padding-top:max(env(safe-area-inset-top),44px)}
           </div>
         </div>
         <div class="cred-alert" id="creditAlert" hidden></div>
-        <div class="card" id="accCard" style="padding:2px 12px" hidden></div>
+        <div class="acc-filter" id="accFilter" role="tablist" aria-label="账户筛选" hidden></div>
+        <div class="card" id="accCard" style="padding:2px 10px" hidden></div>
+        <div class="card acc-bill" id="accBill" hidden>
+          <div class="ab-hd">
+            <div class="ab-ttl"><b id="accBillName">全部</b><small id="accBillSub"></small></div>
+            <b class="ab-amt" id="accBillTotal">¥0</b>
+          </div>
+          <div class="ab-tools">
+            <button type="button" class="ab-btn" id="accBillAdd">记一笔</button>
+            <button type="button" class="ab-btn ghost" id="accBillEdit" hidden>编辑账户</button>
+          </div>
+          <div class="af-list" id="accBillList"></div>
+        </div>
         <div class="acc-empty" id="accEmpty">
           <svg><use href="#a-empty"/></svg>
           <p>定期更新资产账户，轻松掌握资产状况</p>
@@ -1513,7 +1525,7 @@ html.ios-standalone body{padding-top:max(env(safe-area-inset-top),44px)}
     <button class="fm" data-flow="in">收入</button>
     <button class="cancel" id="closeSheet">取消</button>
   </div>
-  <div class="cats"><div class="cgrid" id="cgrid"></div></div>
+  <div class="cats"><div class="cat-tools"><input type="search" id="catSearch" class="cat-search" maxlength="12" placeholder="搜分类" autocomplete="off" hidden><button type="button" class="cat-search-btn" id="catSearchBtn" aria-label="搜索分类"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.2"/><path d="M15.2 15.2L20 20"/></svg></button></div><div class="cgrid" id="cgrid"></div></div>
   <div class="amountbar"><span class="ex" id="exTxt">0</span>
     <div class="amline">
       <button type="button" class="ambtn" id="dateChip">今天</button>
@@ -13735,8 +13747,9 @@ html[data-skin="ink"] i{background:#eef0ee;background-image:radial-gradient(56px
     const H=Number(night.h||0),hd=Number(night.hd||H)||H;
     const deepP=H?Number(night.deep||0)/H*100:0,remP=H?Number(night.rem||0)/H*100:0;
     const bedTs=Number(night.bed||0);
-    let wake=bedTs?bedTs+Math.round(H*3600):0;
-    if(wake){const wd=new Date(wake*1000);if(wd.getHours()<6){wd.setHours(6,0,0,0);wake=Math.round(wd.getTime()/1000);}}
+    const wakeRaw=Number(night.wake||0);
+    let wake=wakeRaw||(bedTs?bedTs+Math.round(H*3600):0);
+    if(!wakeRaw&&wake){const wd=new Date(wake*1000);if(wd.getHours()<6){wd.setHours(6,0,0,0);wake=Math.round(wd.getTime()/1000);}}
     /* 首页卡永远显示最新一晚，不跟着身体指标页里翻到的历史日期走 */
     const dS=document.getElementById('dashBandScore'),dN=document.getElementById('dashBandNote');
     if(dS){dS.textContent=bandScore(b).total+' 分';dN.textContent=md(b.d)+' 这一晚 · '+bandHMShort(b.h);}
@@ -15731,8 +15744,8 @@ body:has(#view-dashboard.active) .topbar h1{font-size:26px;line-height:1.25}
 #lgRoot .nphrase-new{flex:none;width:112px;height:38px;border:1px solid var(--plum);border-radius:19px;padding:0 10px;font:inherit;font-size:13px;background:var(--card);color:var(--ink);outline:none}
 #lgRoot .pad{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;background:var(--paper);
   border-top:1px solid var(--line);padding:4px 4px calc(4px + env(safe-area-inset-bottom))}
-#lgRoot .pad button{height:50px;min-height:50px;background:var(--card);border:1px solid var(--line);border-radius:10px;font-size:18px;font-weight:700;display:grid;place-items:center;padding:0;color:var(--ink)}
-#lgRoot .pad button[data-k="back"],#lgRoot .pad button[data-k="/"],#lgRoot .pad button[data-k="*"]{grid-column:span 2}
+#lgRoot .pad button{height:52px;min-height:52px;background:var(--card);border:1px solid var(--line);border-radius:10px;font-size:22px;font-weight:700;display:grid;place-items:center;padding:0;color:var(--ink)}
+#lgRoot .pad button[data-k="back"]{grid-column:span 2}
 #lgRoot /* 线性图标：统一尺寸与描边，图标本身不填充，避免继承全局 stroke 出白框 */ .ic{width:20px;height:20px;display:block;fill:none;stroke:currentColor;stroke-width:1.7;
   stroke-linecap:round;stroke-linejoin:round;flex:none}
 #lgRoot .cell i .ic{width:22px;height:22px}
@@ -15816,6 +15829,55 @@ body:has(#view-dashboard.active) .topbar h1{font-size:26px;line-height:1.25}
 #lgRoot .addacc.ghost{width:auto;padding:0 20px;background:var(--card);border:1px solid var(--line);color:var(--muted)}
 #lgRoot select.af-i{appearance:none;background-image:none}
 #lgRoot .ass-panel[hidden]{display:none}
+#lgRoot .acc-filter{display:flex;gap:6px;align-items:center;overflow-x:auto;padding:0 1px 10px;scrollbar-width:none;margin-top:2px}
+#lgRoot .acc-filter::-webkit-scrollbar{display:none}
+#lgRoot .acc-filter[hidden]{display:none!important}
+#lgRoot .acc-chip{flex:none;min-height:38px;padding:0 14px;border:1px solid var(--line);border-radius:19px;background:var(--card);color:var(--muted);font:inherit;font-size:12.5px;font-weight:700;white-space:nowrap;cursor:pointer}
+#lgRoot .acc-chip.on{background:var(--plum);border-color:var(--plum);color:#fff}
+#lgRoot #accCard.acc-list{padding:0 10px}
+#lgRoot .acc-row.acc-line{display:grid;grid-template-columns:30px minmax(48px,78px) minmax(58px,1fr) auto;gap:8px;align-items:center;min-height:54px;padding:6px 3px;width:100%;border:0;border-bottom:1px solid rgba(41,37,31,.06);background:none;font:inherit;color:inherit;text-align:left;cursor:pointer}
+#lgRoot .acc-row.acc-line:last-child{border-bottom:0}
+#lgRoot .acc-row.acc-line.on{background:#f8f1e7;border-radius:10px}
+#lgRoot .acc-line .acc-ic{width:28px;height:28px;border-radius:50%}
+#lgRoot .acc-line .acc-ic .ic{width:15px;height:15px}
+#lgRoot .acc-line .acc-name{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px;font-weight:700;color:var(--ink)}
+#lgRoot .acc-line .acc-mid{min-width:0;overflow:hidden;display:flex;align-items:center;gap:5px;flex-wrap:nowrap}
+#lgRoot .acc-line .acc-mid .acc-ub{flex:1;min-width:32px;width:auto;height:4px;margin:0;border-radius:3px}
+#lgRoot .acc-line .acc-mid em{flex:none;font-style:normal;font-size:10px;color:var(--faint);font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+#lgRoot .acc-line .acc-mid.plain em{color:#a89b8c;font-size:10.5px}
+#lgRoot .acc-line .acc-bal{justify-self:end;white-space:nowrap;text-align:right;font-size:14.5px;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.01em;color:var(--ink)}
+#lgRoot .acc-line .acc-bal.neg{color:var(--terra)}
+#lgRoot .acc-bill{margin:0 0 14px;padding:12px 14px 10px}
+#lgRoot .acc-bill .ab-hd{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+#lgRoot .ab-ttl{min-width:0}
+#lgRoot .ab-ttl b{display:block;font-size:15px;font-weight:800;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#lgRoot .ab-ttl small{display:block;margin-top:2px;font-size:11px;color:var(--faint);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#lgRoot .ab-amt{flex:none;text-align:right;font-size:19px;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.02em;color:var(--ink)}
+#lgRoot .ab-amt.neg{color:var(--terra)}
+#lgRoot .acc-bill .ab-tools{display:flex;gap:8px;margin-top:10px}
+#lgRoot .ab-btn{min-height:38px;padding:0 14px;border:0;border-radius:10px;background:var(--plum);color:#fff;font:inherit;font-size:12.5px;font-weight:700;cursor:pointer}
+#lgRoot .ab-btn.ghost{background:var(--paper);border:1px solid var(--line);color:var(--ink)}
+#lgRoot .acc-bill .af-list{max-height:236px;overflow:auto;margin-top:6px;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+#lgRoot .accbar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;padding:0 0 4px}
+#lgRoot .accbar button{width:100%;min-width:0;display:flex;align-items:center;justify-content:space-between;gap:6px;min-height:44px;padding:0 10px 0 9px;border:1px solid var(--line);border-left:3px solid transparent;border-radius:10px;background:var(--card);color:var(--ink);font:inherit;font-size:12.5px;font-weight:700;line-height:1.2;white-space:nowrap;text-align:left;cursor:pointer}
+#lgRoot .accbar button .pc-n{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#lgRoot .accbar button .pc-b{flex:none;font-size:11.5px;font-weight:700;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+#lgRoot .accbar button .pc-ck{display:none}
+#lgRoot .accbar button.on{background:#f5efe6;border-color:var(--line);border-left-color:var(--plum);color:var(--ink);box-shadow:none;font-weight:800}
+#lgRoot .accbar button.on .pc-b{color:var(--ink)}
+#lgRoot .accbar button.is-debt{border-style:solid;border-color:#e8d7ca;background:#fdf8f4;color:#8c5a47}
+#lgRoot .accbar button.is-debt .pc-b{color:#a37662}
+#lgRoot .accbar button.is-debt.on{background:#fbeee6;border-color:#e4c2b2;border-left-color:var(--terra);color:#8c5a47}
+#lgRoot .accbar button.is-debt.on .pc-b{color:#8c5a47}
+#lgRoot .accbar button.dis{opacity:.4}
+#lgRoot .cat-tools{display:flex;justify-content:flex-end;align-items:center;gap:6px;margin:-2px 0 6px}
+#lgRoot .cat-search-btn{flex:none;width:42px;height:42px;padding:0;border:1px solid var(--line);border-radius:11px;background:var(--card);color:var(--plum);display:grid;place-items:center;cursor:pointer}
+#lgRoot .cat-search-btn svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+#lgRoot .cat-search{flex:1;min-width:0;max-width:220px;height:42px;padding:0 12px;border:1px solid var(--line);border-radius:11px;background:var(--card);color:var(--ink);font:inherit;font-size:16px;outline:none}
+#lgRoot .cat-search:focus{border-color:#3478f6}
+#lgRoot .cat-search[hidden]{display:none!important}
+#lgRoot .cat-none{grid-column:1/-1;margin:0;padding:18px 8px;text-align:center;color:var(--muted);font-size:13px}
+#lgRoot .pad-gap{visibility:hidden;pointer-events:none}
 #lgRoot .chart-y{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
 #lgRoot .chart-y b{font-size:13px;font-weight:700}
 #lgRoot .chart-y span{font-size:12px;color:var(--muted);background:#efe7da;padding:3px 9px;border-radius:var(--r8)}
@@ -15923,7 +15985,7 @@ body:has(#view-dashboard.active) .topbar h1{font-size:26px;line-height:1.25}
 #lgRoot .sc i svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 #lgRoot .sc span{font-size:12px;color:#7d7264;line-height:1}
 #lgRoot .sheet{z-index:9999;height:100dvh}
-#lgRoot .pad button{height:50px;min-height:50px}
+#lgRoot .pad button{height:52px;min-height:52px}
 #lgRoot .amountbar{padding:8px 13px 4px}
 #lgRoot .amountbar b{font-size:27px}
 
@@ -15955,6 +16017,19 @@ body:has(#view-dashboard.active) .topbar h1{font-size:26px;line-height:1.25}
     out:['餐饮','购物','日用','交通','蔬菜','水果','零食','运动','娱乐','通讯','服饰','美容','住房','居家','孩子','长辈','社交','旅行','烟酒','数码','汽车','医疗','书籍','学习','宠物','礼金','礼物','办公','维修','捐赠','彩票','亲友'],
     in:['工资','兼职','理财','礼金','其它']
   };
+  var CAT_CUSTOM_KEY='wb_catsCustom';
+  var CAT_CUSTOM={out:[],in:[]};
+  (function(){
+    try{
+      var o=JSON.parse(localStorage.getItem(CAT_CUSTOM_KEY)||'{}');
+      ['out','in'].forEach(function(k){
+        (Array.isArray(o[k])?o[k]:[]).forEach(function(c){
+          if(typeof c==='string'&&c&&CATS[k].indexOf(c)<0){CATS[k].push(c);CAT_CUSTOM[k].push(c);}
+        });
+      });
+    }catch(e){}
+  })();
+  function saveCustomCats(){try{localStorage.setItem(CAT_CUSTOM_KEY,JSON.stringify(CAT_CUSTOM));}catch(e){}}
   var CAT_ICON={'餐饮':'c-food','购物':'c-bag','日用':'c-roll','交通':'c-bus','蔬菜':'c-carrot','水果':'c-apple',
     '零食':'c-ice','运动':'c-gym','娱乐':'c-game','通讯':'c-phone','服饰':'c-shirt','美容':'c-lip','住房':'c-house',
     '居家':'c-sofa','孩子':'c-baby','长辈':'c-cane','社交':'c-glass','旅行':'c-plane','烟酒':'c-wine','数码':'c-laptop',
@@ -15962,7 +16037,8 @@ body:has(#view-dashboard.active) .topbar h1{font-size:26px;line-height:1.25}
     '办公':'c-folder','维修':'c-tool','捐赠':'c-heart','彩票':'c-ticket','亲友':'c-people','工资':'c-cash',
     '兼职':'c-case','理财':'c-trend','其它':'c-more','还款':'c-repay'};
   var dupFirst={};
-  Object.keys(CATS).forEach(function(k){CATS[k].forEach(function(c){dupFirst[c[0]]=(dupFirst[c[0]]||0)+1;});});
+  function catDupInit(){dupFirst={};Object.keys(CATS).forEach(function(k){CATS[k].forEach(function(c){dupFirst[c[0]]=(dupFirst[c[0]]||0)+1;});});}
+  catDupInit();
   var abbr=function(c){return dupFirst[c[0]]>1?c.slice(0,2):c.slice(0,1);};
   var catIcon=function(c){
     var id=CAT_ICON[c];
@@ -15983,7 +16059,7 @@ body:has(#view-dashboard.active) .topbar h1{font-size:26px;line-height:1.25}
       var flow=d.flow==='income'?'in':(d.flow==='repay'?'repay':'out');
       return {id:r.id,date:r.date,ts:r.createdAt||0,flow:flow,cat:d.category||'其他',
         amount:Number(d.amount)||0,note:d.note||'',time:d.time||'',account:d.account||'',
-        accountName:d.accountName||'',repayName:d.repayName||''};
+        accountName:d.accountName||'',repayName:d.repayName||'',debtId:d.debtId||''};
     });
   }
   function addMoney(flow,cat,amount,note,accId,when){
@@ -16252,9 +16328,20 @@ body:has(#view-dashboard.active) .topbar h1{font-size:26px;line-height:1.25}
     box.innerHTML=all.map(function(p){return '<button type="button" class="nphrase'+(p===cur?' on':'')+'" data-nphrase="'+esc(p)+'">'+esc(p)+'</button>';}).join('')
       +'<button type="button" class="nphrase nphrase-add" data-nphrase-add="1">+ 自定义</button>';
   }
+  var catQuery='';
+  function catFiltered(){
+    var arr=CATS[flow]||[],q=(catQuery||'').trim().toLowerCase();
+    if(!q)return arr;
+    return arr.filter(function(c){return String(c).toLowerCase().indexOf(q)===0;});
+  }
   function drawGrid(){
     var grid=$('#cgrid');if(!grid)return;
-    grid.innerHTML=CATS[flow].map(function(c){
+    var list=catFiltered();
+    if(!list.length){
+      grid.innerHTML='<p class="cat-none">没找到「'+esc(catQuery)+'」这个分类，去「分类」页可以新增</p>';
+      renderNotePhrases();return;
+    }
+    grid.innerHTML=list.map(function(c){
       return '<button class="cell'+(c===cat?' on':'')+'" data-cat="'+esc(c)+'"><i>'+catIcon(c)+'</i><span>'+esc(c)+'</span></button>';
     }).join('');
     grid.querySelectorAll('[data-cat]').forEach(function(b){
@@ -16263,15 +16350,33 @@ body:has(#view-dashboard.active) .topbar h1{font-size:26px;line-height:1.25}
     renderNotePhrases();
   }
   function drawPad(){
-    var keys=[['7','7'],['8','8'],['9','9'],['⌫','back'],['4','4'],['5','5'],['6','6'],['÷','/'],
-              ['1','1'],['2','2'],['3','3'],['×','*'],['0','0'],['.','.'],['=','='],['−','-'],['+','+']];
+    var keys=[['7','7'],['8','8'],['9','9'],['⌫','back'],
+              ['4','4'],['5','5'],['6','6'],['÷','/'],['','gap'],
+              ['1','1'],['2','2'],['3','3'],['×','*'],['','gap'],
+              ['0','0'],['.','.'],['=','='],['−','-'],['+','+']];
     var pad=$('#pad');
-    pad.innerHTML=keys.map(function(k){return '<button type="button" data-k="'+k[1]+'">'+k[0]+'</button>';}).join('');
+    pad.innerHTML=keys.map(function(k){
+      if(k[1]==='gap')return '<span class="pad-gap" aria-hidden="true"></span>';
+      return '<button type="button" data-k="'+k[1]+'">'+k[0]+'</button>';
+    }).join('');
     $$('#pad [data-k],.amountbar [data-k]').forEach(function(b){
       if(b.dataset.bound)return;b.dataset.bound='1';
       b.addEventListener('click',function(){press(b.dataset.k);});
     });
   }
+  (function(){
+    var inp=$('#catSearch'),btn=$('#catSearchBtn');
+    if(!inp||!btn)return;
+    btn.addEventListener('click',function(){
+      if(inp.hidden){inp.hidden=false;setTimeout(function(){inp.focus();},20);}
+      else if(inp.value){inp.value='';catQuery='';drawGrid();}
+      else inp.blur();
+    });
+    inp.addEventListener('input',function(){catQuery=inp.value;drawGrid();});
+    inp.addEventListener('keydown',function(e){
+      if(e.key==='Escape'){e.preventDefault();inp.value='';catQuery='';drawGrid();inp.hidden=true;}
+    });
+  })();
   function paint(){
     $('#exTxt').textContent=expr?pretty(expr).replace(/([+×÷−])/g,' $1 '):'';
     var v=calc(expr);
@@ -16353,7 +16458,7 @@ body:has(#view-dashboard.active) .topbar h1{font-size:26px;line-height:1.25}
         ' class="'+(on?'on':'')+(isDebt?' is-debt':'')+(isDebt&&blocked?' dis':'')+'"'+
         (isDebt&&blocked?' title="'+esc(payBlockMsg())+'"':'')+'>'+
         '<span class="pc-n">'+esc(a.name)+'</span>'+
-        (a.key?'<span class="pc-b">'+fmt(a.amount)+'</span>':'')+
+        '<span class="pc-b">'+(a.key?fmt(a.amount):'—')+'</span>'+
         '<svg class="pc-ck" aria-hidden="true" viewBox="0 0 24 24"><path d="M4 12.6l5.2 5.2L20 7"/></svg></button>';
     }
     bar.innerHTML=chip({key:'',name:'不指定',amount:0},false)+o.assets.map(function(a){return chip(a,false);}).join('');
@@ -16391,6 +16496,7 @@ body:has(#view-dashboard.active) .topbar h1{font-size:26px;line-height:1.25}
   }
   function openSheet(f){
     flow=f||'out';cat=CATS[flow][0];expr='';evalDone=false;
+    catQuery='';var cs=$('#catSearch');if(cs){cs.value='';cs.hidden=true;}
     whenDate=todayStr();chipPaint();
     $('#noteInp').value='';
     $$('.sheet-hd [data-flow]').forEach(function(b){b.classList.toggle('on',b.dataset.flow===flow);});
@@ -16597,15 +16703,99 @@ body:has(#view-dashboard.active) .topbar h1{font-size:26px;line-height:1.25}
   }
 
   /* ---------- 资产 ---------- */
-  function renderAsset(){
-    var accs=accounts(),dbs=debts();
-    var allAccs=(B.loadFin().accounts||[]);
+  var accSel='all';
+  function accEntities(){
+    var fin=B.loadFin(), allAccs=Array.isArray(fin.accounts)?fin.accounts:[], dbs=Array.isArray(fin.debts)?fin.debts:[];
     var credits=allAccs.filter(function(a){return isCredit(a.kind);});
     var creditDebt={};
     credits.forEach(function(a){
       var dd=dbs.filter(function(x){return x.accId===a.id||(!x.accId&&x.name===a.name);})[0];
       if(dd)creditDebt[dd.id]=1;
     });
+    var out=[];
+    allAccs.filter(function(a){return !isCredit(a.kind);}).forEach(function(a){
+      out.push({key:'a:'+a.id,kind:'asset',name:a.name,acc:a,amount:Number(a.amount)||0,used:0,limit:0});
+    });
+    dbs.filter(function(d){return !creditDebt[d.id];}).forEach(function(d){
+      out.push({key:'d:'+d.id,kind:'debt',name:d.name,debt:d,amount:Number(d.amount)||0,used:Number(d.amount)||0,limit:Number(d.limit)||0});
+    });
+    credits.forEach(function(a){
+      var dd=dbs.filter(function(x){return x.accId===a.id||(!x.accId&&x.name===a.name);})[0];
+      out.push({key:'a:'+a.id,kind:'credit',name:a.name,acc:a,debt:dd||null,amount:0,used:dd?Number(dd.amount)||0:0,limit:Number(a.limit)||Number(dd&&dd.limit)||0});
+    });
+    return out;
+  }
+  function accEntityFind(key){
+    if(!key||key==='all')return null;
+    var list=accEntities();
+    for(var i=0;i<list.length;i++)if(list[i].key===key)return list[i];
+    return null;
+  }
+  function accRecsFor(ent){
+    var recs=readRecs();
+    if(!ent)return recs;
+    if(ent.kind==='asset')return recs.filter(function(r){return r.account===ent.acc.id||(!r.account&&r.accountName===ent.name);});
+    if(ent.kind==='credit')return recs.filter(function(r){return r.account===ent.acc.id||(!r.account&&r.accountName===ent.name)||(ent.debt&&r.debtId===ent.debt.id);});
+    return recs.filter(function(r){return r.debtId===ent.debt.id||r.accountName===ent.name||r.repayName===ent.name;});
+  }
+  function renderAccBill(){
+    var box=$('#accBill');if(!box)return;
+    var ents=accEntities(),sel=accSel||'all';
+    var hit=sel==='all'?null:accEntityFind(sel);
+    if(sel!=='all'&&!hit){sel='all';accSel='all';}
+    var filter=$('#accFilter');
+    if(filter){
+      filter.hidden=!ents.length;
+      filter.innerHTML=(ents.length?'<button type="button" class="acc-chip'+(sel==='all'?' on':'')+'" data-accpick="all">全部</button>':'')+ents.map(function(e){
+        return '<button type="button" class="acc-chip'+(sel===e.key?' on':'')+'" data-accpick="'+esc(e.key)+'">'+esc(e.name)+'</button>';
+      }).join('');
+    }
+    $$('#accCard [data-accpick]').forEach(function(b){var on=b.getAttribute('data-accpick')===sel;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on?'true':'false');});
+    if(!ents.length){box.hidden=true;return;}
+    box.hidden=false;
+    var all=sel==='all',aSum=assetSum(),dSum=debtSum(),rows,titleTxt,subTxt,totalTxt='¥0',totalNeg=false;
+    if(all){
+      rows=readRecs();titleTxt='全部账户';
+      subTxt=ents.length+' 个账户 · 资产 '+fmt(aSum)+' · 负债 '+fmt(dSum);
+      var net=aSum-dSum;totalTxt=(net<0?'-':'')+fmt(Math.abs(net));totalNeg=net<0;
+    }else if(hit.kind==='asset'){
+      rows=accRecsFor(hit);titleTxt=hit.name;subTxt=accKindLabel(hit.acc.kind)+' · 余额';totalTxt=fmt(hit.amount);
+    }else if(hit.kind==='credit'){
+      rows=accRecsFor(hit);titleTxt=hit.name;
+      subTxt='已用 '+fmt(hit.used)+(hit.limit>0?(' / 额度 '+fmt(hit.limit)):'');
+      totalTxt=hit.used>0?('-'+fmt(hit.used)):(hit.limit>0?fmt(hit.limit):'—');totalNeg=hit.used>0;
+    }else{
+      rows=accRecsFor(hit);titleTxt=hit.name;subTxt='欠款';
+      totalTxt=hit.amount>0?('-'+fmt(hit.amount)):fmt(0);totalNeg=hit.amount>0;
+    }
+    var nameEl=$('#accBillName'),subEl=$('#accBillSub'),totEl=$('#accBillTotal'),editEl=$('#accBillEdit');
+    if(nameEl)nameEl.textContent=titleTxt;
+    if(subEl)subEl.textContent=subTxt;
+    if(totEl){totEl.textContent=totalTxt;totEl.classList.toggle('neg',totalNeg);}
+    if(editEl)editEl.hidden=all;
+    rows=rows.slice().sort(function(a,b){return a.date===b.date?((Number(b.ts)||0)-(Number(a.ts)||0)):(a.date<b.date?1:-1);});
+    var listEl=$('#accBillList');
+    if(!listEl)return;
+    if(!rows.length){
+      listEl.innerHTML='<p class="af-empty">'+(all?'还没有流水，点「记一笔」开始记。':'这个账户还没有流水，点「记一笔」会自动带上它。')+'</p>';
+      return;
+    }
+    var shown=rows.slice(0,30);
+    listEl.innerHTML=shown.map(function(r){
+      var d=new Date(String(r.date||'')+'T00:00:00');
+      var lab=isNaN(d.getTime())?String(r.date||''):((d.getMonth()+1)+'/'+String(d.getDate()).padStart(2,'0'));
+      var title=r.cat||'其他';
+      var sub=r.note||(r.flow==='repay'?(r.repayName||'还款'):'');
+      if(all&&r.accountName)sub=(r.accountName+' · '+sub).replace(/ · $/,'');
+      var cls=r.flow==='in'?'is-in':'is-out';
+      var sign=r.flow==='in'?'+':'−';
+      return '<div class="af-row"><span class="af-d">'+esc(lab)+'</span>'+
+        '<div class="af-m"><b>'+esc(title)+'</b>'+(sub?'<small>'+esc(sub)+'</small>':'')+'</div>'+
+        '<b class="af-amt '+cls+'">'+sign+fmt(r.amount)+'</b></div>';
+    }).join('')+(rows.length>shown.length?'<p class="af-more">共 '+rows.length+' 笔，只显示最近 '+shown.length+' 笔</p>':'');
+  }
+  function renderAsset(){
+    var ents=accEntities();
     var aSum=assetSum(),dSum=debtSum();
     if(aSum===0){aSum=cashFallback();}
     var net=aSum-dSum;
@@ -16614,40 +16804,44 @@ body:has(#view-dashboard.active) .topbar h1{font-size:26px;line-height:1.25}
     $('#assetVal').textContent=fmt(aSum);
     $('#debtVal').textContent=fmt(dSum);
     var card=$('#accCard'),empty=$('#accEmpty');
-    if(!accs.length&&!dbs.length&&!credits.length){card.hidden=true;card.innerHTML='';empty.hidden=false;return;}
+    if(!ents.length){
+      card.hidden=true;card.innerHTML='';empty.hidden=false;
+      var f0=$('#accFilter');if(f0){f0.hidden=true;f0.innerHTML='';}
+      var b0=$('#accBill');if(b0){b0.hidden=true;}
+      renderCreditAlert();renderAccExtra();return;
+    }
     card.hidden=false;empty.hidden=true;
-    var rows=accs.map(function(a){
-      var m=accMeta(a.kind);
-      return '<button class="acc-row" data-acc="'+esc(a.id)+'" data-kind="asset">'+
+    var rows=ents.map(function(e){
+      var m,mid,bal,neg=false;
+      if(e.kind==='asset'){
+        m=accMeta(e.acc.kind);
+        var kindTx=accKindLabel(e.acc.kind);
+        mid='<span class="acc-mid plain"><em>'+esc(kindTx===e.name?'':kindTx)+'</em></span>';
+        bal=fmt(e.amount);
+      }else{
+        var isCreditEnt=e.kind==='credit';
+        m=isCreditEnt?accMeta(e.acc.kind):['a-debt','terra'];
+        if(e.limit>0){
+          var pct=Math.max(0,Math.min(100,Math.round(e.used/e.limit*100)));
+          var cls=pct>=85?'t85':(pct>=60?'t60':'');
+          var usedTxt=String(Math.round(e.used*100)/100),limTxt=String(Math.round(e.limit*100)/100);
+          mid='<span class="acc-mid"><span class="acc-ub '+cls+'"><i style="width:'+Math.max(pct,2)+'%"></i></span><em>已用 '+esc(usedTxt)+'/'+esc(limTxt)+'</em></span>';
+        }else{
+          mid='<span class="acc-mid plain"><em>'+(isCreditEnt?'信用卡':(e.kind==='debt'?'欠款':accKindLabel(e.acc.kind)))+'</em></span>';
+        }
+        if(isCreditEnt){bal=e.used>0?('-'+fmt(e.used)):(e.limit>0?fmt(e.limit):'—');neg=e.used>0;}
+        else{bal=e.amount>0?('-'+fmt(e.amount)):fmt(0);neg=e.amount>0;}
+      }
+      var on=(accSel||'all')===e.key;
+      return '<button type="button" class="acc-row acc-line'+(on?' on':'')+'" data-accpick="'+esc(e.key)+'" aria-pressed="'+(on?'true':'false')+'">'+
         '<span class="acc-ic" style="background:var(--'+m[1]+')"><svg class="ic"><use href="#'+m[0]+'"/></svg></span>'+
-        '<span class="rm"><strong>'+esc(a.name)+'</strong><small>'+esc(accKindLabel(a.kind))+'</small></span>'+
-        '<span class="am">'+fmt(a.amount)+'</span>'+
-        '<span class="acc-go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="m9 6 6 6-6 6"/></svg></span></button>';
-    }).join('')+dbs.filter(function(d){return !creditDebt[d.id];}).map(function(d){
-      var lim=Number(d.limit)||0;
-      return '<button type="button" class="acc-row is-debt" data-debt="'+esc(d.id)+'"><span class="acc-ic" style="background:var(--terra)"><svg class="ic"><use href="#a-debt"/></svg></span>'+
-        '<span class="rm"><strong>'+esc(d.name)+'</strong>'+(lim>0?ubHTML(d.amount,lim,''):'<small>点一下可改金额、设额度和还款日</small>')+'</span>'+
-        '<span class="am neg">-'+fmt(d.amount)+'</span>'+
-        '<span class="acc-go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="m9 6 6 6-6 6"/></svg></span></button>';
-    }).join('')+credits.map(function(a){
-      var dd=dbs.filter(function(x){return x.accId===a.id||(!x.accId&&x.name===a.name);})[0];
-      var used=dd?Number(dd.amount)||0:0,lim=Number(a.limit)||Number(dd&&dd.limit)||0;
-      var m=accMeta(a.kind);
-      return '<button class="acc-row is-debt" data-acc="'+esc(a.id)+'" data-kind="credit">'+
-        '<span class="acc-ic" style="background:var(--terra)"><svg class="ic"><use href="#'+m[0]+'"/></svg></span>'+
-        '<span class="rm"><strong>'+esc(a.name)+'</strong>'+(lim>0?ubHTML(used,lim,'信用卡'):'<small>信用卡 · 点一下设额度</small>')+'</span>'+
-        '<span class="am neg">'+(used>0?('-'+fmt(used)):(lim>0?('可 '+fmt(lim)):'—'))+'</span>'+
-        '<span class="acc-go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="m9 6 6 6-6 6"/></svg></span></button>';
+        '<span class="acc-name">'+esc(e.name)+'</span>'+mid+
+        '<b class="acc-bal'+(neg?' neg':'')+'">'+bal+'</b></button>';
     }).join('');
     card.innerHTML=rows;
-    card.querySelectorAll('[data-acc]').forEach(function(b){
-      b.addEventListener('click',function(){openAccForm(b.dataset.acc);});
-    });
-    card.querySelectorAll('[data-debt]').forEach(function(b){
-      b.addEventListener('click',function(){openDebtForm(b.dataset.debt);});
-    });
     renderCreditAlert();
     renderAccExtra();
+    renderAccBill();
   }
   function accKindLabel(k){
     var map={cash:'现金',wechat:'微信零钱',debit:'储蓄卡',credit:'信用卡',huabei:'花呗',baitiao:'白条',
@@ -16944,6 +17138,27 @@ body:has(#view-dashboard.active) .topbar h1{font-size:26px;line-height:1.25}
     B.saveFin(fin);closeAccSheet();lgRender();B.renderAll();
   });
   $('#addDebtBtn').addEventListener('click',function(){openDebtForm(null);});
+  (function(){
+    function onPick(e){
+      var b=e.target.closest('[data-accpick]');if(!b)return;
+      var v=b.getAttribute('data-accpick')||'all';
+      if(v===accSel)return;
+      accSel=v;renderAccBill();
+    }
+    var card=$('#accCard'),flt=$('#accFilter');
+    if(card)card.addEventListener('click',onPick);
+    if(flt)flt.addEventListener('click',onPick);
+    var ba=$('#accBillAdd');
+    if(ba)ba.addEventListener('click',function(){
+      if(accSel&&accSel!=='all')payAccSet(accSel);else payAccSet('');
+      openSheet('out');
+    });
+    var be=$('#accBillEdit');
+    if(be)be.addEventListener('click',function(){
+      var hit=accEntityFind(accSel);if(!hit)return;
+      if(hit.kind==='debt')openDebtForm(hit.debt.id);else openAccForm(hit.acc.id);
+    });
+  })();
   var accFlowSeg=$('#accFlowSeg');
   if(accFlowSeg)accFlowSeg.addEventListener('click',function(e){
     var b=e.target.closest('[data-afr]');if(!b)return;
@@ -16996,13 +17211,21 @@ body:has(#view-dashboard.active) .topbar h1{font-size:26px;line-height:1.25}
         '<span class="hand"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 9h16M4 15h16"/></svg></span></div>';
     }).join('');
     $$('[data-rm]').forEach(function(b){
-      b.addEventListener('click',function(){CATS[catFlow].splice(Number(b.dataset.rm),1);renderCats();});
+      b.addEventListener('click',function(){
+        var idx=Number(b.dataset.rm),name=CATS[catFlow][idx];
+        CATS[catFlow].splice(idx,1);
+        var ci=CAT_CUSTOM[catFlow].indexOf(name);if(ci>-1)CAT_CUSTOM[catFlow].splice(ci,1);
+        saveCustomCats();catDupInit();renderCats();
+      });
     });
   }
   $('#addCatBtn').addEventListener('click',function(){
     var inp=$('#newCat'),v=inp.value.trim();
     if(!v||CATS[catFlow].indexOf(v)>-1)return;
-    CATS[catFlow].push(v);inp.value='';renderCats();
+    CATS[catFlow].push(v);
+    if(CAT_CUSTOM[catFlow].indexOf(v)<0)CAT_CUSTOM[catFlow].push(v);
+    saveCustomCats();catDupInit();
+    inp.value='';renderCats();
   });
 
   /* ---------- 入口 ---------- */
