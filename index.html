@@ -1195,7 +1195,7 @@ html.ios-standalone body{padding-top:max(env(safe-area-inset-top),44px)}
    部署脚本 _sync_deploy.js 会在发布时把 BUILD 改成时间戳并同步写 version.json，两边自动一致。
    注意：首次仍需手动刷新一次（旧页面里还没有这段代码），之后就能自己发现更新。 */
 (function(){
-  var BUILD='20261225_1329';
+  var BUILD='20261225_1645';
   window.__RJ_BUILD=BUILD;
   var bar=function(){return document.getElementById('verBar');};
   /* 版本号写进设置页（2026-11-06）：原来关于页写死「V1.3 2026-09-23 构建」，
@@ -4279,7 +4279,7 @@ html[data-skin="ink"] i{background:#eef0ee;background-image:radial-gradient(56px
   </div>
   <div class="settings-backdrop" hidden id="ftMoveSheet" role="dialog" aria-modal="true" aria-labelledby="ftMoveTitle">
     <section class="settings-sheet">
-      <div class="settings-head"><div><p class="eyebrow">自由调整</p><h2 id="ftMoveTitle">把今天的计划挪到</h2></div><button class="sheet-close" data-act="ftDayMoveClose" aria-label="关闭">×</button></div>
+      <div class="settings-head"><div><p class="eyebrow">补练</p><h2 id="ftMoveTitle">今天补哪一天的训练</h2></div><button class="sheet-close" data-act="ftDayMoveClose" aria-label="关闭">×</button></div>
       <div class="ftmove-list" id="ftMoveList"></div>
     </section>
   </div>
@@ -7165,37 +7165,90 @@ html[data-skin="ink"] i{background:#eef0ee;background-image:radial-gradient(56px
       tEl.innerHTML=parts.length?escapeHtml(parts.join(' + ')):'休息';
     }
   }
-  /* 按日期覆盖（2026-12-25）：只存 {日期: {rest, movedTo, moveFrom}}，不改 schedule 原结构；
+  /* 按日期覆盖（2026-12-25）：只存 {日期: {rest:true}}，不改 schedule 原结构；
      下周一新日期没条目，自动回到原周计划 */
-  function ftDayOverride(){const f=state.fitTrain;return (f&&f.dayOverride&&typeof f.dayOverride==='object')?f.dayOverride:{};}
-  function ftDaySched(dateStr){
+  function ftDayOverride(){
+    const f=state.fitTrain,o=(f&&f.dayOverride&&typeof f.dayOverride==='object')?f.dayOverride:{};
+    /* 旧版「挪到另一天」留下的 moveFrom/moveTo 条目直接忽略，只认纯粹的 {rest:true} */
+    const out={};
+    Object.keys(o).forEach(function(k){const v=o[k];if(v&&typeof v==='object'&&v.rest&&!v.moveTo)out[k]=v;});
+    return out;
+  }
+  /* 补练（2026-12-25 重做）：某天没练，之后任意一天点「今天补」把那天的计划接上；
+     补的那天原计划作废，第二天照原周计划继续，不整条往后推。
+     makeup = {补课日期: 原计划日期}；skipDays = 明确不补的日期数组 */
+  function ftMakeupMap(){const f=state.fitTrain;return (f&&f.makeup&&typeof f.makeup==='object')?f.makeup:{};}
+  function ftSkipDays(){const f=state.fitTrain;return (f&&Array.isArray(f.skipDays))?f.skipDays:[];}
+  function ftCycleKeyOn(dateStr){
+    const c=ftCycle();if(!c.seq.length)return null;
+    const off=Math.round((new Date(String(dateStr)+'T00:00:00')-new Date(isoDate()+'T00:00:00'))/86400000);
+    const n=c.seq.length,base=ftCycleDayOffset(0);
+    return c.seq[(((base+off)%n)+n)%n];
+  }
+  /* 某天按周计划/循环原本该练什么，不含任何覆盖 */
+  function ftDayBase(dateStr){
     const f=(state.fitTrain&&typeof state.fitTrain==='object')?state.fitTrain:{};
     const sch=f.schedule||{};
+    let key=ftCycleOn()?ftCycleKeyOn(dateStr):null;
+    if(!key)key=String(new Date(String(dateStr)+'T00:00:00').getDay());
+    if(key==='rest')return null;
+    const day=sch[key];
+    return (day&&day.parts&&day.parts.length)?day:null;
+  }
+  function ftDaySched(dateStr){
     const o=ftDayOverride()[dateStr];
-    if(o){
-      if(o.moveFrom){
-        const d=new Date(String(o.moveFrom)+'T00:00:00');const k=String(d.getDay());
-        return (sch[k]&&sch[k].parts&&sch[k].parts.length)?sch[k]:null;
-      }
-      if(o.rest)return null;
+    if(o&&o.rest)return null;
+    return ftDayBase(dateStr);
+  }
+  /* 待补：最近一条训练记录之后、最多往回 14 天，有计划但没练、没点不补、没被补过、也不是改休的日子；取最近 3 条。
+     没有任何训练记录时不算漏（新用户或还没用日志的，从补练面板里按周计划自由挑） */
+  function ftDebtDays(){
+    const out=[],today=isoDate(),mk=ftMakeupMap(),sk=ftSkipDays(),ov=ftDayOverride();
+    const done={},used={};
+    let lastLog='';
+    ftLogAll().forEach(r=>{if(r&&r.date){done[r.date]=1;if(r.date>lastLog)lastLog=r.date;}});
+    if(!lastLog)return out;
+    /* 过期的补练（选了补却没练）保留：那天自己的计划算跳过，来源也算补过，不再反复提示；
+       只清 30 天前的旧条目 */
+    Object.keys(mk).forEach(k=>{if(k<shiftDate(-30))delete mk[k];});
+    Object.keys(mk).forEach(k=>{const v=mk[k];if(v&&String(v).indexOf('w:')!==0)used[v]=1;});
+    const now=new Date(today+'T00:00:00');
+    let from=lastLog;
+    for(let i=1;i<=14;i++){
+      const d=new Date(now);d.setDate(now.getDate()-i);
+      const ds=isoDate(d);
+      if(ds<=lastLog)break;
+      if(done[ds]||used[ds]||mk[ds]||sk.indexOf(ds)>-1)continue;
+      if(ov[ds]&&ov[ds].rest)continue;
+      const plan=ftDayBase(ds);
+      if(plan)out.unshift({date:ds,sched:plan});
+      if(out.length>=3)break;
     }
-    const dow=String(new Date(String(dateStr)+'T00:00:00').getDay());
-    return (sch[dow]&&sch[dow].parts&&sch[dow].parts.length)?sch[dow]:null;
+    return out;
+  }
+  /* 补练来源解析：'YYYY-MM-DD' = 补那天漏掉的；'w:星期' = 自由挑周计划里的某一天 */
+  function ftMakeupSched(v){
+    const f=(state.fitTrain&&typeof state.fitTrain==='object')?state.fitTrain:{};
+    if(!v)return null;
+    if(String(v).indexOf('w:')===0){
+      const k=String(v).slice(2),day=(f.schedule||{})[k];
+      return (day&&day.parts&&day.parts.length)?day:null;
+    }
+    return ftDayBase(v);
   }
   function ftTodayState(){
     const f=(state.fitTrain&&typeof state.fitTrain==='object')?state.fitTrain:{};
     const dow=String(new Date().getDay());
     const cyc=ftCycleOn();
     const planKey=cyc?(ftCycleKeyAt(0)||dow):dow;
-    const t0=isoDate(),ov=ftDayOverride();
-    let sched;
-    if(ov[t0]){
-      sched=ftDaySched(t0);
-    }else{
-      sched=(f.schedule&&planKey!=='rest'&&f.schedule[planKey]&&f.schedule[planKey].parts&&f.schedule[planKey].parts.length)?f.schedule[planKey]:null;
-    }
+    const t0=isoDate(),ov=ftDayOverride(),mk=ftMakeupMap();
+    let sched=null,makeupFrom='';
+    const mkSch=mk[t0]?ftMakeupSched(mk[t0]):null;
+    if(mkSch){makeupFrom=String(mk[t0]);sched=mkSch;}
+    else if(ov[t0]&&ov[t0].rest){sched=null;}
+    else if(f.schedule&&planKey!=='rest'&&f.schedule[planKey]&&f.schedule[planKey].parts&&f.schedule[planKey].parts.length){sched=f.schedule[planKey];}
     const today=(f.today&&f.today.date===t0)?f.today:{date:t0,startedAt:0,done:{},adj:{}};
-    return{sched:sched,today:today,dow:dow,planKey:planKey,cycle:cyc,ov:ov[t0]||null};
+    return{sched:sched,today:today,dow:dow,planKey:planKey,cycle:cyc,ov:ov[t0]||null,makeupFrom:makeupFrom};
   }
   function ftOvEnsure(){
     if(!state.fitTrain||typeof state.fitTrain!=='object')state.fitTrain={};
@@ -7205,6 +7258,8 @@ html[data-skin="ink"] i{background:#eef0ee;background-image:radial-gradient(56px
   function ftDayRest(){
     const ov=ftOvEnsure(),t=isoDate(),cur=ov[t]||{};
     if(cur.moveTo){delete ov[cur.moveTo];}
+    const mk=ftMakeupEnsure();
+    if(mk[t])delete mk[t];
     ov[t]={rest:true};
     saveState(true);renderFitTrain();renderCockpitP5();
     toast('今天改成休息，明天按周计划继续');
@@ -7216,33 +7271,82 @@ html[data-skin="ink"] i{background:#eef0ee;background-image:radial-gradient(56px
     saveState(true);renderFitTrain();renderCockpitP5();
     toast('已恢复今天的计划');
   }
+  function ftMuscleNames(sch){return ((sch&&sch.parts)||[]).map(p=>p.muscle||'').filter(Boolean).join(' · ')||'训练';}
+  function ftMakeupEnsure(){
+    if(!state.fitTrain||typeof state.fitTrain!=='object')state.fitTrain={};
+    if(!state.fitTrain.makeup||typeof state.fitTrain.makeup!=='object')state.fitTrain.makeup={};
+    if(!Array.isArray(state.fitTrain.skipDays))state.fitTrain.skipDays=[];
+    return state.fitTrain.makeup;
+  }
+  /* 补练面板：上面列漏掉的训练日（点一下补），下面列整套周计划里任意一天（自由挑） */
   function ftDayMoveOpen(){
     const box=document.getElementById('ftMoveSheet');if(!box)return;
     const list=document.getElementById('ftMoveList');if(!list)return;
-    const t=new Date();const WD=['周日','周一','周二','周三','周四','周五','周六'];
+    const WD=['周日','周一','周二','周三','周四','周五','周六'];
+    const debts=ftDebtDays(),mk=ftMakeupMap();
     let html='';
-    for(let i=1;i<=6;i++){
-      const d=new Date(t.getFullYear(),t.getMonth(),t.getDate()+i);
-      const ds=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
-      const sch=ftDaySched(ds);
-      const ms=sch&&sch.parts?sch.parts.map(p=>p.muscle||'').filter(Boolean).join(' · '):'';
-      html+='<button type="button" class="ftmove-row" data-ftmoveday="'+ds+'"><b>'+(i===1?'明天':WD[d.getDay()])+' · '+(d.getMonth()+1)+'/'+d.getDate()+'</b><span>'+(sch?'已有安排：'+escapeHtml(ms||'训练'):'空着')+'</span></button>';
+    if(debts.length){
+      html+='<p class="ftmk-sec">漏掉的训练日</p>';
+      debts.forEach(function(it){
+        const d=new Date(it.date+'T00:00:00');
+        const m=(d.getMonth()+1)+'/'+d.getDate();
+        html+='<div class="ftmk-row"><button type="button" class="ftmk-go" data-ftmake="'+it.date+'"><b>'+WD[d.getDay()]+' '+m+' · '+escapeHtml(ftMuscleNames(it.sched))+'</b><span>补这一天</span></button>'+
+          '<button type="button" class="ftmk-no" data-ftskip="'+it.date+'">不补</button></div>';
+      });
     }
+    const sch=(state.fitTrain&&state.fitTrain.schedule)||{};
+    const order=['1','2','3','4','5','6','0'];
+    const days=order.filter(function(k){return sch[k]&&sch[k].parts&&sch[k].parts.length;});
+    if(days.length){
+      html+='<p class="ftmk-sec">'+(debts.length?'或按周计划随便挑一天':'按周计划挑一天来练')+'</p>';
+      html+='<div class="ftmk-all">'+days.map(function(k){
+        const cur=mk[isoDate()]&&String(new Date(mk[isoDate()]+'T00:00:00').getDay())===k;
+        return '<button type="button" class="ftmk-chip'+(cur?' on':'')+'" data-ftmake="'+k+'"><b>'+FT_DAYS[Number(k)]+'</b><span>'+escapeHtml(ftMuscleNames(sch[k]))+'</span></button>';
+      }).join('')+'</div>';
+    }
+    if(!debts.length&&!days.length)html='<p class="fit-tip">周计划里还没有训练日，先去「编辑周计划」排上。</p>';
+    else html+='<p class="fit-tip">补完今天练这一份，明天照原周计划走，不会往后顺延。今天原来的安排只跳过这一次。</p>';
     list.innerHTML=html;
     box.hidden=false;
     if(window.lockScroll)lockScroll();
   }
-  function ftDayMoveTo(ds){
-    if(!ds)return;
-    const ov=ftOvEnsure(),t=isoDate(),cur=ov[t]||{};
-    if(cur.moveTo)delete ov[cur.moveTo];
-    ov[t]={rest:true,moveTo:ds};
-    ov[ds]={moveFrom:t};
+  /* src：漏掉那天的日期（补那天的计划），或周计划星期几（自由挑） */
+  function ftDayMakeup(src){
+    if(!src)return;
+    const t=isoDate(),mk=ftMakeupEnsure(),ov=ftOvEnsure();
+    let sch=null,label='';
+    if(/^\d{4}-\d{2}-\d{2}$/.test(src)){
+      sch=ftDayBase(src);
+      const d=new Date(src+'T00:00:00');label=(d.getMonth()+1)+'/'+d.getDate()+' 周'+FT_DAYS[d.getDay()].slice(1);
+    }else{
+      const s=(state.fitTrain.schedule||{})[src];
+      sch=(s&&s.parts&&s.parts.length)?s:null;label=FT_DAYS[Number(src)];
+    }
+    if(!sch){toast('那天没有安排训练');return;}
+    if(state.fitTrain.today&&state.fitTrain.today.date===t&&state.fitTrain.today.startedAt&&((state.fitTrain.today.done&&Object.keys(state.fitTrain.today.done).length))){
+      toast('今天已经开练了，先结束再换');return;
+    }
+    if(ov[t])delete ov[t];
+    /* 漏掉那天的日期原样存；自由挑星期几存 'w:星期'，由 ftMakeupSched 取计划 */
+    mk[t]=/^\d{4}-\d{2}-\d{2}$/.test(src)?src:('w:'+src);
     const box=document.getElementById('ftMoveSheet');if(box)box.hidden=true;
     if(window.unlockScroll)unlockScroll();
     saveState(true);renderFitTrain();renderCockpitP5();
-    const d=new Date(ds+'T00:00:00');
-    toast('今天改休，计划已挪到 '+(d.getMonth()+1)+'/'+d.getDate());
+    toast('今天补 '+label+' 的 '+ftMuscleNames(sch));
+  }
+  function ftDaySkip(ds){
+    if(!ds)return;
+    const mk=ftMakeupEnsure();
+    if(state.fitTrain.skipDays.indexOf(ds)<0)state.fitTrain.skipDays.push(ds);
+    if(mk[isoDate()]===ds)delete mk[isoDate()];
+    const box=document.getElementById('ftMoveSheet');if(box)box.hidden=true;
+    if(window.unlockScroll)unlockScroll();
+    saveState(true);renderFitTrain();renderCockpitP5();
+    toast('这一天不补了');
+  }
+  function ftDayMakeupCancel(){
+    const mk=ftMakeupEnsure(),t=isoDate();
+    if(mk[t]){delete mk[t];saveState(true);renderFitTrain();renderCockpitP5();toast('已取消补练，回到今天的原计划');}
   }
   /* 组间休息倒计时（2026-11-29 改版）：圆环进度 + 秒数 + ±15s + 跳过，
      剩 3 秒滴答，结束响三声并震动，切后台时发系统通知。 */
@@ -7420,47 +7524,47 @@ html[data-skin="ink"] i{background:#eef0ee;background-image:radial-gradient(56px
     if(!list)return;
     if(ftClockTimer){clearInterval(ftClockTimer);ftClockTimer=null;}
     const st=ftTodayState(),sched=st.sched,today=st.today;
+    const debtN=ftDebtDays().length;
+    const owe=debtN?'<button class="fct-edit" data-act="ftDayMove" type="button">补练漏掉的训练日'+(debtN>1?('（'+debtN+' 天）'):'')+'</button>':'';
     if(!sched){
       const ovNow=st.ov;
       note.textContent='休息日';ctrl.innerHTML='';rest.hidden=true;if(list)list.hidden=false;
-      if(ovNow&&ovNow.moveFrom){
-        const fd=new Date(String(ovNow.moveFrom)+'T00:00:00');
-        const ms=((ftDaySched(String(ovNow.moveFrom))||{}).parts||[]).map(p=>p.muscle||'').filter(Boolean).join(' · ');
-        ctrl.innerHTML='<div class="fct-ov"><div class="fct-ov-hd"><b>'+escapeHtml(ms||'训练计划')+'</b><span>从 '+(fd.getMonth()+1)+'/'+fd.getDate()+' 挪过来</span></div>'+
-          '<button class="fct-start" data-act="ftStart" type="button">开始训练</button>'+
-          '<button class="fct-edit" data-act="ftPlanEdit" type="button">调整今天的计划</button></div>';
-        list.innerHTML='';list.hidden=true;return;
-      }
       const ovRest=ovNow&&ovNow.rest;
-      list.innerHTML='<div class="fit-empty"><p>'+(ovRest?'今天已改成休息，明天按周计划继续。<br>想练回来可以点下面按钮。':'今天安排的是休息。<br>计划还在，明天到训练日自动生效。')+'</p>'+
+      list.innerHTML='<div class="fit-empty"><p>'+(ovRest?'今天已改成休息，明天按周计划继续。<br>想练回来可以点下面按钮。':'今天安排的是休息。<br>想提前练别天的，也可以在下面挑。')+'</p>'+
         (ovRest?'<button class="fit-btn ghost" data-act="ftDayRestore" type="button">恢复今天的计划</button>':'')+
+        '<button class="fit-btn ghost" data-act="ftDayMove" type="button">今天补练'+(debtN?'（'+debtN+' 天漏掉）':'')+'</button>'+
         '<button class="fit-btn ghost" data-fsec-jump="plan" type="button">去看长期计划</button></div>';
       return;}
     const done=today.done||{};let totalSets=0,didSets=0;
     sched.parts.forEach(p=>(p.actions||[]).forEach(a=>{totalSets+=a.sets;didSets+=(done[a.aid]||[]).length;}));
-    note.textContent='已记 '+didSets+'/'+totalSets+' 组';
+    note.textContent=st.makeupFrom?('补练 · 已记 '+didSets+'/'+totalSets+' 组'):('已记 '+didSets+'/'+totalSets+' 组');
     // 首页只做概览与入口，动作明细全部收进训练页
     let actCnt=0;sched.parts.forEach(p=>{actCnt+=(p.actions||[]).length;});
     const muscles=sched.parts.map(p=>p.muscle).filter(Boolean).join(' · ')||'未分组';
     const estMin=Math.max(15,Math.round(totalSets*2.2));
+    const mk=st.makeupFrom;
+    const mkSub=mk?(String(mk).indexOf('w:')===0?'按周计划挑的':'补 '+(function(){const d=new Date(mk+'T00:00:00');return (d.getMonth()+1)+'/'+d.getDate();})()+' 的课'):'';
     if(!today.startedAt){
       /* 有力版式：部位明细行（部位 → 动作名列表），比纯数字概览直观 */
       const exLines=sched.parts.map(p=>{
         const names=(p.actions||[]).map(a=>{const m2=ftActById(a.aid);return (m2&&m2.name)||a.aid;});
         return '<div class="fct-line"><b>'+escapeHtml(p.muscle||'训练')+'</b><span>'+escapeHtml(names.join(' · ')||'还没选动作')+'</span></div>';
       }).join('');
-      ctrl.innerHTML='<div class="fct-ov"><div class="fct-ov-hd"><b>'+escapeHtml(muscles)+'</b><span>'+actCnt+' 个动作 · '+totalSets+' 组 · ~'+estMin+' 分钟</span></div>'+
+      ctrl.innerHTML='<div class="fct-ov"><div class="fct-ov-hd"><b>'+escapeHtml(muscles)+(mk?'<i class="fct-mk">'+escapeHtml(mkSub)+'</i>':'')+'</b><span>'+actCnt+' 个动作 · '+totalSets+' 组 · ~'+estMin+' 分钟</span></div>'+
         '<div class="fct-lines">'+exLines+'</div>'+
         '<button class="fct-start" data-act="ftStart" type="button">开始训练</button>'+
-        '<div class="fct-dayacts"><button class="fct-edit" data-act="ftDayRest" type="button">今天改休</button><button class="fct-edit" data-act="ftDayMove" type="button">挪到另一天</button></div>'+
-        '<button class="fct-edit" data-act="ftPlanEdit" type="button">调整今天的计划</button></div>';
+        '<div class="fct-dayacts"><button class="fct-edit" data-act="ftDayRest" type="button">今天改休</button><button class="fct-edit" data-act="ftDayMove" type="button">'+(mk?'换一天补':'今天补练')+'</button></div>'+
+        (mk?'<button class="fct-edit" data-act="ftDayMakeupCancel" type="button">取消补练，回到今天的原计划</button>':'')+
+        '<button class="fct-edit" data-act="ftPlanEdit" type="button">调整今天的计划</button>'+
+        (mk?'':owe)+'</div>';
       list.innerHTML='';list.hidden=true;
       rest.hidden=true;return;
     }
-    ctrl.innerHTML='<div class="fct-ov is-live"><div class="fct-ov-hd"><b>训练中</b><span id="ftElapsed">'+ftElapsedText(today.startedAt)+'</span></div>'+
+    ctrl.innerHTML='<div class="fct-ov is-live"><div class="fct-ov-hd"><b>'+(mk?'补练中':'训练中')+'</b><span id="ftElapsed">'+ftElapsedText(today.startedAt)+'</span></div>'+
       '<div class="fct-ov-nums"><div><b>'+didSets+'</b><span>已练组</span></div><div><b>'+Math.max(0,totalSets-didSets)+'</b><span>剩余组</span></div><div><b>'+actCnt+'</b><span>动作</span></div></div>'+
       '<button class="fct-start" data-act="trOpen" type="button">继续训练</button>'+
-      '<div class="fct-dayacts"><button class="fct-edit" data-act="ftDayRest" type="button">今天改休</button><button class="fct-edit" data-act="ftDayMove" type="button">挪到另一天</button></div>'+
+      '<div class="fct-dayacts"><button class="fct-edit" data-act="ftDayRest" type="button">今天改休</button><button class="fct-edit" data-act="ftDayMove" type="button">'+(mk?'换一天补':'今天补练')+'</button></div>'+
+      (mk?'<button class="fct-edit" data-act="ftDayMakeupCancel" type="button">取消补练，回到今天的原计划</button>':'')+
       '<button class="fct-edit" data-act="ftFinish" type="button">'+(didSets>=totalSets&&totalSets>0?'完成训练':'结束训练')+'</button></div>';
     ftClockTimer=setInterval(()=>{const el=document.getElementById('ftElapsed');if(el)el.textContent=ftElapsedText(today.startedAt);else{clearInterval(ftClockTimer);ftClockTimer=null;}},30000);
     list.innerHTML='';list.hidden=true;
@@ -7484,19 +7588,23 @@ html[data-skin="ink"] i{background:#eef0ee;background-image:radial-gradient(56px
     const cyc=ftCycleOn();
     if(cyc){
       let html='';
+      const mkNow=(function(){const st=ftTodayState();return st.makeupFrom?st.sched:null;})();
       for(let i=0;i<7;i++){
         const key=ftCycleKeyAt(i);
-        const parts=(key&&key!=='rest'&&hasSched&&f.schedule[key]&&f.schedule[key].parts)?f.schedule[key].parts.map(function(p){return (p.muscle||'').trim()||'未分组';}):[];
+        const src=(i===0&&mkNow)?mkNow:((key&&key!=='rest'&&hasSched&&f.schedule[key])?f.schedule[key]:null);
+        const parts=(src&&src.parts)?src.parts.map(function(p){return (p.muscle||'').trim()||'未分组';}):[];
         const dd=new Date();dd.setDate(dd.getDate()+i);
         html+='<div class="ftwk-day'+(i===0?' today':'')+(parts.length?' has':'')+'" data-ftwd="'+dd.getDay()+'" role="button" tabindex="0"><span>'+(i===0?'今天':FT_DAYS[dd.getDay()].slice(1))+'</span><b>'+(parts.length?escapeHtml(parts[0].slice(0,3)):'休')+'</b></div>';
       }
       el.innerHTML=html;return;
     }
     const order=['1','2','3','4','5','6','0'];
+    const mkToday=(function(){const st=ftTodayState();return st.makeupFrom?st.sched:null;})();
     el.innerHTML=order.map(function(d){
       const sched=hasSched?f.schedule[d]:null;
-      const parts=(sched&&sched.parts&&sched.parts.length)?sched.parts.map(function(p){return (p.muscle||'').trim()||'未分组';}):[];
       const isToday=d===dow;
+      const src=(isToday&&mkToday)?mkToday:sched;
+      const parts=(src&&src.parts&&src.parts.length)?src.parts.map(function(p){return (p.muscle||'').trim()||'未分组';}):[];
       return '<div class="ftwk-day'+(isToday?' today':'')+(parts.length?' has':'')+'" data-ftwd="'+d+'" role="button" tabindex="0"><span>'+FT_DAYS[Number(d)].slice(1)+'</span><b>'+(parts.length?escapeHtml(parts[0].slice(0,3)):'休')+'</b></div>';
     }).join('');
   }
@@ -7600,15 +7708,17 @@ html[data-skin="ink"] i{background:#eef0ee;background-image:radial-gradient(56px
     const tst0=ftTodayState();
     const dow=String(tst0.planKey),hasSched=state.fitTrain&&state.fitTrain.schedule&&Object.keys(state.fitTrain.schedule).length;
     const todaySched=hasSched&&dow!=='rest'?state.fitTrain.schedule[dow]:null;
-    document.getElementById('ftPlanNote').textContent=(todaySched&&todaySched.parts&&todaySched.parts.length)?('今天'+(tst0.cycle?'（循环 '+FT_DAYS[Number(dow)]+'）':'（'+FT_DAYS[Number(dow)]+'）')+' · '+todaySched.parts.length+' 个部位'):'今天没有安排训练';
+    const _mk=tst0.makeupFrom;
+    document.getElementById('ftPlanNote').textContent=(_mk&&tst0.sched&&tst0.sched.parts)?('今天补练 · '+tst0.sched.parts.map(p=>p.muscle||'').filter(Boolean).join(' · ')):((todaySched&&todaySched.parts&&todaySched.parts.length)?('今天'+(tst0.cycle?'（循环 '+FT_DAYS[Number(dow)]+'）':'（'+FT_DAYS[Number(dow)]+'）')+' · '+todaySched.parts.length+' 个部位'):'今天没有安排训练');
     if(!hasSched){planEl.innerHTML='<p class="wempty-task">还没有训练计划。点上方「编辑周计划」，一分钟配出你的第一份计划。</p>';}
     else{
-      const done=ftDoneMap(),order=['1','2','3','4','5','6','0'];
+      const done=tst0.makeupFrom?{}:ftDoneMap(),order=['1','2','3','4','5','6','0'];
       const days=order.filter(d=>{const y=state.fitTrain.schedule[d];return y&&y.parts&&y.parts.length;});
-      const hasToday=days.indexOf(dow)>-1;
-      const seq=hasToday?[dow].concat(days.filter(d=>d!==dow)):days;
+      const showDow=tst0.makeupFrom?(String(tst0.makeupFrom).indexOf('w:')===0?String(tst0.makeupFrom).slice(2):String(new Date(String(tst0.makeupFrom)+'T00:00:00').getDay())):dow;
+      const hasToday=days.indexOf(showDow)>-1;
+      const seq=hasToday?[showDow].concat(days.filter(d=>d!==showDow)):days;
       planEl.innerHTML='<div class="fp-week">'+seq.map((d,i)=>{
-        const day=state.fitTrain.schedule[d],isToday=String(d)===dow;
+        const day=state.fitTrain.schedule[d],isToday=String(d)===showDow;
         const acts=[];day.parts.forEach(p=>(p.actions||[]).forEach(a=>acts.push(a)));
         const totalSets=acts.reduce((s,a)=>s+Number(a.sets||0),0);
         const doneSets=acts.reduce((s,a)=>s+Math.min(Number(a.sets||0),(done[a.aid]||[]).length),0);
@@ -7627,7 +7737,7 @@ html[data-skin="ink"] i{background:#eef0ee;background-image:radial-gradient(56px
         }).join('')).join('');
         const sep=(i===1&&hasToday)?'<div class="fp-sep"><span>其余安排</span></div>':'';
         return sep+'<section class="fp-day'+(isToday?' is-today':'')+'">'+
-          '<header class="fp-dhead"><b>'+(tst0.cycle&&String(d)===dow?('第 '+(ftCycleIdx()+1)+' 格'):FT_DAYS[Number(d)])+'</b>'+(isToday?'<em>今天</em>':'')+
+          '<header class="fp-dhead"><b>'+(tst0.cycle&&String(d)===dow?('第 '+(ftCycleIdx()+1)+' 格'):FT_DAYS[Number(d)])+'</b>'+(isToday?'<em>'+(tst0.makeupFrom?'今天补':'今天')+'</em>':'')+
             '<span class="fp-mus">'+escapeHtml(muscles||'未命名')+'</span>'+
             '<span class="fp-sum">'+acts.length+' 动作 · '+doneSets+'/'+totalSets+' 组</span></header>'+
           '<div class="fp-rows">'+rows+'</div></section>';
@@ -12118,10 +12228,13 @@ html[data-skin="ink"] i{background:#eef0ee;background-image:radial-gradient(56px
     if(event.target.closest('[data-act="ftStart"], [data-act="trOpen"]')){openTrainSheet();return;}
     if(event.target.closest('[data-act="ftDayRest"]')){ftDayRest();return;}
     if(event.target.closest('[data-act="ftDayRestore"]')){ftDayRestore();return;}
+    if(event.target.closest('[data-act="ftDayMakeupCancel"]')){ftDayMakeupCancel();return;}
     if(event.target.closest('[data-act="ftDayMove"]')){ftDayMoveOpen();return;}
     if(event.target.closest('[data-act="ftDayMoveClose"]')){const b=document.getElementById('ftMoveSheet');if(b)b.hidden=true;if(window.unlockScroll)unlockScroll();return;}
-    const ftMv=event.target.closest('[data-ftmoveday]');
-    if(ftMv){ftDayMoveTo(ftMv.getAttribute('data-ftmoveday'));return;}
+    const ftMkBtn=event.target.closest('[data-ftmake]');
+    if(ftMkBtn){ftDayMakeup(ftMkBtn.getAttribute('data-ftmake'));return;}
+    const ftSkBtn=event.target.closest('[data-ftskip]');
+    if(ftSkBtn){ftDaySkip(ftSkBtn.getAttribute('data-ftskip'));return;}
     if(event.target.closest('[data-act="trSfx"]')){
       const on=!ftPref().sfx;
       ftPrefSet('sfx',on);
@@ -16173,6 +16286,18 @@ body:has(#view-dashboard.active) .topbar h1{font-size:26px;line-height:1.25}
 .ftmove-row{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:48px;padding:8px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card);font:inherit;text-align:left;cursor:pointer}
 .ftmove-row b{font-size:13.5px;color:var(--ink);white-space:nowrap}
 .ftmove-row span{font-size:11.5px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ftmk-sec{margin:8px 2px 2px;font-size:11.5px;font-weight:700;color:var(--muted);letter-spacing:.02em}
+.ftmk-row{display:flex;align-items:stretch;gap:6px}
+.ftmk-go{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:3px;min-height:52px;padding:8px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card);font:inherit;text-align:left;cursor:pointer}
+.ftmk-go b{font-size:13.5px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.ftmk-go span{font-size:11.5px;color:var(--plum);font-weight:700}
+.ftmk-no{flex:none;min-width:56px;min-height:52px;border:1px solid var(--line);border-radius:12px;background:none;font:inherit;font-size:12px;color:var(--muted);cursor:pointer}
+.ftmk-all{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.ftmk-chip{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-height:50px;padding:8px 10px;border:1px solid var(--line);border-radius:12px;background:var(--card);font:inherit;text-align:left;cursor:pointer}
+.ftmk-chip b{font-size:13px;font-weight:800;color:var(--ink)}
+.ftmk-chip span{font-size:11.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.ftmk-chip.on{border-color:var(--plum);background:rgba(77,48,69,.06)}
+#view-fitness .fct-mk{font-style:normal;margin-left:7px;padding:2px 7px 3px;border-radius:999px;background:rgba(77,48,69,.1);color:var(--plum);font-size:10.5px;font-weight:700;vertical-align:middle}
 /* 问题记录：已合并默认收起（2026-12-25） */
 .dash-sheet .issue-h.issue-fold{width:100%;margin:16px 0 8px;padding:0;border:0;background:none;font:inherit;color:var(--muted);font-size:11.5px;letter-spacing:.06em;display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:32px;cursor:pointer;text-align:left}
 .dash-sheet .issue-fold-r{display:inline-flex;align-items:center;gap:4px}
