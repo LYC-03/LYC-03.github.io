@@ -1195,7 +1195,7 @@ html.ios-standalone body{padding-top:max(env(safe-area-inset-top),44px)}
    部署脚本 _sync_deploy.js 会在发布时把 BUILD 改成时间戳并同步写 version.json，两边自动一致。
    注意：首次仍需手动刷新一次（旧页面里还没有这段代码），之后就能自己发现更新。 */
 (function(){
-  var BUILD='20261227_1610';
+  var BUILD='20261228_0056';
   window.__RJ_BUILD=BUILD;
   var bar=function(){return document.getElementById('verBar');};
   /* 版本号写进设置页（2026-11-06）：原来关于页写死「V1.3 2026-09-23 构建」，
@@ -2603,6 +2603,20 @@ html.ios-standalone body{padding-top:max(env(safe-area-inset-top),44px)}
               <input type="file" id="bkFile" accept=".json,application/json" hidden data-page-node-id="1seDqXjsyddx85MKniqGkp">
               <p class="zdesc" style="margin:12px 0 6px" data-page-node-id="dI2EyECc8Fe2d3qS1eaQTa">本地快照（危险操作前自动生成，最多保留 3 份）</p>
               <div id="snapList" data-page-node-id="mzCyrpY9KRfql58rYIFIYg"></div>
+              <p class="zdesc" style="margin:16px 0 6px">云同步（PC 和手机共用一份数据）</p>
+              <div class="key-line k-none" id="csLine">
+                <div class="key-mask" id="csMask">还没填 GitHub token</div>
+                <div class="key-meta" id="csMeta">填了才能连仓库</div>
+              </div>
+              <div class="dgate">
+                <input type="password" id="csTokenInput" maxlength="120" placeholder="github_pat_... 或 ghp_..." autocomplete="off" aria-label="GitHub token">
+                <button class="wbtn dbtn-solid" data-act="csTokenSave" type="button">保存</button>
+              </div>
+              <div class="key-acts">
+                <button class="wbtn" data-act="csPull" type="button"><svg><use href="#i-download"/></svg>立即拉取</button>
+                <button class="wbtn ghostbtn" data-act="csTokenClear" type="button">删掉 token</button>
+              </div>
+              <p class="zdesc" id="csState" style="margin:9px 0 0">打开页面自动拉一次，改动后会顺手推上去</p>
             </article>
     </section>
   </div>
@@ -14953,6 +14967,341 @@ html[data-skin="ink"] i{background:#eef0ee;background-image:radial-gradient(56px
     });
     obs.observe(document.body,{attributes:true,subtree:true,attributeFilter:['hidden']});
   })();
+  /* ===== 云同步（2026-12-28）：打开即同步 + 改完即推 =====
+     私有库 LYC-03/richangji 的 data/sync.json 当储物柜，GitHub Fine-grained token 只给 Contents 读写。
+     合并规则：顶层键按时间取新；records/habits/mediaItems/memos 按 id 逐条比时间，带删除墓碑；
+     localStorage 里独立的小 key（理财/健康/提醒/自定义分类等）也按时间取新。
+     本机第一次同步时本地时间戳记 0，平局让远端赢；之后谁改得晚谁赢。 */
+  const CS_OWNER='LYC-03',CS_REPO='richangji',CS_PATH='data/sync.json',CS_BRANCH='main';
+  const CS_TOKEN_KEY='richangji-gh-token',CS_META_KEY='richangji-sync-meta-v1';
+  const CS_KEYS=['richangji-finance-v1','richangji-health-v1','richangji-reminders-v1','richangji-pay-acc','richangji-pie-colors-v1','wb_catsCustom','wb_catsHidden','wb_accOrder','wb_bodyWeight','wb_workoutToday','wb_workoutLog','wb_workoutPlans','wb_workoutSchedule','wb_todayGoals','wb_dailyTasks','wb_dailyTaskLog','wb_dailyTaskTotal'];
+  const CS_COLL=['records','habits','mediaItems','memos'];
+  const csD={ready:false,running:false,pending:'',applying:false,meta:null,pushT:null,last:'',lastOk:1};
+  function csToken(){try{return (localStorage.getItem(CS_TOKEN_KEY)||'').trim();}catch(e){return '';}}
+  function csHdr(tk){return {'Accept':'application/vnd.github+json','Authorization':'Bearer '+tk,'X-GitHub-Api-Version':'2022-11-28'};}
+  function csEnc(s){const b=new TextEncoder().encode(s);let bin='';const CH=0x8000;for(let i=0;i<b.length;i+=CH)bin+=String.fromCharCode.apply(null,b.subarray(i,i+CH));return btoa(bin);}
+  function csDec(s){const bin=atob(String(s||'').replace(/\s+/g,''));const b=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)b[i]=bin.charCodeAt(i);return new TextDecoder().decode(b);}
+  function csHash(s){let h=5381;for(let i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))|0;return (h>>>0).toString(36)+'.'+s.length;}
+  function csSaveMeta(){try{localStorage.setItem(CS_META_KEY,JSON.stringify(csD.meta));}catch(e){}}
+  function csLoadMeta(){try{const o=JSON.parse(localStorage.getItem(CS_META_KEY)||'null');return (o&&typeof o==='object')?o:null;}catch(e){return null;}}
+  function csSnap(){
+    const top={},coll={},keys={};
+    Object.keys(state).forEach(k=>{top[k]=csHash(JSON.stringify(state[k]===undefined?null:state[k]));});
+    CS_COLL.forEach(c=>{const o={};const arr=Array.isArray(state[c])?state[c]:[];arr.forEach(it=>{if(it&&it.id!==undefined)o[it.id]=csHash(JSON.stringify(it));});coll[c]=o;});
+    CS_KEYS.forEach(k=>{let v=null;try{v=localStorage.getItem(k);}catch(e){}if(v!==null&&v!=='')keys[k]=csHash(v);});
+    return {top:top,coll:coll,keys:keys};
+  }
+  function csBaseline(zero){
+    const m=csD.meta,h=csSnap(),t=zero?0:Date.now();
+    m.hash=h;m.ts={top:{},coll:{},keys:{}};m.itemTs={};
+    Object.keys(h.top).forEach(k=>{m.ts.top[k]=t;});
+    CS_COLL.forEach(c=>{m.itemTs[c]={};Object.keys(h.coll[c]||{}).forEach(id=>{m.itemTs[c][id]=t;});});
+    Object.keys(h.keys).forEach(k=>{m.ts.keys[k]=t;});
+    csSaveMeta();
+  }
+  function csMetaInit(){
+    let m=csLoadMeta();
+    if(!m||!m.dev){
+      m={dev:'d'+Math.random().toString(36).slice(2,7),lastAt:0,sha:'',first:1,hash:{top:{},coll:{},keys:{}},ts:{top:{},coll:{},keys:{}},itemTs:{},itemDel:{}};
+      csD.meta=m;csBaseline(true);return;
+    }
+    if(!m.hash)m.hash={top:{},coll:{},keys:{}};
+    if(!m.ts||!m.ts.top)m.ts={top:{},coll:{},keys:{}};
+    if(!m.itemTs)m.itemTs={};
+    if(!m.itemDel)m.itemDel={};
+    csD.meta=m;
+  }
+  /* 数据一变就记时间戳：只比 hash，变了才记 */
+  function csTouch(){
+    if(!csD.ready||csD.applying||!csD.meta)return;
+    const m=csD.meta,h=csSnap(),now=Date.now();let changed=false;
+    Object.keys(h.top).forEach(k=>{
+      if(k==='drafts')return;
+      if(m.hash.top[k]!==h.top[k]){m.ts.top[k]=now;m.hash.top[k]=h.top[k];changed=true;}
+    });
+    Object.keys(m.hash.top).forEach(k=>{if(!(k in h.top)){delete m.hash.top[k];delete m.ts.top[k];}});
+    CS_COLL.forEach(c=>{
+      const nid=h.coll[c]||{},oid=m.hash.coll[c]||{},its=m.itemTs[c]=m.itemTs[c]||{};
+      Object.keys(nid).forEach(id=>{if(oid[id]!==nid[id]){its[id]=now;changed=true;}});
+      Object.keys(oid).forEach(id=>{if(!(id in nid)){(m.itemDel[c]=m.itemDel[c]||{})[id]=now;delete its[id];changed=true;}});
+      m.hash.coll[c]=nid;
+    });
+    CS_KEYS.forEach(k=>{
+      let v=null;try{v=localStorage.getItem(k);}catch(e){}
+      const hh=(v!==null&&v!=='')?csHash(v):undefined,oh=m.hash.keys[k];
+      if(hh!==oh){if(hh===undefined)delete m.hash.keys[k];else{m.hash.keys[k]=hh;m.ts.keys[k]=now;}changed=true;}
+    });
+    csSaveMeta();
+    if(changed)csSchedulePush();
+  }
+  function csSchedulePush(){
+    if(!csD.ready||!csToken())return;
+    clearTimeout(csD.pushT);
+    csD.pushT=setTimeout(()=>{if(csD.ready&&csToken())csRun('auto');},2200);
+  }
+  function csOnWrite(k){
+    if(!csD.ready||csD.applying)return;
+    if(k===STORAGE_KEY){csTouch();return;}
+    if(CS_KEYS.indexOf(k)>=0){
+      const m=csD.meta;if(!m)return;
+      let v=null;try{v=localStorage.getItem(k);}catch(e){}
+      const hh=(v!==null&&v!=='')?csHash(v):undefined;
+      if(hh!==m.hash.keys[k]){if(hh===undefined)delete m.hash.keys[k];else{m.hash.keys[k]=hh;m.ts.keys[k]=Date.now();}csSaveMeta();csSchedulePush();}
+    }
+  }
+  /* 示例数据（records/mediaItems 里 sample:true）两端 id 不同，不参与同步：推之前剥掉，合并后再把本机的接回来 */
+  function csStripSample(st){
+    if(!st||typeof st!=='object')return st;
+    const o=Object.assign({},st);
+    ['records','mediaItems'].forEach(c=>{if(Array.isArray(o[c]))o[c]=o[c].filter(x=>!x||!x.sample);});
+    return o;
+  }
+  function csReaddSample(st){
+    if(!st||typeof st!=='object')return st;
+    const o=Object.assign({},st);
+    ['records','mediaItems'].forEach(c=>{
+      const mine=(Array.isArray(state[c])?state[c]:[]).filter(x=>x&&x.sample);
+      if(!mine.length)return;
+      const base=Array.isArray(o[c])?o[c]:[];
+      const have={};base.forEach(x=>{if(x&&x.id!==undefined)have[x.id]=1;});
+      o[c]=base.concat(mine.filter(x=>!have[x.id]));
+    });
+    return o;
+  }
+  function csLocalPayload(){
+    const m=csD.meta,keys={};
+    CS_KEYS.forEach(k=>{let v=null;try{v=localStorage.getItem(k);}catch(e){}if(v!==null&&v!=='')keys[k]=v;});
+    return {v:1,state:csStripSample(state),stateTs:Object.assign({},m.ts.top),itemTs:m.itemTs||{},itemDel:m.itemDel||{},keys:keys,keyTs:Object.assign({},m.ts.keys)};
+  }
+  function csMerge(L,R){
+    const out={state:{},stateTs:{},itemTs:{},itemDel:{},keys:{},keyTs:{}};
+    const ls=L.state||{},rs=R.state||{};
+    const lts=L.stateTs||{},rts=R.stateTs||{},lits=L.itemTs||{},rits=R.itemTs||{},ldel=L.itemDel||{},rdel=R.itemDel||{};
+    const topKeys=[];const seen={};
+    Object.keys(ls).forEach(k=>{if(!seen[k]){seen[k]=1;topKeys.push(k);}});
+    Object.keys(rs).forEach(k=>{if(!seen[k]){seen[k]=1;topKeys.push(k);}});
+    topKeys.forEach(k=>{
+      if(CS_COLL.indexOf(k)>=0){
+        const sFilter=(k==='records'||k==='mediaItems')?function(x){return x&&!x.sample;}:function(x){return !!x;};
+        const aList=(Array.isArray(ls[k])?ls[k]:[]).filter(sFilter),bList=(Array.isArray(rs[k])?rs[k]:[]).filter(sFilter);
+        const aTs=lits[k]||{},bTs=rits[k]||{},aDel=ldel[k]||{},bDel=rdel[k]||{};
+        const del=Object.assign({},bDel);
+        Object.keys(aDel).forEach(id=>{del[id]=Math.max(del[id]||0,aDel[id]||0);});
+        const aById={},bById={},ids=[],idSeen={};
+        aList.forEach(x=>{if(x&&x.id!==undefined){if(!idSeen[x.id]){idSeen[x.id]=1;ids.push(x.id);}aById[x.id]=x;}});
+        bList.forEach(x=>{if(x&&x.id!==undefined){if(!idSeen[x.id]){idSeen[x.id]=1;ids.push(x.id);}bById[x.id]=x;}});
+        const outArr=[],outTs={};
+        ids.forEach(id=>{
+          const A=aById[id],B=bById[id],ta=aTs[id]||0,tb=bTs[id]||0,newest=Math.max(ta,tb);
+          if(!A&&!B)return;
+          if(del[id]&&del[id]>newest)return;
+          let v=null,ts=newest;
+          if(A&&!B){v=A;ts=ta||newest;}
+          else if(!A&&B){v=B;ts=tb||newest;}
+          else{
+            const sa=JSON.stringify(A),sb=JSON.stringify(B);
+            if(sa===sb){v=B;}
+            else if(k==='habits'){
+              /* 习惯的 entries 按日期合并：新的那边为准，旧的独有的日期补进来 */
+              const win=tb>=ta?B:A,lose=tb>=ta?A:B;
+              const obj=Object.assign({},win);
+              const eW=Object.assign({},(win&&win.entries)||{});
+              const eL=(lose&&lose.entries)||{};
+              Object.keys(eL).forEach(d=>{if(eW[d]===undefined||eW[d]===null)eW[d]=eL[d];});
+              obj.entries=eW;v=obj;
+            }
+            else v=(tb>=ta)?B:A;
+          }
+          outArr.push(v);
+          if(ts)outTs[id]=ts;
+        });
+        out.state[k]=outArr;out.stateTs[k]=Math.max(lts[k]||0,rts[k]||0);out.itemTs[k]=outTs;out.itemDel[k]=del;
+        return;
+      }
+      const hasL=(k in ls),hasR=(k in rs);
+      if(hasL&&!hasR){out.state[k]=ls[k];out.stateTs[k]=lts[k]||0;return;}
+      if(!hasL&&hasR){out.state[k]=rs[k];out.stateTs[k]=rts[k]||0;return;}
+      const ta=lts[k]||0,tb=rts[k]||0;
+      if(JSON.stringify(ls[k])===JSON.stringify(rs[k])){out.state[k]=rs[k];out.stateTs[k]=Math.max(ta,tb);return;}
+      out.state[k]=(tb>=ta)?rs[k]:ls[k];
+      out.stateTs[k]=Math.max(ta,tb);
+    });
+    const allK=[];const kseen={};
+    Object.keys(L.keys||{}).forEach(k=>{if(!kseen[k]){kseen[k]=1;allK.push(k);}});
+    Object.keys(R.keys||{}).forEach(k=>{if(!kseen[k]){kseen[k]=1;allK.push(k);}});
+    allK.forEach(k=>{
+      const a=L.keys?L.keys[k]:undefined,b=R.keys?R.keys[k]:undefined;
+      const ta=(L.keyTs||{})[k]||0,tb=(R.keyTs||{})[k]||0;
+      if(a===undefined&&b===undefined)return;
+      if(a===undefined){out.keys[k]=b;out.keyTs[k]=tb;return;}
+      if(b===undefined){out.keys[k]=a;out.keyTs[k]=ta;return;}
+      if(a===b){out.keys[k]=b;out.keyTs[k]=Math.max(ta,tb);return;}
+      out.keys[k]=(tb>=ta)?b:a;out.keyTs[k]=Math.max(ta,tb);
+    });
+    return out;
+  }
+  function csApply(merged){
+    if(!merged||!merged.state)return false;
+    csD.applying=true;
+    try{
+      const m=csD.meta;
+      const target=csReaddSample(merged.state);
+      const sameState=JSON.stringify(state)===JSON.stringify(target);
+      let nextState=state;
+      if(!sameState){
+        try{nextState=normalizeState(JSON.parse(JSON.stringify(target)));}catch(e){nextState=null;}
+        if(!nextState)return false;
+      }
+      Object.keys(merged.keys||{}).forEach(k=>{
+        if(CS_KEYS.indexOf(k)<0)return;
+        const v=merged.keys[k];
+        if(typeof v!=='string')return;
+        try{if(localStorage.getItem(k)!==v)localStorage.setItem(k,v);}catch(e){}
+      });
+      if(!sameState){
+        state=nextState;
+        try{localStorage.setItem(STORAGE_KEY,JSON.stringify(state));}catch(e){}
+        if(typeof renderAll==='function')renderAll();
+      }
+      m.ts.top=Object.assign({},merged.stateTs||{});
+      m.ts.keys=Object.assign({},merged.keyTs||{});
+      m.itemTs=merged.itemTs||{};
+      m.itemDel=merged.itemDel||{};
+      m.hash=csSnap();
+      csSaveMeta();
+      return true;
+    }catch(e){return false;}
+    finally{csD.applying=false;}
+  }
+  async function csGet(tk){
+    const url='https://api.github.com/repos/'+CS_OWNER+'/'+CS_REPO+'/contents/'+CS_PATH+'?ref='+CS_BRANCH+'&_='+Date.now();
+    const r=await fetch(url,{headers:csHdr(tk),cache:'no-store'});
+    if(r.status===404)return {exists:false,sha:'',data:null};
+    if(r.status===401||r.status===403)throw new Error(r.status===401?'token 不对或过期了':'token 没权限，要勾 Contents 读写');
+    if(r.status===409||r.status===429||r.status>=500)throw new Error('GitHub 忙，稍后再试');
+    if(!r.ok)throw new Error('读取失败 '+r.status);
+    const j=await r.json();
+    let data=null;try{data=JSON.parse(csDec(j.content||''));}catch(e){}
+    return {exists:!!(data&&data.state),sha:j.sha||'',data:data};
+  }
+  async function csPut(tk,payload,sha){
+    const body={message:'sync from '+(payload.dev||'device')+' '+new Date().toISOString(),content:csEnc(JSON.stringify(payload)),branch:CS_BRANCH};
+    if(sha)body.sha=sha;
+    const r=await fetch('https://api.github.com/repos/'+CS_OWNER+'/'+CS_REPO+'/contents/'+CS_PATH,{method:'PUT',headers:Object.assign({'Content-Type':'application/json'},csHdr(tk)),body:JSON.stringify(body),cache:'no-store'});
+    if(r.status===409||r.status===422)throw new Error('CONFLICT');
+    if(r.status===401||r.status===403)throw new Error('token 没权限，要勾 Contents 读写');
+    if(!r.ok)throw new Error('推送失败 '+r.status);
+    return r.json();
+  }
+  function csClean(x){if(!x)return '';const o=Object.assign({},x);delete o.t;delete o.dev;return JSON.stringify(o);}
+  function csPruneTomb(m){
+    const cut=Date.now()-90*86400000;
+    Object.keys(m.itemDel||{}).forEach(c=>{const o=m.itemDel[c];Object.keys(o).forEach(id=>{if(o[id]<cut)delete o[id];});});
+  }
+  async function csRun(kind,tryN){
+    const tk=csToken();
+    if(!tk){csD.last='先填 GitHub token';csD.lastOk=0;if(kind==='manual')toast('先填 GitHub token 才能同步');csRenderUI();return;}
+    if(csD.running){csD.pending=kind||'auto';return;}
+    csD.running=true;csD.last='同步中…';csRenderUI();
+    try{
+      const cur=await csGet(tk);
+      const local=csLocalPayload();
+      const merged=cur.exists?csMerge(local,cur.data):local;
+      csD.wasStale=cur.exists&&csClean(cur.data)!==csClean(Object.assign({},local,{v:1}));
+      let applied=false;
+      const needApply=JSON.stringify(csReaddSample(merged.state))!==JSON.stringify(state)||JSON.stringify(merged.keys)!==JSON.stringify(local.keys);
+      if(needApply){applied=csApply(merged);if(!applied)throw new Error('合并结果写不进本机');}
+      let pushed=false;
+      const remoteClean=cur.exists?csClean(cur.data):'';
+      const mergedClean=csClean(Object.assign({},merged,{v:1}));
+      if(!cur.exists||remoteClean!==mergedClean){
+        csPruneTomb(csD.meta);
+        const payload=Object.assign({},merged,{v:1,t:Date.now(),dev:csD.meta.dev});
+        try{const res=await csPut(tk,payload,cur.sha);pushed=true;csD.meta.sha=(res&&res.content&&res.content.sha)||'';}
+        catch(e){
+          if(String(e.message)==='CONFLICT'&&!(tryN>0)){csD.running=false;csD.pending='';setTimeout(()=>csRun(kind,1),300);return;}
+          throw e;
+        }
+      }
+      csD.meta.lastAt=Date.now();csD.meta.first=0;csD.meta.lastErr='';csSaveMeta();
+      csD.lastOk=1;
+      csD.last=(pushed?'已推送':'已是最新')+(cur.exists?'':'（远端还没有文件）');
+      csRenderUI();
+      if(kind==='manual')toast(pushed?'已同步：本机改动已推上去':'已是最新，没问题');
+      else if(kind==='auto'&&applied&&csD.wasStale)toast('已从另一台设备同步更新');
+    }catch(e){
+      csD.lastOk=0;
+      csD.last=String((e&&e.message)||e||'同步失败').slice(0,60);
+      csD.meta.lastErr=csD.last;csSaveMeta();
+      if(kind==='manual')toast('同步没成：'+csD.last);
+    }finally{
+      csD.running=false;csRenderUI();
+      const p=csD.pending;csD.pending='';
+      if(p&&csToken())setTimeout(()=>csRun(p,0),800);
+    }
+  }
+  function csRenderUI(){
+    const line=document.getElementById('csLine');
+    if(!line||!csD.meta)return;
+    const tk=csToken();
+    const mask=document.getElementById('csMask'),meta=document.getElementById('csMeta'),st=document.getElementById('csState');
+    if(mask)mask.textContent=tk?('已填 · 尾号 '+tk.slice(-4)):'还没填 GitHub token';
+    line.className='key-line '+(tk?(csD.lastOk===0?'k-bad':(csD.meta.lastAt?'k-ok':'k-idle')):'k-none');
+    if(meta){
+      const parts=[];
+      if(tk&&csD.meta.lastAt)parts.push('上次同步 '+new Date(csD.meta.lastAt).toLocaleString('zh-CN',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'}));
+      if(tk&&csD.meta.lastAt)parts.push('本机标记 '+String(csD.meta.dev||'').slice(0,4));
+      meta.textContent=parts.length?parts.join(' · '):(tk?'点「立即拉取」试一下连接':'填了才能连仓库');
+    }
+    if(st)st.textContent=csD.last||'打开页面自动拉一次，改动后会顺手推上去';
+  }
+  function csTokenSave(){
+    const inp=document.getElementById('csTokenInput');
+    const v=String(inp?inp.value:'').trim();
+    if(!v||v.length<20){toast('token 太短，不像真的');return;}
+    try{localStorage.setItem(CS_TOKEN_KEY,v);}catch(e){}
+    if(inp)inp.value='';
+    csD.last='正在验证 token…';csD.lastOk=1;csRenderUI();
+    csRun('manual');
+  }
+  function csTokenClear(){
+    try{localStorage.removeItem(CS_TOKEN_KEY);}catch(e){}
+    csD.last='删掉了，云同步停了';csD.lastOk=1;csRenderUI();toast('删掉了 token，云同步停了');
+  }
+  function csStart(){
+    if(csD.ready)return;
+    csMetaInit();
+    csD.ready=true;
+    if(csToken())csRun('auto');
+    csRenderUI();
+    document.addEventListener('visibilitychange',()=>{
+      if(!document.hidden){
+        const last=csD.meta&&csD.meta.lastAt||0;
+        if(csToken()&&Date.now()-last>60000)csRun('auto');
+      }else if(csToken()){
+        clearTimeout(csD.pushT);csRun('auto');
+      }
+    });
+  }
+  /* 写盘统一经过这个钩子（saveState 等 48 处 setItem 都覆盖到），只监听本机 localStorage */
+  (function csHook(){
+    try{
+      const orig=Storage.prototype.setItem;
+      if(!orig||orig.__csHook)return;
+      const wrapped=function(k,v){orig.call(this,k,v);if(this===window.localStorage){try{csOnWrite(String(k));}catch(e){}}};
+      wrapped.__csHook=1;
+      Storage.prototype.setItem=wrapped;
+    }catch(e){}
+  })();
+  document.addEventListener('DOMContentLoaded',function(){setTimeout(function(){try{csStart();}catch(e){}},900);});
+  document.addEventListener('click',function(e){
+    var t=e.target&&e.target.closest?e.target.closest('[data-act]'):null;
+    if(!t)return;
+    var a=t.getAttribute('data-act');
+    if(a==='csTokenSave'){csTokenSave();return;}
+    if(a==='csPull'){csRun('manual');return;}
+    if(a==='csTokenClear'){csTokenClear();return;}
+  });
   startI18n();
   document.addEventListener('DOMContentLoaded',init);
 })();
