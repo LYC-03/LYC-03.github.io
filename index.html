@@ -1195,7 +1195,7 @@ html.ios-standalone body{padding-top:max(env(safe-area-inset-top),44px)}
    部署脚本 _sync_deploy.js 会在发布时把 BUILD 改成时间戳并同步写 version.json，两边自动一致。
    注意：首次仍需手动刷新一次（旧页面里还没有这段代码），之后就能自己发现更新。 */
 (function(){
-  var BUILD='20261227_0245';
+  var BUILD='20261227_1610';
   window.__RJ_BUILD=BUILD;
   var bar=function(){return document.getElementById('verBar');};
   /* 版本号写进设置页（2026-11-06）：原来关于页写死「V1.3 2026-09-23 构建」，
@@ -8018,7 +8018,7 @@ html[data-skin="ink"] i{background:#eef0ee;background-image:radial-gradient(56px
       if(!Number(b.h)&&!Number(b.hd))return null;
       var sc=null;
       try{sc=bandScore(b);}catch(e){sc=null;}
-      return {date:key,h:Number(b.h)||0,awakeN:Number(b.awakeN||0),score:sc?sc.total:null,weak:sc?sc.weak.k:'',advice:sc?sc.advice:''};
+      return {date:key,h:Number(b.h)||0,ht:bandAll(b),awakeN:Number(b.awakeN||0),score:sc?sc.total:null,weak:sc?sc.weak.k:'',advice:sc?sc.advice:''};
     }catch(e){return null;}
   }
   /* 今天该练哪儿：先看睡眠，再看哪个部位最久没练。返回 null 表示没有依据 */
@@ -8046,7 +8046,7 @@ html[data-skin="ink"] i{background:#eef0ee;background-image:radial-gradient(56px
     if(poorSleep)return {kind:'rest',light:true,muscle:worst,
       text:(night.awakeN>=2&&night.score>=60)
         ?('昨晚夜醒 '+night.awakeN+' 次（睡眠分 '+night.score+'），恢复打折，今天优先轻松练'+worst+'。')
-        :('昨晚睡眠分 '+night.score+'（'+bandHMText(night.h)+'），今天优先恢复，真要练就轻量练'+worst+'。')};
+        :('昨晚睡眠分 '+night.score+'（'+bandHMText(night.ht)+'），今天优先恢复，真要练就轻量练'+worst+'。')};
     if(wd>=99)return {kind:'pick',text:worst+'还没练过，从'+worst+'开始最划算。',muscle:worst};
     if(wd>=5)return {kind:'pick',text:worst+'已经 '+wd+' 天没练，今天补它。',muscle:worst};
     return {kind:'pick',text:'各部位都在节奏里，上次'+worst+'隔了 '+wd+' 天，今天可以再练一次。',muscle:worst};
@@ -11765,7 +11765,7 @@ html[data-skin="ink"] i{background:#eef0ee;background-image:radial-gradient(56px
     const el=document.getElementById('dashSleepNote');if(!el)return;
     if(!bandLast||!bandLast.h){el.innerHTML='';return;}
     const d=bandLast.d||'',label=d===isoDate()?'昨夜':d===shiftDate(-1)?'上一晚':(String(d).slice(5)||'最近');
-    el.innerHTML=`<button type="button" class="band-jump" data-nav="band">${label} ${bandHMShort(bandLast.h)}<u>›</u></button>`;
+    el.innerHTML=`<button type="button" class="band-jump" data-nav="band">${label} ${bandHMShort(bandAll(bandLast))}<u>›</u></button>`;
   }
   function renderAll(){applyBrand();renderDashboard();renderCockpitP5();renderBackupHint();renderMoney();renderFinanceCard();renderHabits();renderMemos();renderDashMemo();renderSleepNote();renderBand();renderFitness();renderFitTrain();renderHealth();renderPlanner();renderHome();renderMedia();renderArchive();renderMorePage();renderBackupStatus();renderWork();renderGrow();renderSettingsPage();renderDashJump();segSyncAll();dashApplySize();}
   /* 分段控件：白色滑块跟着选中项走，切换时平滑平移。原来是「一排描边胶囊」，切换没有任何过渡。 */
@@ -13895,7 +13895,7 @@ html[data-skin="ink"] i{background:#eef0ee;background-image:radial-gradient(56px
       const nights=(j.nights&&typeof j.nights==='object')?j.nights:{[j.d]:{h:j.h,hd:j.hd}};
       let filled=0,fixed=0;
       Object.keys(nights).forEach(d=>{
-        const v=Number(nights[d]&&nights[d].h||0);
+        const v=bandAll(nights[d]);
         if(!v)return;
         const old=Number(h.entries[d]||0);
         if(old>0&&Math.abs(old-v)<0.05)return;   // 一样就不动
@@ -13917,16 +13917,18 @@ html[data-skin="ink"] i{background:#eef0ee;background-image:radial-gradient(56px
   function bandHMShort(v){const t=Math.round(Number(v||0)*60);return `${Math.floor(t/60)}时${t%60}分`;}
   function bandHMHtml(v){const t=Math.round(Number(v||0)*60);return `<b>${Math.floor(t/60)}</b><i>时</i><b>${t%60}</b><i>分</i>`;}
   function bandGapText(v){const t=Math.round(Number(v||0)*60);const h=Math.floor(t/60);return h?`${h} 时 ${t%60} 分`:`${t%60} 分钟`;}
+  /* 2026-12-27：全天睡眠 = 夜间主睡眠 + 午睡。老数据没 ht 就退回 h，页面不用判空。 */
+  function bandAll(v){return v&&v.ht!==undefined&&v.ht!==null?Number(v.ht||0):Number(v&&v.h||0);}
   function bandTodayInfo(h){
     const today=isoDate(),v=Number(h.entries?.[today]||0);
     if(v>0)return{v:v,today:true,date:today};
-    if(bandLast)return{v:Number(bandLast.h||0),today:false,date:bandLast.d||''};
+    if(bandLast)return{v:bandAll(bandLast),today:false,date:bandLast.d||''};
     return{v:0,today:false,date:''};
   }
   function bandSubNote(h){
     if(!bandSleep(h)||!bandLast)return '';
     const info=bandTodayInfo(h);
-    if(info.today){const nv=Number((bandLast.nights&&bandLast.nights[info.date]&&bandLast.nights[info.date].h)||0);return Math.abs(nv-info.v)<0.05?' · 手环同步':'';}
+    if(info.today){const nv=bandAll(bandLast.nights&&bandLast.nights[info.date]);return Math.abs(nv-info.v)<0.05?' · 手环同步':'';}
     /* 数据可能不是昨天的，写明是哪一晚，别写成「上一晚」误导 */
     const d=info.date||bandLast.d||'';
     return d?' · 手环 '+String(d).slice(5).replace('-','/'):'';
@@ -13960,18 +13962,20 @@ html[data-skin="ink"] i{background:#eef0ee;background-image:radial-gradient(56px
   // 睡眠综合分：只用“睡着以后”的数据，不依赖上床时间
   function bandScore(b){
     const H=Number(b.h||0),hd=Number(b.hd||H)||H;
+    /* 2026-12-27：时长按全天（夜间 + 午睡）算，深睡/快速眼动占比仍按夜间主睡眠的分期数据算 */
+    const Ht=bandAll(b);
     const deep=H?Number(b.deep||0)/H*100:0;
     const rem=H?Number(b.rem||0)/H*100:0;
     const awe=hd?Number(b.awake||0)/hd*100:0;
     const hasN=b.awakeN!==undefined&&b.awakeN!==null&&b.awakeN!=='';
     const n=Number(b.awakeN||0),hr=Number(b.hr||0),lo=Number(b.spo2Min||0);
     let sDur;
-    if(H>=7&&H<=8.5)sDur=30;
-    else if(H>8.5&&H<=9.5)sDur=27;
-    else if(H>9.5)sDur=20;
-    else if(H>=6)sDur=18+(H-6)*12;
-    else if(H>=5)sDur=8+(H-5)*10;
-    else sDur=Math.max(0,H*1.6);
+    if(Ht>=7&&Ht<=8.5)sDur=30;
+    else if(Ht>8.5&&Ht<=9.5)sDur=27;
+    else if(Ht>9.5)sDur=20;
+    else if(Ht>=6)sDur=18+(Ht-6)*12;
+    else if(Ht>=5)sDur=8+(Ht-5)*10;
+    else sDur=Math.max(0,Ht*1.6);
     let sDeep;
     /* 2026-12-15：原来 15-25% 满分、25-35% 反降到 10 分，26% 被写成「尚可」。
        15% 是达标线，达到就该满分；超过 35% 才扣 1 分防异常读数。 */
@@ -14000,7 +14004,7 @@ html[data-skin="ink"] i{background:#eef0ee;background-image:radial-gradient(56px
     if(bedTs){const d=new Date(bedTs*1000),m=d.getHours()*60+d.getMinutes();sBed=(m>=1380||m<=30)?10:m<=90?7:m<=150?4:2;}
     const r1=v=>Math.round(v*10)/10;
     const items=[
-      {k:'时长',v:sDur,m:30,t:bandHMText(H)},
+      {k:'时长',v:sDur,m:30,t:bandHMText(Ht)} ,
       {k:'深度睡眠',v:sDeep,m:12,t:`占 ${Math.round(deep)}%`},
       {k:'快速眼动',v:sRem,m:13,t:`占 ${Math.round(rem)}%`},
       {k:'连续性',v:sCon,m:15,t:hasN?`夜醒 ${n} 次`:'没记录夜醒次数'},
@@ -14010,11 +14014,11 @@ html[data-skin="ink"] i{background:#eef0ee;background-image:radial-gradient(56px
     items.forEach(x=>{x.v=r1(Math.max(0,Math.min(x.m,x.v)));x.p=x.v/x.m;});
     /* 2026-12-15：只睡 2.6 小时不能靠「没分期+中性分」拿到 57 分。时长不够直接封顶。 */
     let total=Math.round(items.reduce((a,x)=>a+x.v,0));
-    if(H<4)total=Math.min(total,40);
-    else if(H<5)total=Math.min(total,52);
+    if(Ht<4)total=Math.min(total,40);
+    else if(Ht<5)total=Math.min(total,52);
     const weak=[...items].sort((a,b)=>a.p-b.p)[0];
     let advice='';
-    if(weak.k==='时长')advice=H>9.5?`睡了 ${bandHMText(H)}，比需要的多出一截，多半是前一晚欠了觉。`:`只睡了 ${bandHMText(H)}，离 7 小时还差 ${bandGapText(7-H)}。`;
+    if(weak.k==='时长')advice=Ht>9.5?`睡了 ${bandHMText(Ht)}，比需要的多出一截，多半是前一晚欠了觉。`:`只睡了 ${bandHMText(Ht)}，离 7 小时还差 ${bandGapText(7-Ht)}。`;
     else if(weak.k==='快速眼动')advice=`快速眼动只占 ${Math.round(rem)}%，达标线是 20%。这一段管记忆和情绪修复，睡得久也补不回来。`;
     else if(weak.k==='深度睡眠')advice=`深度睡眠只占 ${Math.round(deep)}%，15% 才算够。`;
     else if(weak.k==='连续性')advice=!hasN?'这一晚没有记录夜醒次数，连续性按中性分算。':(n>=2?`夜醒 ${n} 次把睡眠切成 ${n+1} 段，清醒时间只占 ${Math.round(awe)}%，但深睡和恢复都会被截断。`:`夜醒 ${n} 次，占掉 ${Math.round(awe)}% 的睡眠时间。`);
@@ -14045,6 +14049,8 @@ html[data-skin="ink"] i{background:#eef0ee;background-image:radial-gradient(56px
     const wdOf=k=>{const d=new Date(String(k)+'T00:00:00');return isNaN(d.getTime())?'':'周'+WD[d.getDay()];};
     const sc=bandScore(night);
     const H=Number(night.h||0),hd=Number(night.hd||H)||H;
+    /* 2026-12-27：页面时长改显示全天（夜间 + 午睡），评分仍按夜间主睡眠算 */
+    const Hall=bandAll(night),napH=Number(night.nap||0),napN=Number(night.napN||0);
     const deepP=H?Number(night.deep||0)/H*100:0,remP=H?Number(night.rem||0)/H*100:0;
     const bedTs=Number(night.bed||0);
     const wakeRaw=Number(night.wake||0);
@@ -14052,7 +14058,7 @@ html[data-skin="ink"] i{background:#eef0ee;background-image:radial-gradient(56px
     if(!wakeRaw&&wake){const wd=new Date(wake*1000);if(wd.getHours()<6){wd.setHours(6,0,0,0);wake=Math.round(wd.getTime()/1000);}}
     /* 首页卡永远显示最新一晚，不跟着身体指标页里翻到的历史日期走 */
     const dS=document.getElementById('dashBandScore'),dN=document.getElementById('dashBandNote');
-    if(dS){dS.textContent=bandScore(b).total+' 分';dN.textContent=md(b.d)+' 这一晚 · '+bandHMShort(b.h);}
+    if(dS){dS.textContent=bandScore(b).total+' 分';dN.textContent=md(b.d)+' 这一晚 · '+bandHMShort(bandAll(b));}
 
     /* —— 判读工具 —— */
     const TONE={g:'#4d3045',m:'#8c8378',w:'#b65f42'};
@@ -14121,12 +14127,12 @@ html[data-skin="ink"] i{background:#eef0ee;background-image:radial-gradient(56px
     /* —— 睡眠历史：近 30 晚，点一行切到那晚 —— */
     const histKeys=keys.slice(-30).reverse();
     const histRows=histKeys.map(k=>{
-      const n=nights[k],ss=bandScore(n),wk=Math.max(4,Math.min(100,Math.round(Number(n.h||0)/10*100)));
+      const n=nights[k],ss=bandScore(n),wk=Math.max(4,Math.min(100,Math.round(bandAll(n)/10*100)));
       const aw=Number(n.awakeN||0),hasAw=n.awakeN!==undefined&&n.awakeN!==null;
       const st=ss.total>=75?'g':ss.total>=60?'m':'w';
       return '<button type="button" class="bh-row'+(k===pick?' is-on':'')+'" data-bandpick="'+k+'">'+
         '<span class="bh-d"><b>'+md(k)+'</b><i>'+wdOf(k)+'</i></span>'+
-        '<span class="bh-mid"><span class="bh-bar"><i style="width:'+wk+'%"></i></span><em>'+bandHMShort(n.h)+'</em></span>'+
+        '<span class="bh-mid"><span class="bh-bar"><i style="width:'+wk+'%"></i></span><em>'+bandHMShort(bandAll(n))+'</em></span>'+
         '<span class="bh-n'+(hasAw&&aw>=2?' is-bad':'')+'">'+(hasAw?'醒 '+aw:'—')+'</span>'+
         '<b class="bh-s" style="color:'+TONE[st]+'">'+ss.total+'</b></button>';
     }).join('');
@@ -14165,8 +14171,8 @@ html[data-skin="ink"] i{background:#eef0ee;background-image:radial-gradient(56px
           </div>
           <div class="bd-hero-tx">
             <span class="bd-grade" style="background:${ringCol}1a;color:${ringCol}"><em style="background:${ringCol}"></em>${gradeTxt}</span>
-            <div class="bd-dur">${bandHMHtml(H)}</div>
-            <div class="bd-sub"><b>${bedTs?bandHM(bedTs):'—'}</b> 入睡 · <b>${wake?bandHM(wake):'—'}</b> 起床${deltaTx?'<br>'+deltaTx:''}</div>
+            <div class="bd-dur">${bandHMHtml(Hall)}</div>
+            <div class="bd-sub"><b>${bedTs?bandHM(bedTs):'—'}</b> 入睡 · <b>${wake?bandHM(wake):'—'}</b> 起床${napH>0?` · 含午睡 ${bandHMShort(napH)}`:''}${deltaTx?'<br>'+deltaTx:''}</div>
           </div>
         </div>
         <div class="bd-metrics">${metrics}</div>
@@ -14207,7 +14213,7 @@ html[data-skin="ink"] i{background:#eef0ee;background-image:radial-gradient(56px
       const pk=e.target.closest('[data-bandpick]');
       if(pk){keepBandPos(()=>{bandPick=pk.getAttribute('data-bandpick');renderBand();});return;}
     };
-    const mv=document.querySelector('#mpBand .v');if(mv)mv.textContent=bandHMShort(b.h);
+    const mv=document.querySelector('#mpBand .v');if(mv)mv.textContent=bandHMShort(bandAll(b));
     const msub=document.getElementById('mpBandSub');
     const stressLast=(()=>{const ks=Object.keys(days).filter(k=>days[k]&&Number(days[k].stress||0)>0).sort();return ks.length?Number(days[ks[ks.length-1]].stress||0):0;})();
     if(msub)msub.textContent=stressLast?`最近压力 ${stressLast}`:'睡眠、压力、心率、血氧';
@@ -14773,7 +14779,7 @@ html[data-skin="ink"] i{background:#eef0ee;background-image:radial-gradient(56px
       let btxt='还没有手环数据';
       if(bandLast&&bandLast.nights){
         const ks=Object.keys(bandLast.nights).sort(),bk=ks[ks.length-1];
-        const bh=Number(bandLast.nights[bk]&&bandLast.nights[bk].h||0);
+        const bh=bandAll(bandLast.nights[bk]);
         if(bh>0)btxt=bk.slice(5).replace('-','/')+' 睡 '+bandHMText(bh);
       }
       set('djBand',btxt);
